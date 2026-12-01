@@ -1,0 +1,44 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Experiment artifacts & large checkpoints
+results/logs/*
+!results/logs/.gitkeep
+*.pt
+*.pth
+*.ckpt
+*.mp4
+*.gif
+wandb/
+runs/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# LaTeX build outputs
+docs/report/*.aux
+docs/report/*.log
+docs/report/*.out
+docs/report/*.toc
+docs/report/*.bbl
+docs/report/*.blg
+docs/report/*.synctex.gz
+docs/slides/*.aux
+docs/slides/*.log
+docs/slides/*.nav
+docs/slides/*.snm
+docs/slides/*.toc
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/

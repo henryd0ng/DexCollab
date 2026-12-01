@@ -1,0 +1,22 @@
+# Layer 2: MuJoCo Concurrent Dexterous Hand Environment
+env_name: ConcurrentDexHand-v0
+
+hand:
+  model_type: shadow_or_allegro  # Target lightweight MuJoCo dexterous hand model
+  fixed_wrist: true              # Focus on finger-level concurrent collaboration
+  control_freq_hz: 50
+  episode_horizon: 250
+
+tasks:
+  hold_objects: ["sphere_light", "sphere_heavy", "cylinder", "cube"]
+  act_targets: ["button_left", "button_center", "button_right", "slider"]
+  ood_test_pairs:
+    - ["sphere_heavy", "button_right"]
+    - ["cube", "slider"]
+    - ["cylinder", "button_left"]
+
+reward:
+  w_hold_stability: 1.0
+  w_act_reach_press: 1.0
+  w_action_smooth: 0.01
+  drop_penalty: 15.0
