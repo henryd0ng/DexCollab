@@ -203,17 +203,19 @@ DexCollab/
 实测记录（seed 42）：官方连续触觉主任务为 `HandManipulateBlockRotateZ_ContinuousTouchSensors-v1`。物理步长 0.002 s × 20，单步 0.04 s。92 路观测触觉按 Thumb/FF/MF/RF/LF/Hub 分为 15/17/17/17/18/8；另有 5 个旧指尖传感器未进入官方观测。单环境 1113.8 FPS，Sync 8/16 为 1182.3/1212.3，Async 8/16 为 3583.2/6300.3（控制转移/秒）。完整映射和计时见 [B0 实测日志](results/logs/b0_shadow_hand_spec.json)。测试 12 项通过。
 
 ### Milestone B1：构建 6 智能体解剖学封装、图拓扑与零泄露防线
-- [ ] 基于 B0 实测 JSON，实现 `src/dexcollab/envs/shadow_hand_spec.py` 与 `src/dexcollab/envs/shadow_hand_marl.py`，并补齐 `configs/shadow_hand.yaml`：
+- [x] 基于 B0 实测 JSON，实现 `src/dexcollab/envs/shadow_hand_spec.py` 与 `src/dexcollab/envs/shadow_hand_marl.py`，并补齐 `configs/shadow_hand.yaml`：
   - **严格 6 节点异构划分**：Thumb (5)、FF (3)、MF (3)、RF (3)、LF (4)、Palm-Wrist Hub (2)，验证 20 个执行器、24 个关节、92 个触觉传感器 100% 精确归属且零重叠；
   - **双信息体制**：`obs_regime="shared"`（Regime S：全员可见物体位姿与目标）与 `obs_regime="hub_only"`（Regime H：仅 Palm-Wrist Hub 可见物体位姿与目标，五指仅看局部关节+局部触觉）；支持 `mask_touch=True` 触觉遮蔽消融；
   - **5 种标准无向图邻接矩阵**：`no_comm` (0 边)、`adjacent_chain` (5 边)、`thumb_star` (5 边)、`palm_star` (5 边)、`full_graph` (15 边)，并提供带宽核算函数（每步显式传输标量数 = $2 |E| \cdot d_{\text{msg}}$）；
   - **零样本部署故障注入接口**：`fault_mode` 支持 `"none"`、`"lock_finger:<name>"`（锁定指定手指执行器输出为 0）、`"touch_noise:<name>:<sigma>"` 与 `"touch_dropout:<name>"`（仅用于评估，训练期默认 `"none"`）。
-- [ ] 编写 `tests/test_shadow_hand_marl.py`：
+- [x] 编写 `tests/test_shadow_hand_marl.py`：
   - 验证执行器与 92 触觉传感器覆盖率 100%、无重复无遗漏；
   - 验证 Regime H 下扰动物体位姿/目标，五指局部观测严格不变；
   - 验证故障注入生效且不导致 MuJoCo 数值爆炸；
   - 验证所有方法保持官方 25 Hz 物理步长不变。
 - **验收门禁**：`uv run pytest -v` 与 `uv run ruff check src scripts tests` 全绿；提交 `git commit`。
+
+实测：24/24 关节、20/20 执行器、92/92 触觉逐项无重叠；6 种几何/奖励组合验证通过。5 图 × 2 体制 × 3 跳数下逐动作探针验证不可达导数严格为零。S 节点观测为 39/39/39/39/42/26 维，H 为 25/25/25/25/28/26 维。锁指测试与官方环境对应零指令轨迹逐步一致。74 项测试及 Ruff 通过。
 
 ### Milestone B2（核心可学性门禁）：验证 `Monolithic-MLP` + `SAC + HER` 在官方 Shadow Hand 上高成功率收敛
 - [ ] 实现统一、高质量、GPU 加速的 **CTDE SAC + HER** 训练框架：

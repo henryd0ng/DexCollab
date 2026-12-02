@@ -3,9 +3,11 @@
 # verified and frozen in Milestone B0 (results/logs/b0_shadow_hand_spec.json).
 
 environment:
-  # Primary and secondary tasks (exact registered IDs verified in B0)
-  primary_task_hint: HandManipulateBlockRotateZTouchSensors-v1
-  secondary_task_hint: HandManipulateEggRotateTouchSensors-v1
+  measured_spec: results/logs/b0_shadow_hand_spec.json
+  primary_task: HandManipulateBlockRotateZ_ContinuousTouchSensors-v1
+  primary_task_dense: HandManipulateBlockRotateZ_ContinuousTouchSensorsDense-v1
+  secondary_task: HandManipulateEggRotate_ContinuousTouchSensors-v1
+  secondary_task_dense: HandManipulateEggRotate_ContinuousTouchSensorsDense-v1
   # Official Shadow Hand control frequency: dt=0.002 * n_substeps=20 => 25 Hz
   # IRONCLAD RULE: Never throttle or modify frequency differently across models.
   enforce_official_control_freq_hz: 25.0
@@ -22,6 +24,10 @@ agents:
     lf: 4
     palm_wrist: 2
   total_actuators: 20
+  expected_joint_counts: {thumb: 5, ff: 4, mf: 4, rf: 4, lf: 5, palm_wrist: 2}
+  expected_touch_counts: {thumb: 15, ff: 17, mf: 17, rf: 17, lf: 18, palm_wrist: 8}
+  total_joints: 24
+  total_observed_touch_channels: 92
 
 visibility_regimes:
   # Regime S: every agent sees own joints + local touch + shared object pose & desired goal
@@ -69,6 +75,7 @@ topologies:
 
 fault_injection:
   # Zero-shot deployment stress tests (never applied during training)
+  default: none
   lock_fingers: ["ff", "mf", "rf", "lf"]
   touch_noise_sigmas: [0.5, 1.0, 2.0]
   eval_episodes_per_fault: 100
