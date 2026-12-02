@@ -13,7 +13,8 @@ algo:
   batch_size: 256
   buffer_size: 1000000
   learning_starts: 10000
-  updates_per_step: 1
+  updates_per_step: 0.125  # gradient batches per individual training transition
+  init_alpha: 0.02
   her:
     enabled: true
     strategy: future
@@ -34,10 +35,13 @@ models:
     critic_hidden_dims: [256, 256, 256]
 
 training:
-  # Tuned/verified during Milestone B2 gate before launching full B3 topology sweep
+  # The B2 checkpoint used seed 43 and two consecutive 86% validation rounds.
+  # The final gate is evaluated separately on held-out episodes.
+  b2_seed: 43
+  validation_target: 0.86
   total_env_steps: 1000000
-  num_envs: 8
-  eval_interval_steps: 25000
+  num_envs: 16
+  eval_interval_steps: 25600
   eval_episodes: 50
   final_eval_episodes: 100
   b2_success_gate: 0.75

@@ -1,0 +1,55 @@
+{
+  "seed": 42,
+  "env_id": "HandManipulateBlockRotateZ_ContinuousTouchSensors-v1",
+  "random_policy_interactions": 400,
+  "her_k": 4,
+  "batch_size": 256,
+  "batch_sha256": "8edd08ca9301d81cc1660211c6c74a7ac9493763335ee51e5769958ae972300c",
+  "architecture": {
+    "actor_hidden_dims": [
+      256,
+      256,
+      256
+    ],
+    "critic_hidden_dims": [
+      256,
+      256,
+      256
+    ]
+  },
+  "float32_matmul_precision": "high",
+  "cpu_threads": 1,
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "forward_warmup": 50,
+  "forward_repeats": 1000,
+  "forward_batch_size": 1,
+  "forward_scope": "device-resident features, normalization, actor; wait for each action",
+  "update_warmup": 8,
+  "update_repeats": 64,
+  "update_scope": "device-resident real batch, both critics, policy, alpha, target update",
+  "flop_convention": "two FLOPs per dense multiply-add, excluding preprocessing and nonlinearities",
+  "measurements": [
+    {
+      "device": "cpu",
+      "model": "Intel(R) Core(TM) i5-14600K",
+      "cuda_graph_updates": false,
+      "timed_update_seconds": 2.5113328160368837,
+      "updates_per_second": 25.484475650263647,
+      "mean_forward_ms": 0.14110976899974048
+    },
+    {
+      "device": "cuda",
+      "model": "NVIDIA GeForce RTX 5060 Ti",
+      "cuda_graph_updates": true,
+      "timed_update_seconds": 0.038355069991666824,
+      "updates_per_second": 1668.6190382107216,
+      "mean_forward_ms": 0.3661270290031098
+    }
+  ],
+  "actor": {
+    "parameters": 184104,
+    "deterministic_dense_flops": 356352,
+    "stochastic_dense_flops": 366592
+  }
+}

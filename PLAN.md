@@ -218,16 +218,39 @@ DexCollab/
 实测：24/24 关节、20/20 执行器、92/92 触觉逐项无重叠；6 种几何/奖励组合验证通过。5 图 × 2 体制 × 3 跳数下逐动作探针验证不可达导数严格为零。S 节点观测为 39/39/39/39/42/26 维，H 为 25/25/25/25/28/26 维。锁指测试与官方环境对应零指令轨迹逐步一致。74 项测试及 Ruff 通过。
 
 ### Milestone B2（核心可学性门禁）：验证 `Monolithic-MLP` + `SAC + HER` 在官方 Shadow Hand 上高成功率收敛
-- [ ] 实现统一、高质量、GPU 加速的 **CTDE SAC + HER** 训练框架：
+- [x] 实现统一、高质量、GPU 加速的 **CTDE SAC + HER** 训练框架：
   - `src/dexcollab/algos/replay_buffer.py`：支持 GoalEnv 的 Hindsight Experience Replay（`future` 目标重标策略，支持准确重算 env reward）；
   - `src/dexcollab/models/monolithic.py`：`MonolithicActor` 与 `TwinQCritic`（带观测归一化 running mean/std）；
   - `src/dexcollab/algos/sac_her.py`：自动温度调节 $\alpha$、Twin-Q、Polyak 软更新、周期性确定性评估（每轮评估 $\ge 50$ episodes）、日志落盘与 checkpoint 保存；
   - `scripts/train_shadow.py`：清晰 CLI 支持 `--model monolithic`、任务选择、seed、步数预算与设备配置。
-- [ ] 在 `BlockRotateZ`（带 92 路触觉，官方 25 Hz，零捷径）上训练 `Monolithic-MLP`：
+- [x] 在 `BlockRotateZ`（带 92 路触觉，官方 25 Hz，零捷径）上训练 `Monolithic-MLP`：
   - 优先测试最适合该环境的配置（如 Sparse + HER vs Dense + HER，如实记录测试结果与训练墙钟耗时），调优至稳定收敛。
 - **验收门禁（硬门禁，未达标不得进 B3）**：
   - `Monolithic-MLP` 在官方 `BlockRotateZ` 上确定性评估成功率 **$\ge 75\%$**（越接近 90%+ 越好），且训练过程无 NaN、单次训练时长可控（能在 RTX 5060 Ti 上支持后续跑完整拓扑矩阵）；
   - `tests/test_sac_her.py` 与全套 `uv run pytest -v` 通过；汇报学习曲线关键节点、最终成功率与总墙钟耗时；提交 `git commit`。
+
+**B2 实测（RTX 5060 Ti，官方 25 Hz，每回合 100 个控制步）**
+
+| 训练运行 | 训练环境步 | 梯度批次 | 末次留出集 | 冻结 checkpoint 新种子复评 | 训练程序墙钟，含内部评估 |
+|---|---:|---:|---:|---:|---:|
+| Dense，seed 42 | 51,200 | 5,200 | 8/100 | — | 33.99 s |
+| Sparse，seed 42 | 588,800 | 72,400 | 75/100 | 73/100 | 344.91 s |
+| Sparse，seed 43 | 716,800 | 88,400 | 84/100 | **260/300（86.67%）** | **405.36 s** |
+
+成功由每个回合第 100 步的官方 `info["is_success"]` 判定。seed 42 的两种奖励在 51,200 步时固定验证均为 5/50，另 100 回合各为 Dense 8/100、Sparse 13/100。Sparse 从该点恢复回放、模型和优化器续训。其 588,800 步权重的两批独立评估合计 148/200。seed 43 从头训练，提前停止条件调整为固定的 50 回合验证连续两轮至少 86%，再以新种子的 100 回合检查 75% 门禁。691,200 步的留出结果为 72/100，继续训练后得到表中最终结果。每次留出使用不同回合。
+
+seed 43 固定验证曲线（成功数/50）：0 步 0，51,200 步 16，204,800 步 24，281,600 步 36，307,200 步 27，384,000 步 38，512,000 步 40，665,600 步 45，691,200 和 716,800 步均为 44。重新加载最终权重并冻结归一化后，种子 300001000–300001299 的复评耗时 13.17 s，官方成功率的 Wilson 95% 区间为 82.35%–90.05%。9 个回合末步发生方块与地面接触，其中 3 个满足官方旋转成功条件。权重 SHA-256 及逐回合结果见[独立复评](results/logs/b2_checkpoint_eval_s43.json)。
+
+三次训练共 1,356,800 个训练环境步、166,000 个梯度批次，训练程序累计 784.26 s。内部确定性评估另用 330,000 步，两次独立重载复评另用 40,000 步；设备测速另采 400 步。使用 16 个异步环境、256 样本/批、每 8 个训练环境步一批更新、future HER 的 k=4 和自动温度。单一 Actor 接收 153 维官方观测、7 维目标及两者可计算的 4 维相对四元数，共 164 维。训练期 Actor 有 184,104 个参数，确定性前向的稠密层为 356,352 FLOPs（每个乘加计 2），显式节点间通信为 0。完整日志见 [Dense 42](results/logs/b2_dense_s42.jsonl)、[Sparse 42](results/logs/b2_sparse_s42.jsonl)、[Sparse 43](results/logs/b2_sparse_s43.jsonl) 和[设备测试](results/logs/b2_device_profile.json)。
+
+本机最终权重保存在 `results/checkpoints/b2_sparse_s43.pt`，按仓库规则留在本地。复现训练与复评可使用新的运行名：
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run python scripts/train_shadow.py --model monolithic --reward sparse --seed 43 --steps 1200000 --validation-target 0.86 --run-name b2_reproduction
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run python scripts/verify_shadow_checkpoint.py results/checkpoints/b2_reproduction.pt --episodes 300 --first-seed 300001000 --output results/logs/b2_reproduction_eval.json
+```
+
+B2 验收通过 89 项测试及 Ruff 检查。B3 等待确认。
 
 ### Milestone B3：实现 6 节点异构图策略并跑通核心拓扑矩阵（验证 H1 & H2）
 - [ ] 实现 `src/dexcollab/models/graph_policy.py` 与 `src/dexcollab/models/critic.py`：

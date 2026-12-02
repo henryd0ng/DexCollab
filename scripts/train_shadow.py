@@ -1,0 +1,330 @@
+"""Train and evaluate a monolithic SAC+HER policy on native Shadow Hand transitions."""
+
+import argparse
+import json
+import os
+import time
+from contextlib import ExitStack, closing
+from functools import partial
+from importlib.metadata import version
+from math import gcd
+from pathlib import Path
+
+import gymnasium as gym
+import numpy as np
+import torch
+import yaml
+
+from dexcollab.algos.evaluation import check_end, evaluate
+from dexcollab.algos.replay_buffer import HERReplayBuffer
+from dexcollab.algos.sac_her import SACLearner
+from dexcollab.envs.shadow_hand_spec import ShadowHandSpec
+
+
+def settings():
+    with open("configs/exp_route_b.yaml") as f:
+        config = yaml.safe_load(f)
+    train, algo = config["training"], config["algo"]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", choices=["monolithic"], default="monolithic")
+    parser.add_argument(
+        "--task",
+        choices=["BlockRotateZ", "EggRotate", "BlockRotateParallel"],
+        default="BlockRotateZ",
+    )
+    parser.add_argument("--reward", choices=["sparse", "dense"], default="sparse")
+    parser.add_argument("--seed", type=int, default=train["b2_seed"])
+    parser.add_argument("--device", default="cuda")
+    parser.add_argument("--steps", type=int, default=train["total_env_steps"])
+    parser.add_argument("--num-envs", type=int, default=train["num_envs"])
+    parser.add_argument("--eval-interval", type=int, default=train["eval_interval_steps"])
+    parser.add_argument("--eval-episodes", type=int, default=train["eval_episodes"])
+    parser.add_argument("--final-episodes", type=int, default=train["final_eval_episodes"])
+    parser.add_argument("--utd", type=float, default=algo["updates_per_step"])
+    parser.add_argument("--init-alpha", type=float, default=algo["init_alpha"])
+    parser.add_argument("--batch-size", type=int, default=algo["batch_size"])
+    parser.add_argument(
+        "--validation-target",
+        type=float,
+        default=train["validation_target"],
+        help="validation success rate for two consecutive checks before holdout",
+    )
+    parser.add_argument("--run-name", help="unique log and checkpoint basename")
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="extend a finished run with its matching replay and optimizer state",
+    )
+    args = parser.parse_args()
+    if not train["b2_success_gate"] <= args.validation_target <= 1:
+        parser.error("Validation target must lie between the B2 success gate and 1")
+    if min(args.eval_episodes, args.final_episodes) < 50:
+        parser.error("Deterministic evaluations require at least 50 episodes")
+    if (
+        min(
+            args.steps,
+            args.num_envs,
+            args.eval_interval,
+            args.utd,
+            args.init_alpha,
+            args.batch_size,
+        )
+        <= 0
+    ):
+        parser.error("Training budgets and optimizer settings must be positive")
+    return args, config
+
+
+def vector_env(env_id, count):
+    # Use DISABLED so the last recorded state is always the real post-action state.
+    return gym.vector.AsyncVectorEnv(
+        [partial(gym.make, env_id)] * count, autoreset_mode="Disabled", context="fork"
+    )
+
+
+def rollout(env, learner, horizon, rng, seed, random_policy):
+    obs, _ = env.reset(seed=seed)
+    n = env.num_envs
+    observations = np.empty((n, horizon + 1, obs["observation"].shape[-1]), np.float32)
+    achieved = np.empty((n, horizon + 1, obs["achieved_goal"].shape[-1]), np.float64)
+    desired = np.empty((n, horizon, obs["desired_goal"].shape[-1]), np.float64)
+    actions = np.empty((n, horizon, *env.single_action_space.shape), np.float32)
+    terminals = np.empty((n, horizon), bool)
+    observations[:, 0], achieved[:, 0] = obs["observation"], obs["achieved_goal"]
+    for t in range(horizon):
+        desired[:, t] = obs["desired_goal"]
+        if random_policy:
+            action = rng.uniform(-1, 1, size=actions[:, t].shape).astype(np.float32)
+        else:
+            action = learner.act(obs["observation"], obs["achieved_goal"], obs["desired_goal"])
+        obs, _, term, trunc, _ = env.step(action)
+        check_end(term, trunc, t == horizon - 1)
+        actions[:, t], terminals[:, t] = action, term
+        observations[:, t + 1], achieved[:, t + 1] = obs["observation"], obs["achieved_goal"]
+    return observations, achieved, desired, actions, terminals
+
+
+def append_log(path, record):
+    with path.open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, allow_nan=False) + "\n")
+    print({k: v for k, v in record.items() if k != "episode_final_success"}, flush=True)
+
+
+def main():
+    start = time.monotonic()
+    args, config = settings()
+    algo, training = config["algo"], config["training"]
+    run = args.run_name or f"b2_{args.task}_{args.reward}_seed{args.seed}"
+    if Path(run).name != run:
+        raise ValueError("--run-name must be a basename")
+    path = Path("results/logs") / (run + ".jsonl")
+    checkpoint = Path("results/checkpoints") / (run + ".pt")
+    replay_path = checkpoint.with_suffix(".replay.npz")
+    if not args.resume and (path.exists() or checkpoint.exists()):
+        raise FileExistsError(f"Existing run {run}, choose a fresh --run-name")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    torch.set_num_threads(1)
+    torch.manual_seed(args.seed)
+    torch.set_float32_matmul_precision("high")
+    rng = np.random.default_rng(args.seed)
+    spec = ShadowHandSpec.load()
+    env_id = spec.env_ids[args.task][args.reward]
+    arch = config["models"]["monolithic_mlp"]
+    with ExitStack() as stack:
+        native = stack.enter_context(gym.make(env_id))
+        native.reset(seed=args.seed)
+        spec.verify_live(native)
+        horizon = native.spec.max_episode_steps
+        cycle = horizon * args.num_envs
+        if args.steps % cycle:
+            raise ValueError(f"Budget must be divisible by {cycle} (complete parallel episodes)")
+        env = stack.enter_context(closing(vector_env(env_id, args.num_envs)))
+        n_eval = gcd(gcd(args.eval_episodes, args.final_episodes), 10)
+        valid = stack.enter_context(closing(vector_env(env_id, n_eval)))
+        learner = SACLearner(
+            obs_dim=spec.observation_dim + spec.goal_dim + 4,
+            action_dim=spec.action_dim,
+            actor_hidden=arch["actor_hidden_dims"],
+            critic_hidden=arch["critic_hidden_dims"],
+            gamma=algo["gamma"],
+            tau=algo["tau"],
+            actor_lr=algo["actor_lr"],
+            critic_lr=algo["critic_lr"],
+            alpha_lr=algo["alpha_lr"],
+            init_alpha=args.init_alpha,
+            device=args.device,
+        )
+        replay = HERReplayBuffer(
+            algo["buffer_size"],
+            horizon,
+            spec.observation_dim,
+            spec.goal_dim,
+            spec.action_dim,
+            native.unwrapped.compute_reward,
+            args.seed,
+            k=algo["her"]["k"],
+        )
+        linear = [m for m in learner.actor.modules() if isinstance(m, torch.nn.Linear)]
+        metadata = {
+            "event": "config",
+            "args": vars(args),
+            "algo": {
+                **algo,
+                "updates_per_step": args.utd,
+                "init_alpha": args.init_alpha,
+                "batch_size": args.batch_size,
+            },
+            "architecture": arch,
+            "env_id": env_id,
+            "horizon": horizon,
+            "hz": 1 / native.unwrapped.dt,
+            "gate": training["b2_success_gate"],
+            "device_name": torch.cuda.get_device_name(args.device)
+            if str(args.device).startswith("cuda")
+            else "CPU",
+            "versions": {
+                k: version(k) for k in ("gymnasium", "gymnasium-robotics", "mujoco", "torch")
+            },
+            "actor_parameters": sum(p.numel() for p in learner.actor.parameters()),
+            "actor_dense_flops_stochastic": sum(2 * m.in_features * m.out_features for m in linear),
+            "actor_dense_flops_deterministic": sum(
+                2 * m.in_features * m.out_features for m in linear if m is not learner.actor.log_std
+            ),
+            "flop_convention": "Two FLOPs per dense multiply-add; excludes bias and activations.",
+            "matmul_precision": torch.get_float32_matmul_precision(),
+            "communication_scalars_per_step": 0,
+            "evaluation": "deterministic final-step is_success",
+        }
+        steps = updates = eval_steps = streak = holdout_round = 0
+        eval_seed = 1_000_000 + args.seed * 1000
+        if args.resume:
+            records = [json.loads(line) for line in path.read_text().splitlines()]
+            last = records[-1]
+            saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
+            original = saved["config"]
+            for key, value in metadata.items():
+                if key != "args" and original[key] != value:
+                    raise ValueError(f"Resume mismatch for {key}")
+            for key in vars(args).keys() - {"steps", "resume"}:
+                if vars(args)[key] != original["args"].get(
+                    key, training["b2_success_gate"] if key == "validation_target" else None
+                ):
+                    raise ValueError(f"Resume argument mismatch for {key}")
+            recorded_budget = original["args"]["steps"]
+            finished = last["event"] == "holdout" and (
+                last["gate_passed"] or last["steps"] == recorded_budget
+            )
+            if not finished or last["steps"] != saved["steps"]:
+                raise ValueError("Continuation requires a finished run and matching checkpoint")
+            steps, updates, eval_steps = last["steps"], last["updates"], last["eval_steps"]
+            if args.steps <= steps:
+                raise ValueError("--steps must extend the previous budget")
+            replay.load(replay_path)
+            if len(replay) != min(replay.capacity, steps):
+                raise ValueError("Replay does not match the checkpoint interaction count")
+            learner.load_state_dict(saved["learner"])
+            rng.bit_generator.state = saved["collector_rng"]
+            holdout_round = sum(r["event"] == "holdout" for r in records)
+            for row in reversed([r for r in records if r["event"] == "validation"]):
+                if row["success_rate"] < args.validation_target:
+                    break
+                streak += 1
+            start -= last["elapsed_s"]
+            append_log(path, {"event": "resume", "steps": steps, "new_budget": args.steps})
+        else:
+            append_log(path, metadata)
+            progress = evaluate(valid, learner, horizon, args.eval_episodes, eval_seed)
+            eval_steps += horizon * args.eval_episodes
+            append_log(
+                path,
+                dict(event="validation", steps=0, elapsed_s=time.monotonic() - start, **progress),
+            )
+        next_eval = (steps // args.eval_interval + 1) * args.eval_interval
+        while steps < args.steps:
+            trajectory = rollout(
+                env,
+                learner,
+                horizon,
+                rng,
+                args.seed + steps // horizon,
+                random_policy=steps < algo["learning_starts"],
+            )
+            if not all(np.isfinite(field).all() for field in trajectory[:-1]):
+                raise FloatingPointError(f"Nonfinite rollout at {steps} interactions")
+            replay.add_episodes(*trajectory)
+            steps += cycle
+            # Include future-relabeled quaternion components when fitting the feature scale.
+            norm = replay.sample(cycle)
+            learner.update_normalizer(norm["obs"], norm["achieved"], norm["goal"])
+            metrics = {}
+            if steps >= algo["learning_starts"]:
+                count = int(steps * args.utd) - int((steps - cycle) * args.utd)
+                sums = {}
+                for _ in range(count):
+                    metrics = learner.update(replay.sample(args.batch_size))
+                    for k, v in metrics.items():
+                        sums[k] = sums.get(k, 0) + v
+                if count:
+                    keys = list(sums)
+                    values = torch.stack([sums[k].reshape(()) / count for k in keys]).cpu().tolist()
+                    metrics = dict(zip(keys, values, strict=True))
+                    if not np.isfinite(values).all():
+                        raise FloatingPointError(f"Nonfinite SAC update at {steps} interactions")
+                updates += count
+            if steps < next_eval and steps != args.steps:
+                continue
+            next_eval = (steps // args.eval_interval + 1) * args.eval_interval
+            progress = evaluate(valid, learner, horizon, args.eval_episodes, eval_seed)
+            eval_steps += horizon * args.eval_episodes
+            append_log(
+                path,
+                dict(
+                    event="validation",
+                    steps=steps,
+                    updates=updates,
+                    metrics=metrics,
+                    elapsed_s=time.monotonic() - start,
+                    **progress,
+                ),
+            )
+            # Atomic replacement leaves the previous completed checkpoint usable during saves.
+            temp = checkpoint.with_suffix(".tmp.pt")
+            torch.save(
+                {
+                    "learner": learner.state_dict(),
+                    "collector_rng": rng.bit_generator.state,
+                    "config": metadata,
+                    "steps": steps,
+                    "updates": updates,
+                },
+                temp,
+            )
+            os.replace(temp, checkpoint)
+            streak = streak + 1 if progress["success_rate"] >= args.validation_target else 0
+            if streak >= 2 or steps == args.steps:
+                holdout_seed = 100_000_000 + args.seed * 10000 + holdout_round * args.final_episodes
+                final = evaluate(valid, learner, horizon, args.final_episodes, holdout_seed)
+                holdout_round += 1
+                eval_steps += horizon * args.final_episodes
+                passed = streak >= 2 and final["success_rate"] >= training["b2_success_gate"]
+                if passed or steps == args.steps:
+                    replay.save(replay_path)
+                append_log(
+                    path,
+                    dict(
+                        event="holdout",
+                        steps=steps,
+                        updates=updates,
+                        eval_steps=eval_steps,
+                        gate_passed=passed,
+                        elapsed_s=time.monotonic() - start,
+                        **final,
+                    ),
+                )
+                if passed:
+                    break
+
+
+if __name__ == "__main__":
+    main()

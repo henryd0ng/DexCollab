@@ -19,6 +19,7 @@ results/logs/*
 *.pt
 *.pth
 *.ckpt
+results/checkpoints/
 *.mp4
 *.gif
 wandb/
