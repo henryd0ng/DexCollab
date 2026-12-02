@@ -1,0 +1,53 @@
+{
+  "python": "3.12.14",
+  "python_executable": "/home/rimlab/SI252-RL/project/DexCollab/.venv/bin/python",
+  "isolated_environment": true,
+  "packages": {
+    "torch": "2.15.0",
+    "gymnasium": "1.4.0",
+    "mujoco": "4.0.1",
+    "matplotlib": "3.11.2",
+    "seaborn": "0.13.2",
+    "scipy": "1.18.1",
+    "yaml": "6.0.4",
+    "numpy": "2.5.5"
+  },
+  "cuda": {
+    "device": "NVIDIA GeForce RTX 5060 Ti",
+    "compute_capability": [
+      12,
+      0
+    ],
+    "compiled_architectures": [
+      "sm_75",
+      "sm_80",
+      "sm_86",
+      "sm_90",
+      "sm_100",
+      "sm_120"
+    ],
+    "torch_cuda_version": "13.2",
+    "shape": [
+      512,
+      512
+    ],
+    "dtype": "float32",
+    "elapsed_ms": 0.07549801375716925,
+    "max_absolute_error": 3.19887492779003e-05,
+    "relative_frobenius_error": 2.073397062862797e-07,
+    "finite": true
+  },
+  "mujoco_render": {
+    "backend": "egl",
+    "shape": [
+      120,
+      160,
+      3
+    ],
+    "dtype": "uint8",
+    "pixel_min": 0,
+    "pixel_max": 241,
+    "pixel_std": 31.586131270012622
+  },
+  "recorded_at_utc": "2026-12-01T15:26:04.690348+00:00"
+}

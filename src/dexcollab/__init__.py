@@ -1,3 +1,3 @@
-"""DexCollab: Role-Aware Finger-Level Policy Networks for Concurrent Dexterous Manipulation."""
+"""DexCollab: Decentralized Multi-Finger Control on the 24-DoF Shadow Dexterous Hand."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

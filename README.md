@@ -1,37 +1,42 @@
 # DexCollab
 
-**Role-Aware Finger-Level Policy Networks vs. Monolithic Policies for Concurrent Dexterous Manipulation**
+**Communication Topology, Implicit Contact Channels, and Fault Tolerance in Decentralized Multi-Finger Control**
 
 Course project repository for **SI252 Reinforcement Learning: Networked Model Collaboration** (Fall 2026).
 
 ## Overview
 
-`DexCollab` investigates **under what conditions a network of heterogeneous, compute-bounded small policies with communication cost constraints outperforms a single monolithic dexterous policy** across multiple performance measures (joint task success rate, OOD combinatorial generalization, sample efficiency, inference latency/FLOPs, and communication overhead).
+`DexCollab` investigates **networked collaboration among physically heterogeneous small policies** on the industry-standard **24-DoF Shadow Dexterous Hand** (`gymnasium-robotics` / MuJoCo, 20 actuators, 92 native touch sensors, official 25 Hz control).
 
-Inspired by finger-level action ownership in concurrent multi-task manipulation (*DexCompose*), we formulate finger-subgroup collaboration as a **Factored Constrained MDP (CMDP)** solved via **Lagrangian PPO/SAC**, and validate our theoretical phase-transition conditions on:
-1. **Layer 1 (`coupled_fingers`)**: A tunable multi-finger coupled physical simulation for sweeping coupling strength ($\epsilon$), combinatorial task complexity ($K_1 \times K_2$), and communication cost ($c_{\text{comm}}$).
-2. **Layer 2 (`concurrent_hand`)**: A MuJoCo dexterous hand concurrent dual-task benchmark (simultaneous grasp stabilization + free-finger goal interaction).
+Following first principles of the hand's kinematic tree and contact mechanics, we decompose control into **6 anatomically heterogeneous agents**:
+- **Thumb** (5 actuators)
+- **First Finger / FF** (3 actuators)
+- **Middle Finger / MF** (3 actuators)
+- **Ring Finger / RF** (3 actuators)
+- **Little Finger / LF** (4 actuators)
+- **Palm-Wrist Hub** (2 wrist actuators + palm touch sensors)
 
-See [PLAN.md](PLAN.md) for the full research plan, mathematical modeling, theory roadmap, and 6-week schedule.
+Without artificial shortcuts (no monolithic down-clocking, no fake sensor delays, no synthetic toy hands), we evaluate 6 architectures (`Monolithic-MLP`, `Full-Graph-GNN`, `Palm-Hub-Star`, `Thumb-Star`, `Adjacent-Chain`, `No-Comm`) under **CTDE SAC + HER** to test three falsifiable scientific hypotheses:
+- **H1 (Topological Efficiency)**: 5-edge star topologies (`Thumb-Star` / `Palm-Hub-Star`) approach 15-edge `Full-Graph-GNN` at 1/3 bandwidth and beat 5-edge `Adjacent-Chain`.
+- **H2 (Contact as an Implicit Channel)**: Physical object contact and local touch sensors carry substantial cross-finger information (quantified by comparing Shared-Goal vs. Hub-Only-Vision and tactile ablation).
+- **H3 (Fault Tolerance)**: Under zero-shot finger actuator lock or tactile sensor dropout/noise, sparse decentralized topologies degrade more gracefully than `Monolithic-MLP`.
+
+See [PLAN.md](PLAN.md) for the complete mathematical formulation, theoretical proof roadmap, and Milestone B0–B5 execution checklist, and [AGENTS.md](AGENTS.md) for engineering guardrails.
+
+*(Historical note: initial reduced-order Layer-1 toy experiments are archived on branch `codex/m0-m3`.)*
 
 ## Quick Setup (`uv`)
 
 ```bash
 cd /home/rimlab/SI252-RL/project/DexCollab
-uv sync
+uv sync --extra dev
+uv run pytest -v
+uv run ruff check src scripts tests
 ```
 
-To verify the installation:
-```bash
-uv run pytest
-```
+## Key Documents
 
-## Repository Layout
-
-- `PLAN.md` — Master 6-week plan, math formulation, theory roadmap, and experiment matrix
-- `configs/` — YAML configs for environments, baselines, and sweep grids
-- `src/dexcollab/` — Core Python package (`envs/`, `models/`, `algos/`, `utils/`)
-- `scripts/` — CLI entrypoints for training, phase-transition sweeps, and evaluation
-- `docs/` — Proposal draft (`proposal.md`), proofs (`theory_notes.md`), report, and slides
-- `results/` — Experiment logs and publication-ready figures
-- `tests/` — Unit tests for environment physics, role masks, and communication accounting
+- [PLAN.md](PLAN.md) — Master Route B research plan, math modeling, hypotheses, and B0–B5 execution checklist
+- [AGENTS.md](AGENTS.md) — Non-negotiable engineering & scientific guardrails
+- [docs/proposal.md](docs/proposal.md) — SI252 Proposal draft (due 2026-12-13 22:59)
+- [docs/theory_notes.md](docs/theory_notes.md) — Formal proofs for Propositions 1 & 2

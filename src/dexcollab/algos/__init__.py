@@ -1,1 +1,1 @@
-"""RL and Lagrangian CMDP training algorithms."""
+"""CTDE Off-Policy SAC + HER training algorithms and replay buffers."""

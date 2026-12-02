@@ -1,0 +1,54 @@
+# Route B Experiment & CTDE SAC + HER Configuration
+seed: 42
+seeds_final: [42, 43, 44]
+
+algo:
+  name: sac_her
+  gamma: 0.98
+  tau: 0.005
+  actor_lr: 3.0e-4
+  critic_lr: 3.0e-4
+  alpha_lr: 3.0e-4
+  auto_entropy_tuning: true
+  batch_size: 256
+  buffer_size: 1000000
+  learning_starts: 10000
+  updates_per_step: 1
+  her:
+    enabled: true
+    strategy: future
+    k: 4
+
+models:
+  monolithic_mlp:
+    actor_hidden_dims: [256, 256, 256]
+    critic_hidden_dims: [256, 256, 256]
+  graph_policy:
+    # Per-agent lightweight heterogeneous encoder + message passing + local head
+    local_enc_dims: [64, 64]
+    msg_dim: 16
+    head_hidden_dims: [64]
+    message_rounds: 1
+    aggregation: mean
+    # Centralized CTDE Twin-Q Critic (discarded at deployment)
+    critic_hidden_dims: [256, 256, 256]
+
+training:
+  # Tuned/verified during Milestone B2 gate before launching full B3 topology sweep
+  total_env_steps: 1000000
+  num_envs: 8
+  eval_interval_steps: 25000
+  eval_episodes: 50
+  final_eval_episodes: 100
+  b2_success_gate: 0.75
+
+matrix:
+  models:
+    - monolithic_mlp
+    - full_graph
+    - palm_star
+    - thumb_star
+    - adjacent_chain
+    - no_comm
+  regimes_primary: ["shared", "hub_only"]
+  touch_ablation_regimes: ["shared"]

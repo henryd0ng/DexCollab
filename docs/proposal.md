@@ -6,16 +6,16 @@
 ---
 
 ## Project Title
-**DexCollab: Role-Aware Finger-Level Policy Networks vs. Monolithic Policies for Concurrent Dexterous Manipulation**
+**DexCollab: Communication Topology, Implicit Contact Channels, and Fault Tolerance in Decentralized Multi-Finger Control**
 
 ## Team Members
-- Member 1: `<Your Name / Student ID>` *(Role: Mathematical Modeling, Theory, Simulation)*
-- *(Optional)* Member 2: `<Name / Student ID>`
+- Member 1: `<Your Name / Student ID>` *(Role: Modeling, Theory, Decentralized MARL & Experiments)*
+- Member 2: `<Teammate Name (e.g., why121368) / Student ID>` *(Role: ...)*
 - *(Optional)* Member 3: `<Name / Student ID>`
 
 ---
 
 ## Brief Abstract (Optional Reference for Proposal / Report Intro)
-Multi-fingered dexterous hands frequently need to perform concurrent tasks—such as maintaining a stable grasp on an object while using remaining fingers to press a button or manipulate a secondary target. While a monolithic Behavior Foundation Model (BFM) captures full-hand physical coupling, it suffers from combinatorial generalization bottlenecks across task pairs, multi-task gradient interference, and high per-step inference latency. Conversely, decomposing control into heterogeneous, compute-bounded finger-level specialist policies reduces combinatorial complexity but incurs performance degradation when inter-finger mechanical coupling requires cross-policy coordination under communication cost constraints.
+A multi-fingered dexterous hand is naturally a physically distributed dynamical system composed of heterogeneous fingers coupled through object contact and local tactile sensing. Rather than splitting policies along arbitrary task labels or imposing artificial handicaps on monolithic baselines, we study decentralized collaboration from first principles on the industry-standard **24-DoF Shadow Dexterous Hand** in MuJoCo (`gymnasium-robotics`, 20 actuators, 92 native touch sensors, official 25 Hz control).
 
-In this project, we formalize role-aware finger-level collaboration as a **Factored Constrained Markov Decision Process (CMDP)** with dynamic action ownership masks and event-triggered inter-policy communication. We theoretically characterize the phase-transition conditions—spanning physical coupling strength ($\epsilon$), task combinatorial diversity ($K_1 \times K_2$), inference latency, and communication cost ($c_{\text{comm}}$)—under which a collaborative small-policy network strictly outperforms a single large dexterous policy across success rate, OOD generalization, sample efficiency, and compute latency. Finally, we validate our theory via both a controllable coupled multi-finger simulator and a MuJoCo dexterous hand concurrent manipulation benchmark.
+We decompose the hand into **6 anatomically heterogeneous agents**—Thumb (5 actuators), Index/FF (3), Middle/MF (3), Ring/RF (3), Little/LF (4), and Palm-Wrist Hub (2 wrist actuators + palm touch sensors)—connected via a communication graph $G = (V, E)$ with explicit bandwidth cost. Using Centralized Training with Decentralized Execution (**CTDE SAC + HER**), we compare `Monolithic-MLP` and a complete-graph `Full-Graph-GNN` upper bound against sparse topologies (`Thumb-Star`, `Palm-Hub-Star`, `Adjacent-Chain`, `No-Comm`) under two visibility regimes (Shared Object/Goal vs. Hub-Only Vision) and zero-shot single-finger fault injection. Together with an information-theoretic bound on implicit contact channels and a Lipschitz bound on fault propagation, we rigorously characterize the trade-offs across success rate, sample efficiency, communication bandwidth, per-node compute budget, and fault tolerance.

@@ -1,1 +1,1 @@
-"""Policy architectures: Monolithic BFM proxy, specialist policies, and role/comm coordinators."""
+"""Monolithic MLP, Full-Graph GNN, and 6-agent heterogeneous decentralized graph policies."""

@@ -1,55 +1,45 @@
-# Theoretical Analysis Notes (`DexCollab`)
+# Theoretical Analysis Notes (`DexCollab` — Route B)
 
-This document tracks the formal mathematical definitions, assumptions, and proofs for the Theory section of the SI252 report.
-
----
-
-## 1. Formal Setup: Factored Concurrent Manipulation CMDP
-
-Consider a discounted MDP $\mathcal{M} = (\mathcal{S}, \mathcal{A}, P, R, \gamma)$ parameterized by a concurrent task pair $g = (g_1, g_2) \in \mathcal{G}_1 \times \mathcal{G}_2$ with $|\mathcal{G}_1| = K_1$ (hold variants) and $|\mathcal{G}_2| = K_2$ (downstream action variants).
-
-- **Factorized Action Space**: $\mathcal{A} = \prod_{i=1}^M \mathcal{A}_i$ over $M$ fingers (or finger subgroups).
-- **Ownership Mask**: $m_t \in \{0, 1\}^M$ partitions the fingers into a holding set $\mathcal{I}_{\text{hold}}(m_t) = \{i : m_{t,i} = 1\}$ and an action set $\mathcal{I}_{\text{act}}(m_t) = \{i : m_{t,i} = 0\}$.
-- **Networked Small Policies**:
-  - $\pi_{\text{hold}}(a^{\text{hold}} \mid o^{\text{hold}}, z_t, g_1)$ with compute budget $C_{\text{hold}} \le C_{\text{small}}$,
-  - $\pi_{\text{act}}(a^{\text{act}} \mid o^{\text{act}}, z_t, g_2)$ with compute budget $C_{\text{act}} \le C_{\text{small}}$,
-  - $\pi_{\text{comm}}(u_t \mid h_t) \in \{0, 1\}$ with cost $c(u_t) = c_{\text{comm}} \cdot u_t$ and budget $B_{\text{comm}}$, where $z_t = \phi(s_t)$ if $u_t = 1$ else $\varnothing$.
-- **Monolithic Large Policy**:
-  - $\pi_{\text{mono}}(a \mid s, g_1, g_2)$ with compute budget $C_{\text{large}} \gg C_{\text{small}}$, zero internal communication cost, and per-step inference latency $\Delta t_{\text{large}} > \Delta t_{\text{small}}$.
+This document tracks the formal mathematical setup, assumptions, and proofs for the Theory section of the SI252 report (to be completed and empirically calibrated in Milestone B4).
 
 ---
 
-## 2. Core Assumptions
+## 1. Formal Setup: Networked Dec-POMDP over Communication Graph $G$
 
-- **Assumption 1 (Bounded Rewards)**: $|R(s, a; g)| \le R_{\max}$ for all $(s, a, g)$.
-- **Assumption 2 ($\epsilon$-Weak Cross-Role Physical Coupling)**: Given valid ownership mask $m$, the transition kernel of the holding subsystem exhibits bounded sensitivity to unobserved variations in the free-finger action subspace:
-  $$\sup_{s, a^{\text{hold}}, a^{\text{act}}, \bar{a}^{\text{act}}} \big\| P_{\text{hold}}(\cdot \mid s, a^{\text{hold}}, a^{\text{act}}) - P_{\text{hold}}(\cdot \mid s, a^{\text{hold}}, \bar{a}^{\text{act}}) \big\|_{\mathrm{TV}} \le \epsilon.$$
-  *(Symmetric bound applies to $P_{\text{act}}$.)*
-- **Assumption 3 (Lipschitz Dynamics & Latency Drift)**: Under action execution latency $\Delta t$, zero-order hold causes state drift bounded by $L_f \Delta t$, inducing a value degradation $\mathcal{E}_{\text{lat}}(\Delta t) \propto \frac{L_V L_f \Delta t}{1 - \gamma}$.
+Consider the 6-agent dexterous hand control problem as a discounted goal-conditioned Networked Dec-POMDP:
+$$\mathcal{M}(G) = \big(\mathcal{V}, E, \mathcal{S}, \{\mathcal{A}_i\}_{i \in \mathcal{V}}, \{\mathcal{O}_i\}_{i \in \mathcal{V}}, P, R, \mathcal{G}_{\text{goal}}, \gamma\big),$$
+where $\mathcal{V} = \{0, 1, 2, 3, 4, 5\}$ corresponds to `{Thumb, FF, MF, RF, LF, Palm-Wrist Hub}` with actuator dimensions $(5, 3, 3, 3, 4, 2)$ summing to $20$.
 
----
-
-## 3. Proposition 1 — Error Decomposition (To Be Proved in Week 1)
-
-**Goal**: Apply the **Performance Difference Lemma (PDL)** and **Simulation Lemma** to bound the suboptimality gap $V^* - V^{\pi}$ for both architectures:
-1. **Modular Network (`DexCollab`)**:
-   $$V^* - V^{\pi_{\text{net}}} \le \mathcal{E}_{\text{stat}}(K_1 + K_2, D) + \frac{2 \gamma R_{\max}}{(1-\gamma)^2}(1 - p)\epsilon + \mathcal{E}_{\text{lat}}(\Delta t_{\text{small}}),$$
-   where $p = (1-\gamma)\mathbb{E}[\sum_t \gamma^t u_t]$ is the discounted communication frequency.
-2. **Monolithic Policy**:
-   $$V^* - V^{\pi_{\text{mono}}} \text{ scales with } \mathcal{E}_{\text{stat}}(K_1 K_2, D) + \mathcal{E}_{\text{lat}}(\Delta t_{\text{large}}).$$
-
-**Proof Outline**:
-- Step 1: Decompose $V^* - V^{\pi_{\text{net}}} = (V^* - V^{\pi_{\text{net}}^*}) + (V^{\pi_{\text{net}}^*} - V^{\pi_{\text{net}}})$ into structural decoupling error + statistical estimation error.
-- Step 2: Use TV distance bound on the one-step transition discrepancy when $u_t = 0$ (no cross-role state exchange) vs. $u_t = 1$ (exact coupling state synced).
-- Step 3: Telescope over $t=0 \dots \infty$ via PDL to obtain the $\frac{2\gamma R_{\max}}{(1-\gamma)^2}(1-p)\epsilon$ term.
-- Step 4: Contrast finite-sample covering number / Rademacher complexity of fitting $K_1 + K_2$ factorized subtasks vs. $K_1 K_2$ joint tasks.
+- **Graph Structure**: $G = (\mathcal{V}, E)$ is an undirected communication graph; $\mathcal{N}_G(i) = \{j : (i,j) \in E\}$ denotes the neighbors of agent $i$. The complete graph is $K_6$ ($|E| = 15$); the disconnected graph is $G_\emptyset$ ($|E| = 0$).
+- **Information Regimes**:
+  - *Regime S (Shared Object/Goal)*: $o_{t,i} = (q_{t,i}, \dot{q}_{t,i}, \tau_{t,i}^{\text{touch}}, x_t^{\text{obj}}, g)$.
+  - *Regime H (Hub-Only Vision)*: $o_{t,5} = (q_{t,5}, \dot{q}_{t,5}, \tau_{t,5}^{\text{touch}}, x_t^{\text{obj}}, g)$, while for $i \in \{0,\dots,4\}$, $o_{t,i} = (q_{t,i}, \dot{q}_{t,i}, \tau_{t,i}^{\text{touch}})$.
+- **Local Information Set**: Under 1-round message passing on $G$, agent $i$'s effective decision information is $I_i(G) = (o_{t,i}, \{m_{t, j \to i}\}_{j \in \mathcal{N}_G(i)})$.
+- **Bandwidth Cost**: With message dimension $d_{\text{msg}}$ and edge activation probabilities $p_{ij} \in [0, 1]$, per-step explicit bandwidth is
+  $$B_{\text{bw}}(G) = \sum_{(i, j) \in E} 2 \cdot d_{\text{msg}} \cdot p_{ij}.$$
+- **Information-Theoretic Upper Bound**: By the Data-Processing Inequality, any decentralized policy class over $G \subseteq K_6$ has $I_i(G) \subseteq s_t$, hence $V^*(G) \le V^*(K_6) \le V^*_{\text{centralized}}$. Any advantage of decentralized policies must therefore stem from **optimizability / sample efficiency, inductive bias, fault tolerance, or bandwidth–performance Pareto efficiency**.
 
 ---
 
-## 4. Proposition 2 — Phase-Transition Dominance Condition (To Be Proved in Week 1)
+## 2. Proposition 1 — Value Loss of Missing Edges & Implicit Contact Channels (H1 & H2)
 
-Define net utility under communication pricing $\lambda > 0$:
-$$U(\pi) = J_R(\pi) - \lambda J_C(\pi).$$
-Optimize over communication rate $p \in [0, 1]$ (or constrained by $p \le \frac{(1-\gamma)B_{\text{comm}}}{c_{\text{comm}}}$) to derive the explicit critical boundary $(\epsilon^*, c_{\text{comm}}^*)$ separating:
-- **Regime I (Modular Wins)**: High combinatorial diversity $K_1 K_2$, moderate/low coupling $\epsilon < \epsilon^*$, affordable communication $c_{\text{comm}} < c^*$.
-- **Regime II (Monolithic Wins)**: Strong full-hand coupling $\epsilon > \epsilon^*$ (no redundant fingers available) or prohibitive communication cost $c_{\text{comm}} > c^*$.
+**Statement (To Be Proved Rigorously in Milestone B4)**:
+Assume bounded rewards $|R(s, \mathbf{a}, g)| \le R_{\max}$ and let $\pi^*$ be an optimal centralized policy (on $K_6$) with induced discounted state-occupancy measure $d^{\pi^*}$. Consider projecting $\pi^*$ onto the best decentralized policy class measurable w.r.t. local information sets $\{I_i(G)\}_{i \in \mathcal{V}}$. Then:
+$$V^*(K_6) - V^*(G) \;\le\; \frac{2 \gamma R_{\max}}{(1 - \gamma)^2} \sum_{i \in \mathcal{V}} \mathbb{E}_{d^{\pi^*}}\!\left[\sqrt{\frac{1}{2}\, I\!\left(a_i^*;\; \mathbf{o}_{-\mathcal{N}_G(i)} \;\middle|\; I_i(G)\right)}\right] \quad \text{(via PDL + Pinsker)}.$$
+
+**Key Consequences Connecting to H1 & H2**:
+1. **Contact as an Implicit Channel (H2)**: Because object dynamics $x_{t}^{\text{obj}}$ and local tactile readings $\tau_{t,i}^{\text{touch}}$ physically integrate forces from other fingers $\mathbf{a}_{-i}$, conditioning on $(x_t^{\text{obj}}, \tau_{t,i}^{\text{touch}})$ in Regime S reduces the conditional mutual information $I(a_i^*; \mathbf{o}_{-i} \mid o_i)$—explaining why `No-Comm` can retain substantial performance via stigmergy, and why ablating touch sensors or moving to Regime H strictly increases the conditional mutual information gap.
+2. **Star-Topology Centrality (H1)**: In opposition-dominated in-hand rotation (`BlockRotateZ`), cross-finger coordination is dominated by couplings through the Thumb and Palm-Wrist Hub. Retaining edges incident to a high-centrality hub captures most of the mutual information at $O(|\mathcal{V}|)$ bandwidth ($5$ edges) vs. $O(|\mathcal{V}|^2)$ ($15$ edges).
+
+---
+
+## 3. Proposition 2 — Fault-Propagation Lipschitz Bound under Zero-Shot Local Faults (H3)
+
+**Statement (To Be Proved Rigorously in Milestone B4)**:
+Suppose at deployment a single node $k \in \mathcal{V}$ suffers an unseen observation/tactile corruption $\delta o_k$ (or actuator fault $\delta a_k$ reflected in state error). Let $\pi$ be a deployed deterministic policy with per-step state-transition Lipschitz constant $L_P$ and reward Lipschitz constant $L_R$.
+- For a **1-hop sparse graph policy** $\pi_G$, the immediate policy-output perturbation on non-neighbor nodes $i \notin \{k\} \cup \mathcal{N}_G(k)$ satisfies:
+  $$\frac{\partial \pi_{G, i}}{\partial o_k} \equiv \mathbf{0} \implies \|\delta a_i^{\text{direct}}\| = 0 \quad \forall\, i \notin \{k\} \cup \mathcal{N}_G(k).$$
+  The total immediate action perturbation vector is bounded strictly by the local neighborhood Jacobian norm $\sum_{i \in \{k\} \cup \mathcal{N}_G(k)} L_{i \leftarrow k} \|\delta o_k\|$.
+- For **`Monolithic-MLP`**, the first linear layer couples $o_k$ globally into all hidden units and all 20 action dimensions, yielding a dense perturbation $\sum_{i \in \mathcal{V}} L^{\text{mono}}_{i \leftarrow k} \|\delta o_k\|$.
+
+Under bounded environment sensitivity, sparse graphs isolate zero-shot local sensor faults to a bounded graph radius, yielding a tighter bound on single-step and discounted value degradation (empirically verified via exact Jacobian norms $\|\partial a_i / \partial o_k\|_F$ and zero-shot fault retention curves in Milestone B4).

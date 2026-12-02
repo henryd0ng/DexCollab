@@ -1,0 +1,74 @@
+# Route B: Official 24-DoF Shadow Dexterous Hand (gymnasium-robotics / MuJoCo)
+# Exact env IDs, actuator indices, and 92 touch-sensor mappings are programmatically
+# verified and frozen in Milestone B0 (results/logs/b0_shadow_hand_spec.json).
+
+environment:
+  # Primary and secondary tasks (exact registered IDs verified in B0)
+  primary_task_hint: HandManipulateBlockRotateZTouchSensors-v1
+  secondary_task_hint: HandManipulateEggRotateTouchSensors-v1
+  # Official Shadow Hand control frequency: dt=0.002 * n_substeps=20 => 25 Hz
+  # IRONCLAD RULE: Never throttle or modify frequency differently across models.
+  enforce_official_control_freq_hz: 25.0
+  artificial_sensor_delay_steps: 0
+
+agents:
+  # Anatomically exact 6-agent partition of the 20 Shadow Hand actuators
+  names: ["thumb", "ff", "mf", "rf", "lf", "palm_wrist"]
+  expected_actuator_counts:
+    thumb: 5
+    ff: 3
+    mf: 3
+    rf: 3
+    lf: 4
+    palm_wrist: 2
+  total_actuators: 20
+
+visibility_regimes:
+  # Regime S: every agent sees own joints + local touch + shared object pose & desired goal
+  # Regime H: only palm_wrist hub sees object pose & desired goal; 5 fingers see local joints + local touch only
+  default: shared
+  supported: ["shared", "hub_only"]
+
+topologies:
+  # Undirected edge lists over agents ["thumb", "ff", "mf", "rf", "lf", "palm_wrist"]
+  no_comm: []  # 0 edges (implicit contact channel only)
+  adjacent_chain:  # 5 edges (anatomical chain)
+    - ["palm_wrist", "thumb"]
+    - ["thumb", "ff"]
+    - ["ff", "mf"]
+    - ["mf", "rf"]
+    - ["rf", "lf"]
+  thumb_star:  # 5 edges (thumb-centered star)
+    - ["thumb", "ff"]
+    - ["thumb", "mf"]
+    - ["thumb", "rf"]
+    - ["thumb", "lf"]
+    - ["thumb", "palm_wrist"]
+  palm_star:  # 5 edges (palm-wrist hub star)
+    - ["palm_wrist", "thumb"]
+    - ["palm_wrist", "ff"]
+    - ["palm_wrist", "mf"]
+    - ["palm_wrist", "rf"]
+    - ["palm_wrist", "lf"]
+  full_graph:  # 15 edges (complete graph K_6 — GNN architectural upper bound)
+    - ["thumb", "ff"]
+    - ["thumb", "mf"]
+    - ["thumb", "rf"]
+    - ["thumb", "lf"]
+    - ["thumb", "palm_wrist"]
+    - ["ff", "mf"]
+    - ["ff", "rf"]
+    - ["ff", "lf"]
+    - ["ff", "palm_wrist"]
+    - ["mf", "rf"]
+    - ["mf", "lf"]
+    - ["mf", "palm_wrist"]
+    - ["rf", "lf"]
+    - ["rf", "palm_wrist"]
+    - ["lf", "palm_wrist"]
+
+fault_injection:
+  # Zero-shot deployment stress tests (never applied during training)
+  lock_fingers: ["ff", "mf", "rf", "lf"]
+  touch_noise_sigmas: [0.5, 1.0, 2.0]
+  eval_episodes_per_fault: 100

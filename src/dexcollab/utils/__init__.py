@@ -1,1 +1,1 @@
-"""Evaluation metrics, latency/FLOPs profiling, and plotting utilities."""
+"""Hardware verification, bandwidth/compute metrics, theory calibration, and plotting."""

@@ -13,6 +13,9 @@ build/
 # Experiment artifacts & large checkpoints
 results/logs/*
 !results/logs/.gitkeep
+!results/logs/*.json
+!results/logs/*.jsonl
+!results/logs/*.csv
 *.pt
 *.pth
 *.ckpt

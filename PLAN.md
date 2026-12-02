@@ -1,184 +1,264 @@
-# DexCollab 项目详细规划（SI252 Reinforcement Learning）
+# DexCollab 项目详细规划（Route B — 第一性原理版）
 
 > **项目简称**：`DexCollab`  
-> **完整题目**：*DexCollab: Role-Aware Finger-Level Policy Networks vs. Monolithic Policies for Concurrent Dexterous Manipulation*  
-> **中文题目**：*DexCollab：面向并发灵巧操作的角色感知手指级小策略协作网络与单一大策略对比研究*  
+> **英文题目**：*DexCollab: Communication Topology, Implicit Contact Channels, and Fault Tolerance in Decentralized Multi-Finger Control*  
+> **中文题目**：*DexCollab：24-DoF 灵巧手分散式多指协作中的通信拓扑、隐式接触通道与容错性研究*  
 > **课程要求**：SI252 Reinforcement Learning — Networked Model Collaboration  
 > **关键截止时间**：
 > - **Project Proposal（题目 + 成员名单）**：**2026-12-13 22:59**
 > - **Final Submission（代码 + 书面报告 + 10–20 页 Slides）**：**2027-01-10 22:59**
+>
+> *历史说明：此前在简化 1D 弹簧环境上的 Layer 1 探索已完整归档于本地分支 `codex/m0-m3`，当前 `main` 分支全面切换至基于行业标准 MuJoCo 24-DoF Shadow Dexterous Hand 的第一性原理方案（Route B）。*
 
 ---
 
-## 1. 研究问题与课程契合点
+## 1. 第一性原理立意与核心研究问题
 
-### 1.1 核心问题
-对应 SI252 课程项目的核心命题：
-> 给定一个由**算力受限的异构小模型**构成、且**模型间通信存在显式代价约束**的协作网络，**在什么条件下**，该网络能在**多个性能指标**上超越**单个大模型**？
+### 1.1 为什么按“解剖学多指节点”拆分才是第一性原理？
+对应 SI252 课程核心命题：
+> 给定一个由**算力受限的异构小模型**构成、且**模型间通信存在显式代价约束**的协作网络，**在什么条件下**，该网络能在**多个性能指标**上超越（或逼近）**单个大模型**？
 
-我们将这一命题具象化到具身灵巧手操控（Dexterous Manipulation）中的一个真实痛点——**单手并发多任务操控（Concurrent Multi-Task Manipulation）**，灵感源自 *DexCompose*（手指级动作所有权与角色分工组合）与 *Behavior Foundation Models (BFM)* 的路线之争：
+灵巧手天然是一个**由物理运动学树、局部触觉传感与物体接触耦合共同构成的分布式动力学系统**。因此，我们不按人为任务标签硬切模型，也不造玩具假手，而是直接在行业公认的 **24-DoF Shadow Dexterous Hand**（`gymnasium-robotics` 官方 MuJoCo 模型，20 个驱动执行器 + 92 个原生触觉传感器，官方 **25 Hz** 控制频率）上，将其按解剖学与力学角色自然拆分为 **6 个物理异构小模型节点**：
 
-- **任务场景**：单只多指灵巧手需要**同时**完成两类异构子任务：
-  1. **保持型任务 $g_1$（Holding / Stabilization）**：稳定抓持并维持某物体（如不同质量/摩擦/形状的物体，共 $K_1$ 个变体）不滑落；
-  2. **操作型任务 $g_2$（Downstream Action）**：利用释放出的空闲手指完成同步交互（如按压不同位置的开关、拨动滑块或触碰目标点，共 $K_2$ 个变体）。
+| 节点 ID | 异构智能体 | 驱动执行器数 | 局部本体感觉 + 触觉传感范围 | 解剖学与力学角色 |
+| :---: | :--- | :---: | :--- | :--- |
+| **0** | **Thumb（拇指）** | **5** | 拇指关节位置/速度 + 拇指指节触觉 | 对掌核心枢纽（Opposition Anchor） |
+| **1** | **FF（食指）** | **3** | 食指关节（含远端腱耦合）+ 食指触觉 | 精密对捏与拨动 |
+| **2** | **MF（中指）** | **3** | 中指关节 + 中指触觉 | 主力旋转步态 |
+| **3** | **RF（无名指）** | **3** | 无名指关节 + 无名指触觉 | 辅助承托与转矩平衡 |
+| **4** | **LF（小指）** | **4** | 小指关节（含掌骨外展）+ 小指触觉 | 边缘防滑兜底 |
+| **5** | **Palm-Wrist Hub（掌腕枢纽）** | **2** | 手腕 2 轴关节 + 掌心原生触觉传感器 | 全局基座姿态与掌心支撑 |
+| **合计** | **6 异构节点** | **20** | 严格覆盖全部 24 关节与 92 路触觉（零重叠） | 完整商业级灵巧手 |
 
-### 1.2 对比双方定义
-- **单一大模型（Monolithic Dexterous Policy / BFM Proxy）** $\pi_{\text{mono}}(a \mid s, g_1, g_2)$：
-  - 单一大容量神经网络，输入全局状态与联合任务目标，直接输出全部 $M$ 根手指的联合动作；
-  - 优点：天然捕获全手所有手指间的强力学耦合，无内部通信成本；
-  - 痛点：面对 $K_1 \times K_2$ 种任务组合存在**组合泛化（OOD）瓶颈**与多任务梯度冲突，且单步推理 FLOPs / 延迟高。
-- **异构小策略协作网络（`DexCollab` Role-Aware Policy Network）**：
-  - 由 **3 类轻量专才小模型** 协同工作（每个子模型满足单模型算力预算 $C(\pi_k) \le C_{\text{small}} \ll C_{\text{large}}$）：
-    1. **角色分配/所有权协调器** $\pi_{\text{role}}$：输出手指级角色掩码 $m_t \in \{0,1\}^M$，决定哪些手指归“抓握保持组”，哪些手指释放给“操作执行组”；
-    2. **抓握稳定小策略** $\pi_{\text{hold}}$（+ 有界残差稳定器）：仅读取抓握相关局部观测，控制保持组手指；
-    3. **下游操作小策略** $\pi_{\text{act}}$：仅读取操作相关局部观测，控制释放出的自由手指子空间；
-  - **受限通信信道**：默认情况下 $\pi_{\text{hold}}$ 与 $\pi_{\text{act}}$ 各自独立运行（零通信）；由轻量事件触发门控 $\pi_{\text{comm}}$ 决定是否在当前步 $t$ 交换跨组耦合信息（如滑移趋势、反作用力意图）或动态调整角色掩码，每次通信产生显式成本 $c_{\text{comm}}$。
+### 1.2 坦诚的科学前提（信息论上界原则）
+- **核心前提**：在同等观测与充分训练下，集中式全观测单一大模型在表达能力上是**信息论上界（Data-Processing Inequality）**。
+- **绝不走捷径**：绝不人为给大模型降频，绝不人为捏造 100 ms 传感延迟，所有方法在完全相同的官方 25 Hz MuJoCo 物理与传感器条件下公平竞技。
+- **真正要探索的科学问题**：在一个通过物体接触物理耦合的多指系统里：
+  1. 分散式小模型网络**最少需要怎样的显式通信拓扑与带宽**，才能逼近全连接大脑？
+  2. **物体本身通过接触力与触觉传感传递了多少隐式信息（Stigmergy）**？
+  3. 在哪些现实性能维度上（**样本效率、执行器/传感器单点故障容错性、成功率-通信带宽帕累托前沿、单节点参数/算力预算**），分散式异构小模型网络能真正优于单一大模型？
 
----
-
-## 2. 数学建模（Factored MDP + Event-Triggered CMDP）
-
-### 2.1 状态、因子化动作与角色掩码
-- **状态空间**：$s_t = (s_t^{\text{hold}}, s_t^{\text{act}}, s_t^{\text{shared}}) \in \mathcal{S}$，包含抓握局部状态、操作局部状态与跨组耦合状态（如手掌微震、物体滑移速度）。
-- **因子化动作空间**：$\mathcal{A} = \mathcal{A}_1 \times \dots \times \mathcal{A}_M$，对应 $M$ 根手指（或手指子群）。
-- **手指级角色掩码（Action Ownership Mask）**：$m_t \in \{0, 1\}^M$。联合动作由两个小策略按角色掩码组合：
-  $$a_t = m_t \odot a_t^{\text{hold}} + (1 - m_t) \odot a_t^{\text{act}}$$
-
-### 2.2 通信动作与局部信息流
-- 通信触发决策 $u_t \in \{0, 1\}$：
-  - $u_t = 0$（静默模式）：$\pi_{\text{hold}}$ 仅观察 $o_t^{\text{hold}}$，$\pi_{\text{act}}$ 仅观察 $o_t^{\text{act}}$，通信代价为 $0$；
-  - $u_t = 1$（协作通信）：交换压缩后的跨组信息 $z_t$（例如操作组施加的力矩方向 / 保持组的滑移预警）或更新 $m_t$，产生通信代价 $c(u_t) = c_{\text{comm}} \cdot u_t$。
-
-### 2.3 约束马尔可夫决策过程（CMDP）形式化
-在单模型算力上限 $C(\pi_k) \le C_{\text{small}}$ 与期望通信预算 $B_{\text{comm}}$ 约束下，最大化联合任务折扣回报：
-$$\max_{\theta} \; J_R(\theta) = \mathbb{E}_{\pi_\theta}\!\left[\sum_{t=0}^{T} \gamma^t \Big(w_1 R_{\text{hold}}(s_t, a_t; g_1) + w_2 R_{\text{act}}(s_t, a_t; g_2)\Big)\right]$$
-$$\text{s.t.} \quad J_C(\theta) = \mathbb{E}_{\pi_\theta}\!\left[\sum_{t=0}^{T} \gamma^t c(u_t)\right] \le B_{\text{comm}}$$
-
-### 2.4 求解方法（课程 RL 核心方法）
-- 采用 **Lagrangian Relaxation（拉格朗日对偶）** 将 CMDP 转化为无约束鞍点问题：
-  $$\min_{\lambda \ge 0} \max_{\theta} \; \mathcal{L}(\theta, \lambda) = J_R(\theta) - \lambda \big(J_C(\theta) - B_{\text{comm}}\big)$$
-- 底层策略优化使用 **PPO / SAC**（无需训练世界模型，复现稳定、调参可控）：
-  - **两阶段训练（借鉴 DexCompose 复用思想）**：
-    1. *Stage 1*：在单任务下预训练轻量专才小策略 $\pi_{\text{hold}}$（针对 $K_1$ 个保持变体）与 $\pi_{\text{act}}$（针对 $K_2$ 个操作变体）；
-    2. *Stage 2*：冻结主干或微调轻量残差层，用 **Lagrangian PPO/SAC** 训练角色掩码/残差适配器与事件触发通信门控 $\pi_{\text{comm}}$。
+### 1.3 三条可证伪的科学假设（Falsifiable Hypotheses）
+- **H1（拓扑效率与中心节点假说）**：在手内旋转任务（如 `BlockRotateZ`）中，仅含 **5 条边**的星型拓扑（`Thumb-Star` / `Palm-Hub-Star`）能够以 **1/3 的通信带宽**逼近 15 边全连接上界（`Full-Graph-GNN`），并显著优于同为 5 条边的低连通度链式拓扑（`Adjacent-Chain`）。
+- **H2（物理接触作为隐式通信通道假说）**：当全员共享物体位姿与目标时（Regime S），`No-Comm`（0 条显式通信边）通过物体接触与局部触觉传感就能缩小与 `Full-Graph` 的大部分差距；而当切换到**仅掌腕枢纽可见物体与目标（Regime H）**或遮蔽触觉传感器时，显式通信的价值会急剧拉开。
+- **H3（单点故障容错优势假说）**：在训练期未见过的**零样本部署故障**下（如锁定/失灵一根非拇指执行器，或对单指触觉注入强噪声/断联），分散式稀疏图策略的性能退化显著平缓于 `Monolithic-MLP`（因为全局全连接输入会把局部异常传播并污染全手特征，而局部图结构天然截断故障传播半径）。
 
 ---
 
-## 3. 理论分析路线图（Theory Section Blueprint）
+## 2. 数学建模（Networked Dec-POMDP over Communication Graph $G$）
 
-目标：用清晰、严谨且篇幅适中的数学推导（基于 **Performance Difference Lemma** + **Lipschitz 动力学假设** + **统计泛化误差分解**），正面回答“小模型网络在什么条件下赢、在什么条件下输”。
+### 2.1 图结构多智能体建模
+将 6 智能体灵巧手控制形式化为带通信图约束的网络化分散部分可观测马尔可夫决策过程（**Networked Dec-POMDP**）：
+$$\mathcal{M}(G) = \big(\mathcal{V}, E, \mathcal{S}, \{\mathcal{A}_i\}_{i \in \mathcal{V}}, \{\mathcal{O}_i\}_{i \in \mathcal{V}}, P, R, \mathcal{G}_{\text{goal}}, \gamma\big)$$
+- **节点集** $\mathcal{V} = \{0, 1, 2, 3, 4, 5\}$（6 个异构部位），联合动作 $\mathbf{a}_t = (a_{t,0}, \dots, a_{t,5}) \in \mathbb{R}^{20}$。
+- **无向通信图** $G = (\mathcal{V}, E)$，节点 $i$ 的邻居集合为 $\mathcal{N}_G(i) = \{j : (i, j) \in E\}$。
+- **两种信息可见性体制（剥离显式通信 vs 隐式接触通道）**：
+  - **Regime S（Shared Goal/Object）**：$o_{t,i} = (q_{t,i}, \dot{q}_{t,i}, \tau_{t,i}^{\text{touch}}, x_t^{\text{obj}}, g)$；
+  - **Regime H（Hub-Only Global Vision）**：仅掌腕枢纽 $i=5$ 可观测 $(x_t^{\text{obj}}, g)$；五指节点 $i \in \{0,\dots,4\}$ 仅观测局部关节与局部触觉 $o_{t,i} = (q_{t,i}, \dot{q}_{t,i}, \tau_{t,i}^{\text{touch}})$，必须依赖图通信获取任务意图。
+- **受限消息传递与显式带宽成本**：
+  - 每个节点先用轻量本地编码器生成隐状态 $h_{t,i} = f_i^{\text{enc}}(o_{t,i})$，再沿图边发送固定维度 $d_{\text{msg}}$ 的消息 $m_{t, j \to i} = f_{j}^{\text{msg}}(h_{t,j})$，聚合后由本地策略头输出动作：
+    $$a_{t,i} = \pi_i\Big(h_{t,i},\; \mathrm{Agg}_{j \in \mathcal{N}_G(i)}\big(m_{t, j \to i}\big)\Big)$$
+  - **真实带宽成本（不靠手调抽象罚项）**：每控制步显式传输标量数（或比特数）：
+    $$B_{\text{bw}}(G) = \sum_{(i,j) \in E} 2 \cdot d_{\text{msg}} \cdot p_{ij}$$
+    （静态图下 $p_{ij}=1$；若扩展到可学习门控则 $p_{ij} \in [0,1]$ 为实际触发频率，此时直接构成 **Constrained MDP / 带带宽约束的图优化**）。
 
-### 3.1 关键物理参数定义
-1. **跨角色物理耦合强度 $\epsilon \ge 0$**：衡量当保持组与操作组不通信时，操作组动作变化对保持组状态转移分布造成的总变差（TV）距离上界：
-   $$\sup_{s, a^{\text{hold}}, a^{\text{act}}, \bar{a}^{\text{act}}} \big\| P_{\text{hold}}(\cdot \mid s, a^{\text{hold}}, a^{\text{act}}) - P_{\text{hold}}(\cdot \mid s, a^{\text{hold}}, \bar{a}^{\text{act}}) \big\|_{\mathrm{TV}} \le \epsilon$$
-2. **任务组合复杂度**：$K_1$ 个保持变体与 $K_2$ 个操作变体构成 $K_1 K_2$ 种并发组合；训练预算为 $D$ 条轨迹。
-3. **推理延迟差**：单一大模型推理时间 $\Delta t_{\text{large}} > \Delta t_{\text{small}}$，动力学 Lipschitz 常数为 $L_f$。
-
-### 3.2 待证核心命题（2 个命题，详见 `docs/theory_notes.md`）
-- **Proposition 1（模块化误差分解界）**：
-  - 若协作网络的期望通信触发率为 $p \in [0, 1]$，则在弱耦合与有界奖励 $R_{\max}$ 下，因缺失跨组信息造成的次优性差距满足：
-    $$V^* - V^{\pi_{\text{net}}} \le \mathcal{E}_{\text{approx}}(K_1 + K_2, D) + \frac{2 \gamma R_{\max}}{(1-\gamma)^2} (1 - p) \epsilon + \mathcal{E}_{\text{lat}}(\Delta t_{\text{small}})$$
-  - 而单一大模型虽然没有解耦误差（$\epsilon$ 项为 $0$），但在联合任务空间面临乘性组合复杂度与高推理延迟惩罚：
-    $$V^* - V^{\pi_{\text{mono}}} \gtrsim \mathcal{E}_{\text{approx}}(K_1 K_2, D) + \mathcal{E}_{\text{lat}}(\Delta t_{\text{large}})$$
-- **Proposition 2（胜出相变边界条件 / Phase Transition Theorem）**：
-  - 定义包含通信代价的综合效用 $U(\pi) = J_R(\pi) - \lambda_{\text{comm}} J_C(\pi)$。给出临界耦合阈值 $\epsilon^*$ 与临界通信成本 $c^*$，证明：
-    - 当 **组合多样性 $K_1 K_2$ 较高**、**手指物理耦合 $\epsilon < \epsilon^*$**（存在可释放的冗余手指）、且 **单次通信成本 $c_{\text{comm}} < c^*$** 时，`DexCollab` 在联合回报、样本效率、OOD 组合泛化与推理延迟上严格支配单一大模型；
-    - 反之，当 **全手强耦合（$\epsilon > \epsilon^*$）** 或 **通信代价过高（$c_{\text{comm}} > c^*$）** 时，单一大模型胜出。
-
----
-
-## 4. 仿真实验设计（双层验证架构）
-
-为了兼顾**理论验证的精确性**与**灵巧手场景的真实性**，同时确保在单张 **RTX 5060 Ti (16GB)** 上 6 周内稳健完成，实验分为两层：
-
-### Layer 1：可控参数化多指耦合仿真（`src/dexcollab/envs/coupled_fingers.py`）
-- **定位**：验证 Proposition 1 & 2，精准绘制相变图与 Pareto 前沿（运行极快，便于大规模网格扫描）。
-- **环境机制**：
-  - 模拟 $M=5$ 根可控手指（连续关节/施力控制）的并发物理系统：
-    - 保持子任务：夹持一个受随机外扰的弹性物体（$K_1$ 种质量/刚度/目标姿态），保持位姿不越界；
-    - 操作子任务：控制自由手指精准追踪/按压移动目标点（$K_2$ 种目标位置/力轨迹）；
-    - **显式物理耦合旋钮 $\epsilon$**：操作手指的加速度/接触力按耦合矩阵 $W(\epsilon)$ 反向传递到手掌底座与抓持物体上，直接模拟真实手掌的力学串扰。
-- **核心实验（扫参数网格）**：
-  1. **2D 相变热力图**：横轴为物理耦合强度 $\epsilon \in [0, 1]$，纵轴为通信成本 $c_{\text{comm}}$（或预算 $B_{\text{comm}}$），颜色表示 `DexCollab` 与 `Monolithic` 的性能差，直接叠加理论边界曲线；
-  2. **组合泛化曲线**：固定总样本预算，改变 $K_1 \times K_2$，比较 In-Distribution 与 **OOD 未见组合** 的成功率；
-  3. **延迟鲁棒性测试**：模拟大模型低频控制（如 $10\text{ Hz}$）vs. 小模型网络高频控制（如 $50\text{ Hz}$）。
-
-### Layer 2：MuJoCo 真实灵巧手并发双任务仿真（`src/dexcollab/envs/concurrent_hand.py`）
-- **定位**：在真实高维灵巧手物理引擎上展示方法有效性，产出高质量演示帧图与多维对比表。
-- **环境机制**：基于 **MuJoCo**（选用开源轻量五指灵巧手模型，如 ShadowHand / Allegro / Leap Hand XML）：
-  - *Task 1*：使用部分手指稳定抓持不同尺寸/质量的物体（如球体、圆柱、方块）；
-  - *Task 2*：在不掉落物体的前提下，用释放出的空闲手指（如食指/拇指或小指）去触碰/按下空间中的指定按钮或目标区域。
-- **对比的 4 个 Baseline**：
-  1. `Monolithic-Large`：大参数量单体策略（全局观测、联合动作，模拟单一 BFM）；
-  2. `Modular-ZeroComm`：分工小策略，完全禁止跨组通信（展示物理耦合导致掉物）；
-  3. `Modular-AlwaysComm`：分工小策略，每步强制通信（通信开销上限对照）；
-  4. `DexCollab (Ours)`：角色感知掩码 + 轻量残差 + Lagrangian CMDP 事件触发稀疏通信。
-- **多维性能评估指标（4 大维度）**：
-  1. **任务成功率**（Hold 成功率、Act 成功率、**双任务联合成功率**，分 ID 与 OOD 组合）；
-  2. **推理算力与延迟**（单步 FLOPs、参数量、端到端控制延迟 ms / 最高控制频率 Hz）；
-  3. **训练样本效率**（达到目标成功率所需的环境交互步数 / 墙钟训练时间）；
-  4. **通信开销**（平均每 Episode 通信触发率与总通信成本）。
-- **核心消融实验**：
-  - 固定手工手指掩码 vs. 自适应角色掩码（Role-Aware Ownership）；
-  - 固定周期通信 vs. 事件触发 CMDP 通信（展示在发生外力扰动/滑移瞬间通信自动激活的时序曲线）。
+### 2.2 算法架构：CTDE Off-Policy **SAC + HER**（或 TD3 + HER）
+- 为什么选用 **CTDE（集中训练、分散执行）+ SAC + HER（Hindsight Experience Replay）**？
+  1. `gymnasium-robotics` 的 Shadow Hand 任务均为 `GoalEnv`，高维 20-DoF 手内旋转用 on-policy PPO/MAPPO 样本效率极低；**Off-Policy SAC/TD3 + HER** 是该基准公认的高成功率标配算法。
+  2. **集中训练（CT）**：训练期 Critic $Q_\phi(s_{\text{global}}, \mathbf{a}_t, g)$ 可见全局状态与联合动作，高效解决 6 指间的信用分配（credit assignment）问题。
+  3. **严格分散执行（DE）**：部署期完全丢弃 Critic，6 个异构小 Actor 严格仅凭局部观测与图 $G$ 允许的邻居消息输出各自关节控制指令（由 PyTorch 零梯度单元测试铁血守护，绝无跨节点信息泄露）。
+  4. **统一公平预算**：`Monolithic-MLP`、`Full-Graph-GNN` 与各稀疏拓扑网络均使用完全相同的 SAC+HER 优化器、完全相同的 Replay Buffer 大小、完全相同的环境交互步数与官方 25 Hz 物理引擎。
 
 ---
 
-## 5. 硬件、软件环境与仓库结构
+## 3. 理论分析蓝图（详见 `docs/theory_notes.md`）
 
-### 5.1 本地计算环境（已核验）
-- **GPU**：NVIDIA GeForce RTX 5060 Ti（16 GB VRAM）——运行 MuJoCo + PyTorch PPO/SAC 与参数网格扫描非常充裕。
-- **环境管理**：使用本地已安装的 `uv` 管理独立虚拟环境（Python >= 3.10），依赖声明在 `pyproject.toml`。
+目标：给出 2 个简洁、严格、直接对应 **H1 / H2 / H3** 的数学命题（不需要过度堆砌无法落地的复杂界）：
 
-### 5.2 仓库目录结构（`project/DexCollab/`）
+1. **Proposition 1（通信图缺失边的值损失与隐式接触通道界 — 对应 H1 & H2）**：
+   - 利用 **Performance Difference Lemma** 与 **Pinsker / 条件互信息不等式**，刻画图 $G$ 相对于全连接图 $K_6$ 的最优值差距：
+     $$V^*(K_6) - V^*(G) \le \frac{2\gamma R_{\max}}{(1-\gamma)^2} \sum_{i \in \mathcal{V}} \sqrt{\frac{1}{2}\, I\!\left(\mathbf{a}_{-i}^*;\; \mathbf{o}_{-\mathcal{N}_G(i)} \;\middle|\; o_i,\, \mathbf{m}_{\mathcal{N}_G(i)}\right)}$$
+   - **物理洞见**：
+     - 当物体通过接触力把其他手指的影响编码进节点 $i$ 的局部触觉 $\tau_i^{\text{touch}}$ 和物体位姿 $x^{\text{obj}}$ 中时，条件互信息 $I(\cdot \mid o_i)$ 天然减小——从信息论层面形式化了**“物体作为隐式通信通道（H2）”**；
+     - 去掉高中心度节点（拇指 / 掌枢纽）的边会导致最大条件互信息残差，而保留星型中心边能以 $O(|\mathcal{V}|)$ 边数捕获主要跨指相关性（**H1**）。
+2. **Proposition 2（局部故障扰动传播上界 — 对应 H3）**：
+   - 假设节点 $k$ 遭遇零样本传感器噪声 $\delta o_k$ 或执行器故障 $\delta a_k$。对比两类网络的策略输出灵敏度（Lipschitz 常数传播）：
+     - **单体全连接网络 `Monolithic-MLP`**：$\delta o_k$ 通过首层全局权重矩阵直接耦合到全部 20 维动作输出，故障影响半径覆盖全部 6 个节点；
+     - **稀疏图分散网络（$K$-hop 消息传递）**：$\delta o_k$ 的直接策略扰动严格被图距离 $\mathrm{dist}_G(i, k) \le K$ 截断（在 `No-Comm` 下为 0 跳传播；在稀疏图下其他非邻接健康手指仅通过平滑物理接触间接感知并自适应补偿），从而给出更紧的故障后回报退化上界。
+
+---
+
+## 4. 实验设计与对比矩阵
+
+### 4.1 官方 MuJoCo Shadow Hand 任务选择（先验通可学性，拒绝噪声结论）
+- **主任务**：`HandManipulateBlockRotateZ`（带 92 路触觉传感器变体，在 B0 中由脚本核实安装版本中的精确 Env ID 与 Dense/Sparse 奖励选项）。
+- **第二几何验证任务**：`HandManipulateEggRotate`（带触觉传感器变体，验证曲面滚动接触与平面方块接触下拓扑规律的一致性/差异）。
+- **与已有工作的清晰界限**：我们在报告 Related Work 中明确区分 **MaMuJoCo**（de Witt et al. 2020）、**Bi-DexHands**（Chen et al. 2022）与 **SMP**（Huang et al. 2020）——本项目的核心切入点在于 **92 路原生触觉下的 6 节点解剖学拆分 + 通信带宽帕累托分析 + 物理接触隐式通道定量剥离 + 零样本单指容错对比**。
+
+### 4.2 6 个核心对比模型（全部官方 25 Hz，零捷径）
+1. **`Monolithic-MLP`**（集中式上界 1）：全局全连接 MLP（输入全手状态+92 触觉+物体+目标，输出 20 维动作）。
+2. **`Full-Graph-GNN`**（集中式上界 2 / 架构对照）：6 异构节点 + 完全图 $K_6$（**15 条无向边**），把“图架构归纳偏置”和“通信受限”彻底剥离开。
+3. **`Palm-Hub-Star`**（稀疏拓扑，**5 条边**）：以掌腕枢纽（Agent 5）为星型中心连接 5 根手指。
+4. **`Thumb-Star`**（稀疏拓扑，**5 条边**）：以拇指（Agent 0）为星型中心连接其余 4 指与掌腕枢纽。
+5. **`Adjacent-Chain`**（稀疏拓扑，**5 条边**）：按解剖邻接串联 `Hub — Thumb — FF — MF — RF — LF`（同为 5 条边，用于与星型拓扑控制边数变量！）。
+6. **`No-Comm`**（下界，**0 条边**）：6 节点完全独立，零显式通信，纯靠物理接触隐式协同。
+*(进阶加分项，在主矩阵跑通后开展：`Learned-Gate` 可学习边门控，按边×维度×频率计费扫连续 Pareto 曲线。)*
+
+### 4.3 核心实验矩阵与 5 大评估指标
+- **实验 1（H1 拓扑效率 & Pareto 前沿）**：在 `BlockRotateZ`（Regime S）上对比上述 6 个模型（多 seed），报告：**成功率、样本效率曲线、单节点/总参数量与 FLOPs、单步通信标量数/比特数、墙钟推理延迟**。
+- **实验 2（H2 隐式接触通道剥离）**：对比 **Regime S（共享物体与目标）vs. Regime H（仅掌枢纽可见目标）**，以及 **有 92 路触觉 vs. 置零触觉**，量化“显式通信”与“物理接触隐式通道”各自的贡献（并计算经验条件互信息/相关性指标）。
+- **实验 3（H3 零样本容错压力测试）**：冻结训练好的各模型权重，在部署时零样本注入两类故障：
+  - *Fault A（执行器失灵）*：将某根非拇指执行器输出锁死为 0（逐指测试并取均值）；
+  - *Fault B（触觉噪声/断联）*：对单个手指的触觉读数注入高斯噪声或全部置零（断联）；
+  - 对比各模型相对健康状态的**成功率保持率（Retention Ratio）**。
+- **实验 4（跨物体几何泛化对照）**：在 `EggRotate` 上复现核心拓扑对比，检验 H1/H2/H3 在曲面滚动接触下是否成立。
+
+---
+
+## 5. 仓库目录结构（`project/DexCollab/`）
+
 ```text
 DexCollab/
-├── README.md                    # 项目简介、安装与运行命令
-├── PLAN.md                      # 本文档：完整研究规划、理论路线与排期
-├── pyproject.toml               # uv 依赖与打包配置
-├── .gitignore                   # 忽略缓存、日志、权重与 LaTeX 临时文件
-├── configs/                     # 所有环境与实验的 YAML 配置文件
-│   ├── env_coupled.yaml         # Layer 1 可控耦合多指环境参数
-│   ├── env_dexhand.yaml         # Layer 2 MuJoCo 灵巧手环境参数
-│   └── exp_baselines.yaml       # 4 个 Baseline 的网络规模、算力与通信预算
-├── src/dexcollab/               # 核心源码包
-│   ├── envs/                    # Layer 1 & Layer 2 仿真环境
-│   ├── models/                  # Monolithic、Specialist、Coordinator、Network 封装
-│   ├── algos/                   # PPO/SAC 与 Lagrangian CMDP 训练器
-│   └── utils/                   # 多维指标统计、FLOPs/延迟测速、相变图与 Pareto 绘图
-├── scripts/                     # 一键训练、网格扫描与评估脚本
-├── tests/                       # 环境动力学、掩码逻辑与通信计费单元测试
-├── docs/                        # Proposal、理论证明手稿、最终报告与 Slides
-│   ├── proposal.md              # 12/13 Proposal 提交草稿
-│   ├── theory_notes.md          # Proposition 1 & 2 完整推导
-│   ├── report/                  # 最终书面报告源文件
-│   └── slides/                  # 10–20 页最终汇报 Slides
-├── results/                     # 实验原始日志与输出高清图表
-│   ├── figures/
-│   └── logs/
-└── notebooks/                   # 结果分析与可视化探索 Notebook
+├── AGENTS.md                        # Coding Agent / Codex 红线守则（严禁捷径）
+├── README.md                        # 项目总览与一键复现指南
+├── PLAN.md                          # 本文档：Route B 研究规划、理论与 B0-B5 施工单
+├── pyproject.toml                   # uv 依赖清单（含 gymnasium-robotics）
+├── uv.lock                          # 锁定依赖版本
+├── configs/
+│   ├── shadow_hand.yaml             # 24-DoF Shadow Hand 环境、6 智能体映射与故障注入配置
+│   └── exp_route_b.yaml             # SAC+HER 超参、拓扑矩阵与多 seed 预算配置
+├── src/dexcollab/
+│   ├── envs/
+│   │   ├── shadow_hand_spec.py      # 从 live MuJoCo XML 自动解析并校验 20 执行器 & 92 触觉映射
+│   │   └── shadow_hand_marl.py      # 6 异构智能体封装（Regime S/H、拓扑图、故障注入、渲染）
+│   ├── models/
+│   │   ├── monolithic.py            # Monolithic-MLP（SAC Actor + Critic）
+│   │   ├── graph_policy.py          # 6 节点异构编码器 + 图消息传递（含 Full-Graph-GNN & 稀疏拓扑）
+│   │   └── critic.py                # CTDE 集中式 Twin-Q Critic
+│   ├── algos/
+│   │   ├── replay_buffer.py         # 支持多智能体/GoalEnv 的 HER Replay Buffer
+│   │   └── sac_her.py               # 统一 CTDE SAC + HER 训练器（兼容单模型与 6 节点图模型）
+│   └── utils/
+│       ├── hardware.py              # CUDA & MuJoCo 硬件检测
+│       ├── metrics.py               # 成功率、样本效率、带宽(floats/bits)、FLOPs、延迟、容错保持率
+│       ├── theory.py                # 经验互信息/接触隐式通道估算与 Lipschitz 灵敏度分析
+│       └── plotting.py              # 高清学术图（拓扑对比、Pareto、H2 剥离、H3 容错、渲染帧）
+├── scripts/
+│   ├── inspect_shadow_hand.py       # B0: 自动探查 Shadow Hand XML、传感器映射与 FPS
+│   ├── train_shadow.py              # 统一训练入口（支持 6 种模型 × Regime S/H × 任务 × seed）
+│   ├── run_topology_matrix.py       # 批量运行 H1/H2 核心实验矩阵
+│   ├── eval_fault_tolerance.py      # 零样本单指执行器失效与触觉噪声评估（H3）
+│   ├── plot_route_b.py              # 生成全部最终报告高清图与 MuJoCo 渲染关键帧
+│   └── evaluate_all.py              # B5: 一键汇总评估与 results/summary.md (MD + LaTeX)
+├── tests/                           # 映射完整性、零信息泄露梯度检验、HER/SAC、故障注入单测
+├── docs/
+│   ├── proposal.md                  # 12/13 Proposal 提交稿（Route B 新题目）
+│   ├── theory_notes.md              # Proposition 1 & 2 完整数学推导
+│   ├── report/                      # 最终书面报告
+│   └── slides/                      # 10–20 页最终汇报 Slides
+└── results/
+    ├── figures/                     # 高清 PNG (300 DPI) + PDF
+    └── logs/                        # 真实训练、评估与标定日志
 ```
 
 ---
 
-## 6. 六周里程碑执行计划（2026-12-01 → 2027-01-10）
+## 6. 五周半冲刺排期（2026-12-02 → 2027-01-10）
 
-| 周次 | 日期 | 核心目标 | 关键交付物 / 检查点 |
+| 阶段 | 日期 | 核心目标 | 关键交付物 |
 | :--- | :--- | :--- | :--- |
-| **Week 1** | 12/01 – 12/07 | 环境配置、理论建模定稿、Layer 1 雏形 | - [ ] `uv sync` 装好 PyTorch + MuJoCo + Gymnasium<br>- [ ] 完成 `docs/theory_notes.md` 中 Proposition 1 & 2 完整推导<br>- [ ] 写完 `coupled_fingers.py` 并通过单元测试 |
-| **Week 2** | 12/08 – 12/13 | **提交 Proposal**；跑通 Layer 1 基础对比 | - [ ] **【DDL 1：12/13 22:59】提交 Proposal（题目 + 成员名单）**<br>- [ ] 跑通 `Monolithic-Large` 与 `Modular-ZeroComm / AlwaysComm` |
-| **Week 3** | 12/14 – 12/20 | 实现 Lagrangian CMDP；画出核心相变图 | - [ ] 完成 `lagrangian_cmdp.py` 与事件触发通信门控<br>- [ ] 完成 $(\epsilon, c_{\text{comm}}, K_1 \times K_2)$ 网格扫描<br>- [ ] 产出 **2D 相变热力图 + Pareto 前沿图**（验证理论边界） |
-| **Week 4** | 12/21 – 12/27 | 搭建并跑通 Layer 2 真实灵巧手仿真 | - [ ] 完成 `concurrent_hand.py`（MuJoCo 并发双任务）<br>- [ ] 跑完 4 个 Baseline 在 ID 与 OOD 组合上的定量对比与测速 |
-| **Week 5** | 12/28 – 01/03 | 消融实验、可视化与报告初稿 | - [ ] 补齐角色掩码与事件触发通信时序消融图<br>- [ ] 录制/截取 MuJoCo 灵巧手并发任务定性帧图<br>- [ ] 完成书面报告主干（Intro / Method / Theory / Exp） |
-| **Week 6** | 01/04 – 01/10 | 报告精修、制作 Slides、代码清理与提交 | - [ ] 完成最终书面报告与 **10–20 页 Slides**（写清成员分工）<br>- [ ] 清理仓库、复现一键运行脚本<br>- [ ] **【DDL 2：01/10 22:59】提交代码 + 报告 + Slides** |
+| **本周（Week 1）** | 12/02 – 12/07 | B0 探查 + B1 6 智能体封装 + **B2 单体 SAC+HER 跑通高成功率** | 精确传感器映射表 + `BlockRotateZ` 单体成功率 $\ge 75\%$ |
+| **Week 2** | 12/08 – 12/13 | **提交 Proposal**；完成 **B3 核心拓扑矩阵（H1 & H2）** | **【DDL 1：12/13 22:59 提交 Proposal】**；6 拓扑 × Regime S/H 对比出数 |
+| **Week 3** | 12/14 – 12/20 | 完成 **B4 容错测试（H3）+ 第二几何（`EggRotate`）+ 理论证明** | 故障容错曲线、`EggRotate` 对照、`theory_notes.md` 定稿、全部高清图 |
+| **Week 4** | 12/21 – 12/27 | 补多 seed 置信区间 + 进阶可学习边门控（如时间允许）+ **B5 汇总** | 3-seed 误差棒、`results/summary.md`、一键复现脚本 |
+| **Week 5–6** | 12/28 – 01/10 | 撰写入选图表的书面报告 + 制作 **10–20 页 Slides** + 代码清理 | **【DDL 2：01/10 22:59 最终提交】** |
 
 ---
 
-## 7. 风险控制与兜底策略
+## 7. 风险控制
 
-1. **Layer 2 灵巧手奖励函数难调的风险**：
-   - *对策*：Layer 1 优先在 Week 3 前完全跑通并锁死所有理论验证图表；Layer 2 选用成熟的 MuJoCo 灵巧手 XML（如 ShadowHand / Allegro）并采用清晰的“抓持稳定 + 指尖触碰目标点”密集奖励，必要时先固定手腕基座、专注手指级并发控制，避免 6-DoF 臂手全身联动拖慢进度。
-2. **单一大模型对比公平性问题**：
-   - *对策*：严格记录每个模型的参数量、单步 FLOPs 与壁钟推理延迟；对比时同时给出“相同环境交互步数（样本效率）”与“相同总训练算力（FLOPs 预算）”两条曲线，让结论无可挑剔。
-3. **理论与实验脱节的风险**：
-   - *对策*：在 Layer 1 环境中直接用代码精确估计经验耦合参数 $\hat{\epsilon}$ 与延迟系数，把理论公式算出的边界线直接画在实验热力图上做对齐检验。
+1. **20-DoF Shadow Hand 训练不收敛风险**：
+   - *对策*：设立硬门禁 **B2**——在动任何多智能体代码前，必须先把 `Monolithic-MLP` + `SAC + HER` 在 `BlockRotateZ` 上调到 $\ge 75\%$ 成功率（同时对比 Dense vs Sparse+HER，并核实最佳并行环境数与批量大小），避免带着烂算法跑完所有拓扑后全员 10% 成功率。
+2. **多 seed 算力耗时风险**：
+   - *对策*：先用 1 seed 快速验证全流程无 Bug，确认曲线干净后再补齐 3 seeds 算标准差/置信区间；充分利用 RTX 5060 Ti 16GB 与向量化采样。
+3. **隐式信息泄露风险**：
+   - *对策*：编写严格的 PyTorch 自动微分单元测试——分别对每个节点 $j$ 的私有输入求节点 $i$ 输出动作的雅可比梯度，断言在图 $G$ 不可达时梯度**严格全零**。
+
+---
+
+## 8. Coding Agent / Codex 串行执行施工单（B0 → B5）
+
+> **执行说明（给 Codex / Coding Agent）**：
+> 请先完整阅读根目录 [AGENTS.md](AGENTS.md) 与本文档第 1–7 节，严格按 **B0 → B1 → B2 → B3 → B4 → B5** 串行推进。**绝对禁止任何捷径（不降频、不加假延迟、不造假手、不伪造数据）**。每个 Milestone 完成后必须通过验收门禁、勾选进度、汇报真实量化指标，并做一次干净的 `git commit`。
+
+### Milestone B0：安装 `gymnasium-robotics` 并实机探查 Shadow Hand 物理规格
+- [ ] 运行 `uv sync --extra dev` 安装包含 `gymnasium-robotics` 的最新依赖并更新 `uv.lock`。
+- [ ] 编写并运行 `scripts/inspect_shadow_hand.py`：
+  1. 枚举已安装版本中所有 Shadow Hand 相关注册 Env ID（重点核实 `HandManipulateBlockRotateZ`、`HandManipulateEggRotate`、`HandManipulateBlockRotateParallel` 及其 `TouchSensors` / `Dense` 变体的精确名称）；
+  2. 加载真实 MuJoCo 模型，自动提取并导出 `results/logs/b0_shadow_hand_spec.json`：包含精确控制频率（验证 `dt × n_substeps`）、24 个关节名、20 个执行器名与索引、全部 92 个触觉传感器名及其所属连杆/部位、观测字典每个字段的精确维度；
+  3. 测速：记录单环境与 `SyncVectorEnv` / `AsyncVectorEnv`（8/16 并行）在当前主机上的真实仿真 FPS，以及离屏 EGL 渲染一帧 RGB 图保存至 `results/figures/b0_shadow_hand_preview.png`。
+- [ ] 更新 `tests/test_sanity.py` 加入 `gymnasium-robotics` Shadow Hand 加载与渲染冒烟测试。
+- **验收门禁**：`uv run pytest -v` 全绿；汇报精确可用 Env ID、20 执行器与 92 触觉传感器的真实映射统计、以及实测仿真 FPS；提交 `git commit`。
+
+### Milestone B1：构建 6 智能体解剖学封装、图拓扑与零泄露防线
+- [ ] 基于 B0 实测 JSON，实现 `src/dexcollab/envs/shadow_hand_spec.py` 与 `src/dexcollab/envs/shadow_hand_marl.py`，并补齐 `configs/shadow_hand.yaml`：
+  - **严格 6 节点异构划分**：Thumb (5)、FF (3)、MF (3)、RF (3)、LF (4)、Palm-Wrist Hub (2)，验证 20 个执行器、24 个关节、92 个触觉传感器 100% 精确归属且零重叠；
+  - **双信息体制**：`obs_regime="shared"`（Regime S：全员可见物体位姿与目标）与 `obs_regime="hub_only"`（Regime H：仅 Palm-Wrist Hub 可见物体位姿与目标，五指仅看局部关节+局部触觉）；支持 `mask_touch=True` 触觉遮蔽消融；
+  - **5 种标准无向图邻接矩阵**：`no_comm` (0 边)、`adjacent_chain` (5 边)、`thumb_star` (5 边)、`palm_star` (5 边)、`full_graph` (15 边)，并提供带宽核算函数（每步显式传输标量数 = $2 |E| \cdot d_{\text{msg}}$）；
+  - **零样本部署故障注入接口**：`fault_mode` 支持 `"none"`、`"lock_finger:<name>"`（锁定指定手指执行器输出为 0）、`"touch_noise:<name>:<sigma>"` 与 `"touch_dropout:<name>"`（仅用于评估，训练期默认 `"none"`）。
+- [ ] 编写 `tests/test_shadow_hand_marl.py`：
+  - 验证执行器与 92 触觉传感器覆盖率 100%、无重复无遗漏；
+  - 验证 Regime H 下扰动物体位姿/目标，五指局部观测严格不变；
+  - 验证故障注入生效且不导致 MuJoCo 数值爆炸；
+  - 验证所有方法保持官方 25 Hz 物理步长不变。
+- **验收门禁**：`uv run pytest -v` 与 `uv run ruff check src scripts tests` 全绿；提交 `git commit`。
+
+### Milestone B2（核心可学性门禁）：验证 `Monolithic-MLP` + `SAC + HER` 在官方 Shadow Hand 上高成功率收敛
+- [ ] 实现统一、高质量、GPU 加速的 **CTDE SAC + HER** 训练框架：
+  - `src/dexcollab/algos/replay_buffer.py`：支持 GoalEnv 的 Hindsight Experience Replay（`future` 目标重标策略，支持准确重算 env reward）；
+  - `src/dexcollab/models/monolithic.py`：`MonolithicActor` 与 `TwinQCritic`（带观测归一化 running mean/std）；
+  - `src/dexcollab/algos/sac_her.py`：自动温度调节 $\alpha$、Twin-Q、Polyak 软更新、周期性确定性评估（每轮评估 $\ge 50$ episodes）、日志落盘与 checkpoint 保存；
+  - `scripts/train_shadow.py`：清晰 CLI 支持 `--model monolithic`、任务选择、seed、步数预算与设备配置。
+- [ ] 在 `BlockRotateZ`（带 92 路触觉，官方 25 Hz，零捷径）上训练 `Monolithic-MLP`：
+  - 优先测试最适合该环境的配置（如 Sparse + HER vs Dense + HER，如实记录测试结果与训练墙钟耗时），调优至稳定收敛。
+- **验收门禁（硬门禁，未达标不得进 B3）**：
+  - `Monolithic-MLP` 在官方 `BlockRotateZ` 上确定性评估成功率 **$\ge 75\%$**（越接近 90%+ 越好），且训练过程无 NaN、单次训练时长可控（能在 RTX 5060 Ti 上支持后续跑完整拓扑矩阵）；
+  - `tests/test_sac_her.py` 与全套 `uv run pytest -v` 通过；汇报学习曲线关键节点、最终成功率与总墙钟耗时；提交 `git commit`。
+
+### Milestone B3：实现 6 节点异构图策略并跑通核心拓扑矩阵（验证 H1 & H2）
+- [ ] 实现 `src/dexcollab/models/graph_policy.py` 与 `src/dexcollab/models/critic.py`：
+  - 6 个异构局部编码器（输入维度对应各自真实局部关节+触觉维度）→ 沿图 $G$ 边的消息生成与均值/注意力聚合（固定维度 `msg_dim`，例如 16 或 32）→ 6 个异构局部高斯策略头（输出各自 5/3/3/3/4/2 维动作）；
+  - 同一代码路径覆盖 `no_comm`、`adjacent_chain`、`thumb_star`、`palm_star`、`full_graph`（即 **`Full-Graph-GNN` 架构上界**）；
+  - CTDE 集中式 Twin-Q Critic 在训练期接收全局状态+20 维联合动作，部署期完全移除；
+  - 内置 `profile_compute()` 精确统计：单节点最大参数量/FLOPs、全网总参数量/FLOPs、同设备 1000 次前向平均延迟 (ms)、每步通信标量数与比特数（FP32 = 32 bits/float）。
+- [ ] 编写 **PyTorch 自动微分零泄露单元测试**（`tests/test_graph_leakage.py`）：
+  - 对 5 种拓扑逐一构造带 `requires_grad=True` 的输入，检验图 $G$ 中不可达的节点对 $(j, i)$ 满足 $\|\partial a_i / \partial o_j\| = 0$；确认 `no_comm` 下跨节点梯度全零，Regime H 下五指对物体/目标的直接梯度在 0 跳时为零、仅经 Hub 边传播。
+- [ ] 实现 `scripts/run_topology_matrix.py` 并运行核心矩阵（`BlockRotateZ`，统一预算、官方 25 Hz、先跑 3 seeds 或先 1 seed 验证后补齐至 3 seeds，严格记录在 `configs/exp_route_b.yaml`）：
+  - **实验 1（Regime S，共享物体与目标）**：全部 6 个模型（`Monolithic-MLP`、`Full-Graph-GNN`、`Palm-Hub-Star`、`Thumb-Star`、`Adjacent-Chain`、`No-Comm`）；
+  - **实验 2（Regime H，仅掌枢纽可见物体与目标）**：`Full-Graph-GNN`、`Palm-Hub-Star`、`Thumb-Star`、`Adjacent-Chain`、`No-Comm`（加一组 Regime S 下 `mask_touch=True` 触觉遮蔽对照，直接剥离物理接触隐式通道！）。
+- **验收门禁**：`uv run pytest -v` 全绿；输出 Regime S 与 Regime H 的完整定量对比表（成功率、样本效率 AUC、带宽、参数/FLOPs/延迟），如实对照检验 **H1 与 H2**；提交 `git commit`。
+
+### Milestone B4：零样本容错压力测试（H3）、第二几何对照、理论证明与高清出图
+- [ ] 实现 `scripts/eval_fault_tolerance.py`（检验 **H3**，零重训、零捷径）：
+  - 加载 B3 训练好的 6 类模型权重，分别执行：
+    1. **单指执行器失效**（依次锁死 FF / MF / RF / LF 执行器输出为 0，每场景 $\ge 100$ episodes）；
+    2. **单指触觉噪声与断联**（注入 $\sigma \in \{0.5, 1.0, 2.0\}$ 噪声及置零断联）；
+  - 计算各模型相对健康状态的成功率与**性能保持率（Retention Ratio）**，结果存至 `results/logs/b4_fault_tolerance.json`。
+- [ ] **第二几何验证（`EggRotate`）**：在曲面滚动任务 `EggRotate`（带触觉传感器）上跑完核心 6 模型对比（Regime S），验证结论是否跨物体几何成立。
+- [ ] **完善理论证明与定量标定**：
+  - 补全 `docs/theory_notes.md` 中 Proposition 1（通信图缺失边条件互信息界与隐式接触通道）与 Proposition 2（稀疏图故障传播 Lipschitz 上界）的严谨推导；
+  - 实现 `src/dexcollab/utils/theory.py`，用 B3 真实回放轨迹估算隐式接触信息量（如局部触觉对邻居动作/物体运动的预测力或经验互信息）与故障灵敏度实测值（雅可比范数 $\|\partial a_{-k} / \partial o_k\|$）。
+- [ ] *(可选进阶，若进度充裕)*：在 `BlockRotateZ` 上增加 `Learned-Gate` 稀疏边门控，按通信预算扫出连续 Pareto 点。
+- [ ] 实现 `scripts/plot_route_b.py` 与 `src/dexcollab/utils/plotting.py`，导出全套高清图（300 DPI PNG + PDF）至 `results/figures/`：
+  1. `fig1_hand_topology_and_rollout.{png,pdf}`：Shadow Hand 6 节点解剖拓扑示意图 + MuJoCo 真实操作连续关键帧；
+  2. `fig2_topology_pareto.{png,pdf}`：成功率 vs. 通信带宽（floats/step）Pareto 曲线 + 样本效率学习曲线（展示 H1）；
+  3. `fig3_implicit_contact_channel.{png,pdf}`：Regime S vs Regime H vs 无触觉对照柱状图与触觉预测力分析（展示 H2）；
+  4. `fig4_fault_tolerance.{png,pdf}`：执行器失灵与触觉噪声下的性能保持率对比曲线 + 实测梯度故障传播矩阵热力图（展示 H3）；
+  5. `fig5_cross_geometry_egg.{png,pdf}`：`BlockRotateZ` vs `EggRotate` 跨物体几何对比图。
+- **验收门禁**：所有图由真实日志生成并逐一检查无排版遮挡；`uv run pytest -v` 全绿；提交 `git commit`。
+
+### Milestone B5：一键汇总复现、代码质检与进度收尾
+- [ ] 实现 `scripts/evaluate_all.py`：统一复评所有保存的最终模型，生成 `results/summary.md`（包含可直接贴进报告的 Markdown 表格与 LaTeX 表格）。
+- [ ] 更新 `README.md`（补齐完整复现命令与核心结果摘要）与 `PLAN.md`（更新所有勾选框并记录实测关键结论）。
+- [ ] 执行全套质检：`uv run ruff check src scripts tests` 与 `uv run pytest -v`。
+- [ ] 核查 `git status`（大体积 `.pt` 权重与临时文件不被误追踪），完成最终干净 `git commit`。
