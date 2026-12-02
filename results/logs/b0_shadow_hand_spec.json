@@ -1,0 +1,1475 @@
+{
+  "env_id": "HandManipulateBlockRotateZ_ContinuousTouchSensors-v1",
+  "model_file": "manipulate_block_touch_sensors.xml",
+  "control": {
+    "timestep": 0.002,
+    "n_substeps": 20,
+    "control_period_s": 0.04,
+    "hz": 25.0
+  },
+  "observation_shapes": {
+    "observation": [
+      153
+    ],
+    "achieved_goal": [
+      7
+    ],
+    "desired_goal": [
+      7
+    ]
+  },
+  "observation_layout": {
+    "qpos": [
+      0,
+      24
+    ],
+    "qvel": [
+      24,
+      48
+    ],
+    "object_velocity": [
+      48,
+      54
+    ],
+    "object_pose": [
+      54,
+      61
+    ],
+    "touch": [
+      61,
+      153
+    ]
+  },
+  "action_shape": [
+    20
+  ],
+  "joints": [
+    {
+      "id": 0,
+      "name": "robot0:WRJ1",
+      "body": "robot0:wrist",
+      "agent": "palm_wrist",
+      "qpos_adr": 0,
+      "qvel_adr": 0,
+      "obs_qpos": 0,
+      "obs_qvel": 24
+    },
+    {
+      "id": 1,
+      "name": "robot0:WRJ0",
+      "body": "robot0:palm",
+      "agent": "palm_wrist",
+      "qpos_adr": 1,
+      "qvel_adr": 1,
+      "obs_qpos": 1,
+      "obs_qvel": 25
+    },
+    {
+      "id": 2,
+      "name": "robot0:FFJ3",
+      "body": "robot0:ffknuckle",
+      "agent": "ff",
+      "qpos_adr": 2,
+      "qvel_adr": 2,
+      "obs_qpos": 2,
+      "obs_qvel": 26
+    },
+    {
+      "id": 3,
+      "name": "robot0:FFJ2",
+      "body": "robot0:ffproximal",
+      "agent": "ff",
+      "qpos_adr": 3,
+      "qvel_adr": 3,
+      "obs_qpos": 3,
+      "obs_qvel": 27
+    },
+    {
+      "id": 4,
+      "name": "robot0:FFJ1",
+      "body": "robot0:ffmiddle",
+      "agent": "ff",
+      "qpos_adr": 4,
+      "qvel_adr": 4,
+      "obs_qpos": 4,
+      "obs_qvel": 28
+    },
+    {
+      "id": 5,
+      "name": "robot0:FFJ0",
+      "body": "robot0:ffdistal",
+      "agent": "ff",
+      "qpos_adr": 5,
+      "qvel_adr": 5,
+      "obs_qpos": 5,
+      "obs_qvel": 29
+    },
+    {
+      "id": 6,
+      "name": "robot0:MFJ3",
+      "body": "robot0:mfknuckle",
+      "agent": "mf",
+      "qpos_adr": 6,
+      "qvel_adr": 6,
+      "obs_qpos": 6,
+      "obs_qvel": 30
+    },
+    {
+      "id": 7,
+      "name": "robot0:MFJ2",
+      "body": "robot0:mfproximal",
+      "agent": "mf",
+      "qpos_adr": 7,
+      "qvel_adr": 7,
+      "obs_qpos": 7,
+      "obs_qvel": 31
+    },
+    {
+      "id": 8,
+      "name": "robot0:MFJ1",
+      "body": "robot0:mfmiddle",
+      "agent": "mf",
+      "qpos_adr": 8,
+      "qvel_adr": 8,
+      "obs_qpos": 8,
+      "obs_qvel": 32
+    },
+    {
+      "id": 9,
+      "name": "robot0:MFJ0",
+      "body": "robot0:mfdistal",
+      "agent": "mf",
+      "qpos_adr": 9,
+      "qvel_adr": 9,
+      "obs_qpos": 9,
+      "obs_qvel": 33
+    },
+    {
+      "id": 10,
+      "name": "robot0:RFJ3",
+      "body": "robot0:rfknuckle",
+      "agent": "rf",
+      "qpos_adr": 10,
+      "qvel_adr": 10,
+      "obs_qpos": 10,
+      "obs_qvel": 34
+    },
+    {
+      "id": 11,
+      "name": "robot0:RFJ2",
+      "body": "robot0:rfproximal",
+      "agent": "rf",
+      "qpos_adr": 11,
+      "qvel_adr": 11,
+      "obs_qpos": 11,
+      "obs_qvel": 35
+    },
+    {
+      "id": 12,
+      "name": "robot0:RFJ1",
+      "body": "robot0:rfmiddle",
+      "agent": "rf",
+      "qpos_adr": 12,
+      "qvel_adr": 12,
+      "obs_qpos": 12,
+      "obs_qvel": 36
+    },
+    {
+      "id": 13,
+      "name": "robot0:RFJ0",
+      "body": "robot0:rfdistal",
+      "agent": "rf",
+      "qpos_adr": 13,
+      "qvel_adr": 13,
+      "obs_qpos": 13,
+      "obs_qvel": 37
+    },
+    {
+      "id": 14,
+      "name": "robot0:LFJ4",
+      "body": "robot0:lfmetacarpal",
+      "agent": "lf",
+      "qpos_adr": 14,
+      "qvel_adr": 14,
+      "obs_qpos": 14,
+      "obs_qvel": 38
+    },
+    {
+      "id": 15,
+      "name": "robot0:LFJ3",
+      "body": "robot0:lfknuckle",
+      "agent": "lf",
+      "qpos_adr": 15,
+      "qvel_adr": 15,
+      "obs_qpos": 15,
+      "obs_qvel": 39
+    },
+    {
+      "id": 16,
+      "name": "robot0:LFJ2",
+      "body": "robot0:lfproximal",
+      "agent": "lf",
+      "qpos_adr": 16,
+      "qvel_adr": 16,
+      "obs_qpos": 16,
+      "obs_qvel": 40
+    },
+    {
+      "id": 17,
+      "name": "robot0:LFJ1",
+      "body": "robot0:lfmiddle",
+      "agent": "lf",
+      "qpos_adr": 17,
+      "qvel_adr": 17,
+      "obs_qpos": 17,
+      "obs_qvel": 41
+    },
+    {
+      "id": 18,
+      "name": "robot0:LFJ0",
+      "body": "robot0:lfdistal",
+      "agent": "lf",
+      "qpos_adr": 18,
+      "qvel_adr": 18,
+      "obs_qpos": 18,
+      "obs_qvel": 42
+    },
+    {
+      "id": 19,
+      "name": "robot0:THJ4",
+      "body": "robot0:thbase",
+      "agent": "thumb",
+      "qpos_adr": 19,
+      "qvel_adr": 19,
+      "obs_qpos": 19,
+      "obs_qvel": 43
+    },
+    {
+      "id": 20,
+      "name": "robot0:THJ3",
+      "body": "robot0:thproximal",
+      "agent": "thumb",
+      "qpos_adr": 20,
+      "qvel_adr": 20,
+      "obs_qpos": 20,
+      "obs_qvel": 44
+    },
+    {
+      "id": 21,
+      "name": "robot0:THJ2",
+      "body": "robot0:thhub",
+      "agent": "thumb",
+      "qpos_adr": 21,
+      "qvel_adr": 21,
+      "obs_qpos": 21,
+      "obs_qvel": 45
+    },
+    {
+      "id": 22,
+      "name": "robot0:THJ1",
+      "body": "robot0:thmiddle",
+      "agent": "thumb",
+      "qpos_adr": 22,
+      "qvel_adr": 22,
+      "obs_qpos": 22,
+      "obs_qvel": 46
+    },
+    {
+      "id": 23,
+      "name": "robot0:THJ0",
+      "body": "robot0:thdistal",
+      "agent": "thumb",
+      "qpos_adr": 23,
+      "qvel_adr": 23,
+      "obs_qpos": 23,
+      "obs_qvel": 47
+    }
+  ],
+  "actuators": [
+    {
+      "id": 0,
+      "name": "robot0:A_WRJ1",
+      "target_joint": "robot0:WRJ1",
+      "body": "robot0:wrist",
+      "agent": "palm_wrist"
+    },
+    {
+      "id": 1,
+      "name": "robot0:A_WRJ0",
+      "target_joint": "robot0:WRJ0",
+      "body": "robot0:palm",
+      "agent": "palm_wrist"
+    },
+    {
+      "id": 2,
+      "name": "robot0:A_FFJ3",
+      "target_joint": "robot0:FFJ3",
+      "body": "robot0:ffknuckle",
+      "agent": "ff"
+    },
+    {
+      "id": 3,
+      "name": "robot0:A_FFJ2",
+      "target_joint": "robot0:FFJ2",
+      "body": "robot0:ffproximal",
+      "agent": "ff"
+    },
+    {
+      "id": 4,
+      "name": "robot0:A_FFJ1",
+      "target_joint": "robot0:FFJ1",
+      "body": "robot0:ffmiddle",
+      "agent": "ff"
+    },
+    {
+      "id": 5,
+      "name": "robot0:A_MFJ3",
+      "target_joint": "robot0:MFJ3",
+      "body": "robot0:mfknuckle",
+      "agent": "mf"
+    },
+    {
+      "id": 6,
+      "name": "robot0:A_MFJ2",
+      "target_joint": "robot0:MFJ2",
+      "body": "robot0:mfproximal",
+      "agent": "mf"
+    },
+    {
+      "id": 7,
+      "name": "robot0:A_MFJ1",
+      "target_joint": "robot0:MFJ1",
+      "body": "robot0:mfmiddle",
+      "agent": "mf"
+    },
+    {
+      "id": 8,
+      "name": "robot0:A_RFJ3",
+      "target_joint": "robot0:RFJ3",
+      "body": "robot0:rfknuckle",
+      "agent": "rf"
+    },
+    {
+      "id": 9,
+      "name": "robot0:A_RFJ2",
+      "target_joint": "robot0:RFJ2",
+      "body": "robot0:rfproximal",
+      "agent": "rf"
+    },
+    {
+      "id": 10,
+      "name": "robot0:A_RFJ1",
+      "target_joint": "robot0:RFJ1",
+      "body": "robot0:rfmiddle",
+      "agent": "rf"
+    },
+    {
+      "id": 11,
+      "name": "robot0:A_LFJ4",
+      "target_joint": "robot0:LFJ4",
+      "body": "robot0:lfmetacarpal",
+      "agent": "lf"
+    },
+    {
+      "id": 12,
+      "name": "robot0:A_LFJ3",
+      "target_joint": "robot0:LFJ3",
+      "body": "robot0:lfknuckle",
+      "agent": "lf"
+    },
+    {
+      "id": 13,
+      "name": "robot0:A_LFJ2",
+      "target_joint": "robot0:LFJ2",
+      "body": "robot0:lfproximal",
+      "agent": "lf"
+    },
+    {
+      "id": 14,
+      "name": "robot0:A_LFJ1",
+      "target_joint": "robot0:LFJ1",
+      "body": "robot0:lfmiddle",
+      "agent": "lf"
+    },
+    {
+      "id": 15,
+      "name": "robot0:A_THJ4",
+      "target_joint": "robot0:THJ4",
+      "body": "robot0:thbase",
+      "agent": "thumb"
+    },
+    {
+      "id": 16,
+      "name": "robot0:A_THJ3",
+      "target_joint": "robot0:THJ3",
+      "body": "robot0:thproximal",
+      "agent": "thumb"
+    },
+    {
+      "id": 17,
+      "name": "robot0:A_THJ2",
+      "target_joint": "robot0:THJ2",
+      "body": "robot0:thhub",
+      "agent": "thumb"
+    },
+    {
+      "id": 18,
+      "name": "robot0:A_THJ1",
+      "target_joint": "robot0:THJ1",
+      "body": "robot0:thmiddle",
+      "agent": "thumb"
+    },
+    {
+      "id": 19,
+      "name": "robot0:A_THJ0",
+      "target_joint": "robot0:THJ0",
+      "body": "robot0:thdistal",
+      "agent": "thumb"
+    }
+  ],
+  "touch_sensors": [
+    {
+      "id": 29,
+      "name": "robot0:TS_palm_b0",
+      "site": "robot0:T_palm_b0",
+      "body": "robot0:palm",
+      "agent": "palm_wrist",
+      "data_adr": 29,
+      "obs_index": 61
+    },
+    {
+      "id": 30,
+      "name": "robot0:TS_palm_bl",
+      "site": "robot0:T_palm_bl",
+      "body": "robot0:palm",
+      "agent": "palm_wrist",
+      "data_adr": 30,
+      "obs_index": 62
+    },
+    {
+      "id": 31,
+      "name": "robot0:TS_palm_bm",
+      "site": "robot0:T_palm_bm",
+      "body": "robot0:palm",
+      "agent": "palm_wrist",
+      "data_adr": 31,
+      "obs_index": 63
+    },
+    {
+      "id": 32,
+      "name": "robot0:TS_palm_br",
+      "site": "robot0:T_palm_br",
+      "body": "robot0:palm",
+      "agent": "palm_wrist",
+      "data_adr": 32,
+      "obs_index": 64
+    },
+    {
+      "id": 33,
+      "name": "robot0:TS_palm_fl",
+      "site": "robot0:T_palm_fl",
+      "body": "robot0:palm",
+      "agent": "palm_wrist",
+      "data_adr": 33,
+      "obs_index": 65
+    },
+    {
+      "id": 34,
+      "name": "robot0:TS_palm_fm",
+      "site": "robot0:T_palm_fm",
+      "body": "robot0:palm",
+      "agent": "palm_wrist",
+      "data_adr": 34,
+      "obs_index": 66
+    },
+    {
+      "id": 35,
+      "name": "robot0:TS_palm_fr",
+      "site": "robot0:T_palm_fr",
+      "body": "robot0:palm",
+      "agent": "palm_wrist",
+      "data_adr": 35,
+      "obs_index": 67
+    },
+    {
+      "id": 36,
+      "name": "robot0:TS_palm_b1",
+      "site": "robot0:T_palm_b1",
+      "body": "robot0:palm",
+      "agent": "palm_wrist",
+      "data_adr": 36,
+      "obs_index": 68
+    },
+    {
+      "id": 37,
+      "name": "robot0:TS_ffproximal_front_left_bottom",
+      "site": "robot0:T_ffproximal_front_left_bottom",
+      "body": "robot0:ffproximal",
+      "agent": "ff",
+      "data_adr": 37,
+      "obs_index": 69
+    },
+    {
+      "id": 38,
+      "name": "robot0:TS_ffproximal_front_right_bottom",
+      "site": "robot0:T_ffproximal_front_right_bottom",
+      "body": "robot0:ffproximal",
+      "agent": "ff",
+      "data_adr": 38,
+      "obs_index": 70
+    },
+    {
+      "id": 39,
+      "name": "robot0:TS_ffproximal_front_left_top",
+      "site": "robot0:T_ffproximal_front_left_top",
+      "body": "robot0:ffproximal",
+      "agent": "ff",
+      "data_adr": 39,
+      "obs_index": 71
+    },
+    {
+      "id": 40,
+      "name": "robot0:TS_ffproximal_front_right_top",
+      "site": "robot0:T_ffproximal_front_right_top",
+      "body": "robot0:ffproximal",
+      "agent": "ff",
+      "data_adr": 40,
+      "obs_index": 72
+    },
+    {
+      "id": 41,
+      "name": "robot0:TS_ffproximal_back_left",
+      "site": "robot0:T_ffproximal_back_left",
+      "body": "robot0:ffproximal",
+      "agent": "ff",
+      "data_adr": 41,
+      "obs_index": 73
+    },
+    {
+      "id": 42,
+      "name": "robot0:TS_ffproximal_back_right",
+      "site": "robot0:T_ffproximal_back_right",
+      "body": "robot0:ffproximal",
+      "agent": "ff",
+      "data_adr": 42,
+      "obs_index": 74
+    },
+    {
+      "id": 43,
+      "name": "robot0:TS_ffproximal_tip",
+      "site": "robot0:T_ffproximal_tip",
+      "body": "robot0:ffproximal",
+      "agent": "ff",
+      "data_adr": 43,
+      "obs_index": 75
+    },
+    {
+      "id": 44,
+      "name": "robot0:TS_ffmiddle_front_left",
+      "site": "robot0:T_ffmiddle_front_left",
+      "body": "robot0:ffmiddle",
+      "agent": "ff",
+      "data_adr": 44,
+      "obs_index": 76
+    },
+    {
+      "id": 45,
+      "name": "robot0:TS_ffmiddle_front_right",
+      "site": "robot0:T_ffmiddle_front_right",
+      "body": "robot0:ffmiddle",
+      "agent": "ff",
+      "data_adr": 45,
+      "obs_index": 77
+    },
+    {
+      "id": 46,
+      "name": "robot0:TS_ffmiddle_back_left",
+      "site": "robot0:T_ffmiddle_back_left",
+      "body": "robot0:ffmiddle",
+      "agent": "ff",
+      "data_adr": 46,
+      "obs_index": 78
+    },
+    {
+      "id": 47,
+      "name": "robot0:TS_ffmiddle_back_right",
+      "site": "robot0:T_ffmiddle_back_right",
+      "body": "robot0:ffmiddle",
+      "agent": "ff",
+      "data_adr": 47,
+      "obs_index": 79
+    },
+    {
+      "id": 48,
+      "name": "robot0:TS_ffmiddle_tip",
+      "site": "robot0:T_ffmiddle_tip",
+      "body": "robot0:ffmiddle",
+      "agent": "ff",
+      "data_adr": 48,
+      "obs_index": 80
+    },
+    {
+      "id": 49,
+      "name": "robot0:TS_fftip_front_left",
+      "site": "robot0:T_fftip_front_left",
+      "body": "robot0:ffdistal",
+      "agent": "ff",
+      "data_adr": 49,
+      "obs_index": 81
+    },
+    {
+      "id": 50,
+      "name": "robot0:TS_fftip_front_right",
+      "site": "robot0:T_fftip_front_right",
+      "body": "robot0:ffdistal",
+      "agent": "ff",
+      "data_adr": 50,
+      "obs_index": 82
+    },
+    {
+      "id": 51,
+      "name": "robot0:TS_fftip_back_left",
+      "site": "robot0:T_fftip_back_left",
+      "body": "robot0:ffdistal",
+      "agent": "ff",
+      "data_adr": 51,
+      "obs_index": 83
+    },
+    {
+      "id": 52,
+      "name": "robot0:TS_fftip_back_right",
+      "site": "robot0:T_fftip_back_right",
+      "body": "robot0:ffdistal",
+      "agent": "ff",
+      "data_adr": 52,
+      "obs_index": 84
+    },
+    {
+      "id": 53,
+      "name": "robot0:TS_fftip_tip",
+      "site": "robot0:T_fftip_tip",
+      "body": "robot0:ffdistal",
+      "agent": "ff",
+      "data_adr": 53,
+      "obs_index": 85
+    },
+    {
+      "id": 54,
+      "name": "robot0:TS_mfproximal_front_left_bottom",
+      "site": "robot0:T_mfproximal_front_left_bottom",
+      "body": "robot0:mfproximal",
+      "agent": "mf",
+      "data_adr": 54,
+      "obs_index": 86
+    },
+    {
+      "id": 55,
+      "name": "robot0:TS_mfproximal_front_right_bottom",
+      "site": "robot0:T_mfproximal_front_right_bottom",
+      "body": "robot0:mfproximal",
+      "agent": "mf",
+      "data_adr": 55,
+      "obs_index": 87
+    },
+    {
+      "id": 56,
+      "name": "robot0:TS_mfproximal_front_left_top",
+      "site": "robot0:T_mfproximal_front_left_top",
+      "body": "robot0:mfproximal",
+      "agent": "mf",
+      "data_adr": 56,
+      "obs_index": 88
+    },
+    {
+      "id": 57,
+      "name": "robot0:TS_mfproximal_front_right_top",
+      "site": "robot0:T_mfproximal_front_right_top",
+      "body": "robot0:mfproximal",
+      "agent": "mf",
+      "data_adr": 57,
+      "obs_index": 89
+    },
+    {
+      "id": 58,
+      "name": "robot0:TS_mfproximal_back_left",
+      "site": "robot0:T_mfproximal_back_left",
+      "body": "robot0:mfproximal",
+      "agent": "mf",
+      "data_adr": 58,
+      "obs_index": 90
+    },
+    {
+      "id": 59,
+      "name": "robot0:TS_mfproximal_back_right",
+      "site": "robot0:T_mfproximal_back_right",
+      "body": "robot0:mfproximal",
+      "agent": "mf",
+      "data_adr": 59,
+      "obs_index": 91
+    },
+    {
+      "id": 60,
+      "name": "robot0:TS_mfproximal_tip",
+      "site": "robot0:T_mfproximal_tip",
+      "body": "robot0:mfproximal",
+      "agent": "mf",
+      "data_adr": 60,
+      "obs_index": 92
+    },
+    {
+      "id": 61,
+      "name": "robot0:TS_mfmiddle_front_left",
+      "site": "robot0:T_mfmiddle_front_left",
+      "body": "robot0:mfmiddle",
+      "agent": "mf",
+      "data_adr": 61,
+      "obs_index": 93
+    },
+    {
+      "id": 62,
+      "name": "robot0:TS_mfmiddle_front_right",
+      "site": "robot0:T_mfmiddle_front_right",
+      "body": "robot0:mfmiddle",
+      "agent": "mf",
+      "data_adr": 62,
+      "obs_index": 94
+    },
+    {
+      "id": 63,
+      "name": "robot0:TS_mfmiddle_back_left",
+      "site": "robot0:T_mfmiddle_back_left",
+      "body": "robot0:mfmiddle",
+      "agent": "mf",
+      "data_adr": 63,
+      "obs_index": 95
+    },
+    {
+      "id": 64,
+      "name": "robot0:TS_mfmiddle_back_right",
+      "site": "robot0:T_mfmiddle_back_right",
+      "body": "robot0:mfmiddle",
+      "agent": "mf",
+      "data_adr": 64,
+      "obs_index": 96
+    },
+    {
+      "id": 65,
+      "name": "robot0:TS_mfmiddle_tip",
+      "site": "robot0:T_mfmiddle_tip",
+      "body": "robot0:mfmiddle",
+      "agent": "mf",
+      "data_adr": 65,
+      "obs_index": 97
+    },
+    {
+      "id": 66,
+      "name": "robot0:TS_mftip_front_left",
+      "site": "robot0:T_mftip_front_left",
+      "body": "robot0:mfdistal",
+      "agent": "mf",
+      "data_adr": 66,
+      "obs_index": 98
+    },
+    {
+      "id": 67,
+      "name": "robot0:TS_mftip_front_right",
+      "site": "robot0:T_mftip_front_right",
+      "body": "robot0:mfdistal",
+      "agent": "mf",
+      "data_adr": 67,
+      "obs_index": 99
+    },
+    {
+      "id": 68,
+      "name": "robot0:TS_mftip_back_left",
+      "site": "robot0:T_mftip_back_left",
+      "body": "robot0:mfdistal",
+      "agent": "mf",
+      "data_adr": 68,
+      "obs_index": 100
+    },
+    {
+      "id": 69,
+      "name": "robot0:TS_mftip_back_right",
+      "site": "robot0:T_mftip_back_right",
+      "body": "robot0:mfdistal",
+      "agent": "mf",
+      "data_adr": 69,
+      "obs_index": 101
+    },
+    {
+      "id": 70,
+      "name": "robot0:TS_mftip_tip",
+      "site": "robot0:T_mftip_tip",
+      "body": "robot0:mfdistal",
+      "agent": "mf",
+      "data_adr": 70,
+      "obs_index": 102
+    },
+    {
+      "id": 71,
+      "name": "robot0:TS_rfproximal_front_left_bottom",
+      "site": "robot0:T_rfproximal_front_left_bottom",
+      "body": "robot0:rfproximal",
+      "agent": "rf",
+      "data_adr": 71,
+      "obs_index": 103
+    },
+    {
+      "id": 72,
+      "name": "robot0:TS_rfproximal_front_right_bottom",
+      "site": "robot0:T_rfproximal_front_right_bottom",
+      "body": "robot0:rfproximal",
+      "agent": "rf",
+      "data_adr": 72,
+      "obs_index": 104
+    },
+    {
+      "id": 73,
+      "name": "robot0:TS_rfproximal_front_left_top",
+      "site": "robot0:T_rfproximal_front_left_top",
+      "body": "robot0:rfproximal",
+      "agent": "rf",
+      "data_adr": 73,
+      "obs_index": 105
+    },
+    {
+      "id": 74,
+      "name": "robot0:TS_rfproximal_front_right_top",
+      "site": "robot0:T_rfproximal_front_right_top",
+      "body": "robot0:rfproximal",
+      "agent": "rf",
+      "data_adr": 74,
+      "obs_index": 106
+    },
+    {
+      "id": 75,
+      "name": "robot0:TS_rfproximal_back_left",
+      "site": "robot0:T_rfproximal_back_left",
+      "body": "robot0:rfproximal",
+      "agent": "rf",
+      "data_adr": 75,
+      "obs_index": 107
+    },
+    {
+      "id": 76,
+      "name": "robot0:TS_rfproximal_back_right",
+      "site": "robot0:T_rfproximal_back_right",
+      "body": "robot0:rfproximal",
+      "agent": "rf",
+      "data_adr": 76,
+      "obs_index": 108
+    },
+    {
+      "id": 77,
+      "name": "robot0:TS_rfproximal_tip",
+      "site": "robot0:T_rfproximal_tip",
+      "body": "robot0:rfproximal",
+      "agent": "rf",
+      "data_adr": 77,
+      "obs_index": 109
+    },
+    {
+      "id": 78,
+      "name": "robot0:TS_rfmiddle_front_left",
+      "site": "robot0:T_rfmiddle_front_left",
+      "body": "robot0:rfmiddle",
+      "agent": "rf",
+      "data_adr": 78,
+      "obs_index": 110
+    },
+    {
+      "id": 79,
+      "name": "robot0:TS_rfmiddle_front_right",
+      "site": "robot0:T_rfmiddle_front_right",
+      "body": "robot0:rfmiddle",
+      "agent": "rf",
+      "data_adr": 79,
+      "obs_index": 111
+    },
+    {
+      "id": 80,
+      "name": "robot0:TS_rfmiddle_back_left",
+      "site": "robot0:T_rfmiddle_back_left",
+      "body": "robot0:rfmiddle",
+      "agent": "rf",
+      "data_adr": 80,
+      "obs_index": 112
+    },
+    {
+      "id": 81,
+      "name": "robot0:TS_rfmiddle_back_right",
+      "site": "robot0:T_rfmiddle_back_right",
+      "body": "robot0:rfmiddle",
+      "agent": "rf",
+      "data_adr": 81,
+      "obs_index": 113
+    },
+    {
+      "id": 82,
+      "name": "robot0:TS_rfmiddle_tip",
+      "site": "robot0:T_rfmiddle_tip",
+      "body": "robot0:rfmiddle",
+      "agent": "rf",
+      "data_adr": 82,
+      "obs_index": 114
+    },
+    {
+      "id": 83,
+      "name": "robot0:TS_rftip_front_left",
+      "site": "robot0:T_rftip_front_left",
+      "body": "robot0:rfdistal",
+      "agent": "rf",
+      "data_adr": 83,
+      "obs_index": 115
+    },
+    {
+      "id": 84,
+      "name": "robot0:TS_rftip_front_right",
+      "site": "robot0:T_rftip_front_right",
+      "body": "robot0:rfdistal",
+      "agent": "rf",
+      "data_adr": 84,
+      "obs_index": 116
+    },
+    {
+      "id": 85,
+      "name": "robot0:TS_rftip_back_left",
+      "site": "robot0:T_rftip_back_left",
+      "body": "robot0:rfdistal",
+      "agent": "rf",
+      "data_adr": 85,
+      "obs_index": 117
+    },
+    {
+      "id": 86,
+      "name": "robot0:TS_rftip_back_right",
+      "site": "robot0:T_rftip_back_right",
+      "body": "robot0:rfdistal",
+      "agent": "rf",
+      "data_adr": 86,
+      "obs_index": 118
+    },
+    {
+      "id": 87,
+      "name": "robot0:TS_rftip_tip",
+      "site": "robot0:T_rftip_tip",
+      "body": "robot0:rfdistal",
+      "agent": "rf",
+      "data_adr": 87,
+      "obs_index": 119
+    },
+    {
+      "id": 88,
+      "name": "robot0:TS_lfmetacarpal_front",
+      "site": "robot0:T_lfmetacarpal_front",
+      "body": "robot0:lfmetacarpal",
+      "agent": "lf",
+      "data_adr": 88,
+      "obs_index": 120
+    },
+    {
+      "id": 89,
+      "name": "robot0:TS_lfproximal_front_left_bottom",
+      "site": "robot0:T_lfproximal_front_left_bottom",
+      "body": "robot0:lfproximal",
+      "agent": "lf",
+      "data_adr": 89,
+      "obs_index": 121
+    },
+    {
+      "id": 90,
+      "name": "robot0:TS_lfproximal_front_right_bottom",
+      "site": "robot0:T_lfproximal_front_right_bottom",
+      "body": "robot0:lfproximal",
+      "agent": "lf",
+      "data_adr": 90,
+      "obs_index": 122
+    },
+    {
+      "id": 91,
+      "name": "robot0:TS_lfproximal_front_left_top",
+      "site": "robot0:T_lfproximal_front_left_top",
+      "body": "robot0:lfproximal",
+      "agent": "lf",
+      "data_adr": 91,
+      "obs_index": 123
+    },
+    {
+      "id": 92,
+      "name": "robot0:TS_lfproximal_front_right_top",
+      "site": "robot0:T_lfproximal_front_right_top",
+      "body": "robot0:lfproximal",
+      "agent": "lf",
+      "data_adr": 92,
+      "obs_index": 124
+    },
+    {
+      "id": 93,
+      "name": "robot0:TS_lfproximal_back_left",
+      "site": "robot0:T_lfproximal_back_left",
+      "body": "robot0:lfproximal",
+      "agent": "lf",
+      "data_adr": 93,
+      "obs_index": 125
+    },
+    {
+      "id": 94,
+      "name": "robot0:TS_lfproximal_back_right",
+      "site": "robot0:T_lfproximal_back_right",
+      "body": "robot0:lfproximal",
+      "agent": "lf",
+      "data_adr": 94,
+      "obs_index": 126
+    },
+    {
+      "id": 95,
+      "name": "robot0:TS_lfproximal_tip",
+      "site": "robot0:T_lfproximal_tip",
+      "body": "robot0:lfproximal",
+      "agent": "lf",
+      "data_adr": 95,
+      "obs_index": 127
+    },
+    {
+      "id": 96,
+      "name": "robot0:TS_lfmiddle_front_left",
+      "site": "robot0:T_lfmiddle_front_left",
+      "body": "robot0:lfmiddle",
+      "agent": "lf",
+      "data_adr": 96,
+      "obs_index": 128
+    },
+    {
+      "id": 97,
+      "name": "robot0:TS_lfmiddle_front_right",
+      "site": "robot0:T_lfmiddle_front_right",
+      "body": "robot0:lfmiddle",
+      "agent": "lf",
+      "data_adr": 97,
+      "obs_index": 129
+    },
+    {
+      "id": 98,
+      "name": "robot0:TS_lfmiddle_back_left",
+      "site": "robot0:T_lfmiddle_back_left",
+      "body": "robot0:lfmiddle",
+      "agent": "lf",
+      "data_adr": 98,
+      "obs_index": 130
+    },
+    {
+      "id": 99,
+      "name": "robot0:TS_lfmiddle_back_right",
+      "site": "robot0:T_lfmiddle_back_right",
+      "body": "robot0:lfmiddle",
+      "agent": "lf",
+      "data_adr": 99,
+      "obs_index": 131
+    },
+    {
+      "id": 100,
+      "name": "robot0:TS_lfmiddle_tip",
+      "site": "robot0:T_lfmiddle_tip",
+      "body": "robot0:lfmiddle",
+      "agent": "lf",
+      "data_adr": 100,
+      "obs_index": 132
+    },
+    {
+      "id": 101,
+      "name": "robot0:TS_lftip_front_left",
+      "site": "robot0:T_lftip_front_left",
+      "body": "robot0:lfdistal",
+      "agent": "lf",
+      "data_adr": 101,
+      "obs_index": 133
+    },
+    {
+      "id": 102,
+      "name": "robot0:TS_lftip_front_right",
+      "site": "robot0:T_lftip_front_right",
+      "body": "robot0:lfdistal",
+      "agent": "lf",
+      "data_adr": 102,
+      "obs_index": 134
+    },
+    {
+      "id": 103,
+      "name": "robot0:TS_lftip_back_left",
+      "site": "robot0:T_lftip_back_left",
+      "body": "robot0:lfdistal",
+      "agent": "lf",
+      "data_adr": 103,
+      "obs_index": 135
+    },
+    {
+      "id": 104,
+      "name": "robot0:TS_lftip_back_right",
+      "site": "robot0:T_lftip_back_right",
+      "body": "robot0:lfdistal",
+      "agent": "lf",
+      "data_adr": 104,
+      "obs_index": 136
+    },
+    {
+      "id": 105,
+      "name": "robot0:TS_lftip_tip",
+      "site": "robot0:T_lftip_tip",
+      "body": "robot0:lfdistal",
+      "agent": "lf",
+      "data_adr": 105,
+      "obs_index": 137
+    },
+    {
+      "id": 106,
+      "name": "robot0:TS_thproximal_front_left",
+      "site": "robot0:T_thproximal_front_left",
+      "body": "robot0:thproximal",
+      "agent": "thumb",
+      "data_adr": 106,
+      "obs_index": 138
+    },
+    {
+      "id": 107,
+      "name": "robot0:TS_thproximal_front_right",
+      "site": "robot0:T_thproximal_front_right",
+      "body": "robot0:thproximal",
+      "agent": "thumb",
+      "data_adr": 107,
+      "obs_index": 139
+    },
+    {
+      "id": 108,
+      "name": "robot0:TS_thproximal_back_left",
+      "site": "robot0:T_thproximal_back_left",
+      "body": "robot0:thproximal",
+      "agent": "thumb",
+      "data_adr": 108,
+      "obs_index": 140
+    },
+    {
+      "id": 109,
+      "name": "robot0:TS_thproximal_back_right",
+      "site": "robot0:T_thproximal_back_right",
+      "body": "robot0:thproximal",
+      "agent": "thumb",
+      "data_adr": 109,
+      "obs_index": 141
+    },
+    {
+      "id": 110,
+      "name": "robot0:TS_thproximal_tip",
+      "site": "robot0:T_thproximal_tip",
+      "body": "robot0:thproximal",
+      "agent": "thumb",
+      "data_adr": 110,
+      "obs_index": 142
+    },
+    {
+      "id": 111,
+      "name": "robot0:TS_thmiddle_front_left",
+      "site": "robot0:T_thmiddle_front_left",
+      "body": "robot0:thmiddle",
+      "agent": "thumb",
+      "data_adr": 111,
+      "obs_index": 143
+    },
+    {
+      "id": 112,
+      "name": "robot0:TS_thmiddle_front_right",
+      "site": "robot0:T_thmiddle_front_right",
+      "body": "robot0:thmiddle",
+      "agent": "thumb",
+      "data_adr": 112,
+      "obs_index": 144
+    },
+    {
+      "id": 113,
+      "name": "robot0:TS_thmiddle_back_left",
+      "site": "robot0:T_thmiddle_back_left",
+      "body": "robot0:thmiddle",
+      "agent": "thumb",
+      "data_adr": 113,
+      "obs_index": 145
+    },
+    {
+      "id": 114,
+      "name": "robot0:TS_thmiddle_back_right",
+      "site": "robot0:T_thmiddle_back_right",
+      "body": "robot0:thmiddle",
+      "agent": "thumb",
+      "data_adr": 114,
+      "obs_index": 146
+    },
+    {
+      "id": 115,
+      "name": "robot0:TS_thmiddle_tip",
+      "site": "robot0:T_thmiddle_tip",
+      "body": "robot0:thmiddle",
+      "agent": "thumb",
+      "data_adr": 115,
+      "obs_index": 147
+    },
+    {
+      "id": 116,
+      "name": "robot0:TS_thtip_front_left",
+      "site": "robot0:T_thtip_front_left",
+      "body": "robot0:thdistal",
+      "agent": "thumb",
+      "data_adr": 116,
+      "obs_index": 148
+    },
+    {
+      "id": 117,
+      "name": "robot0:TS_thtip_front_right",
+      "site": "robot0:T_thtip_front_right",
+      "body": "robot0:thdistal",
+      "agent": "thumb",
+      "data_adr": 117,
+      "obs_index": 149
+    },
+    {
+      "id": 118,
+      "name": "robot0:TS_thtip_back_left",
+      "site": "robot0:T_thtip_back_left",
+      "body": "robot0:thdistal",
+      "agent": "thumb",
+      "data_adr": 118,
+      "obs_index": 150
+    },
+    {
+      "id": 119,
+      "name": "robot0:TS_thtip_back_right",
+      "site": "robot0:T_thtip_back_right",
+      "body": "robot0:thdistal",
+      "agent": "thumb",
+      "data_adr": 119,
+      "obs_index": 151
+    },
+    {
+      "id": 120,
+      "name": "robot0:TS_thtip_tip",
+      "site": "robot0:T_thtip_tip",
+      "body": "robot0:thdistal",
+      "agent": "thumb",
+      "data_adr": 120,
+      "obs_index": 152
+    }
+  ],
+  "unobserved_touch_sensor_names": [
+    "robot0:ST_Tch_fftip",
+    "robot0:ST_Tch_mftip",
+    "robot0:ST_Tch_rftip",
+    "robot0:ST_Tch_lftip",
+    "robot0:ST_Tch_thtip"
+  ],
+  "agents": {
+    "thumb": {
+      "joints": 5,
+      "actuators": 5,
+      "touch_sensors": 15
+    },
+    "ff": {
+      "joints": 4,
+      "actuators": 3,
+      "touch_sensors": 17
+    },
+    "mf": {
+      "joints": 4,
+      "actuators": 3,
+      "touch_sensors": 17
+    },
+    "rf": {
+      "joints": 4,
+      "actuators": 3,
+      "touch_sensors": 17
+    },
+    "lf": {
+      "joints": 5,
+      "actuators": 4,
+      "touch_sensors": 18
+    },
+    "palm_wrist": {
+      "joints": 2,
+      "actuators": 2,
+      "touch_sensors": 8
+    }
+  },
+  "registered_ids": [
+    "HandManipulateBlock-v0",
+    "HandManipulateBlock-v1",
+    "HandManipulateBlockDense-v0",
+    "HandManipulateBlockDense-v1",
+    "HandManipulateBlockFull-v0",
+    "HandManipulateBlockFull-v1",
+    "HandManipulateBlockFullDense-v0",
+    "HandManipulateBlockFullDense-v1",
+    "HandManipulateBlockRotateParallel-v0",
+    "HandManipulateBlockRotateParallel-v1",
+    "HandManipulateBlockRotateParallelDense-v0",
+    "HandManipulateBlockRotateParallelDense-v1",
+    "HandManipulateBlockRotateParallel_BooleanTouchSensors-v0",
+    "HandManipulateBlockRotateParallel_BooleanTouchSensors-v1",
+    "HandManipulateBlockRotateParallel_BooleanTouchSensorsDense-v0",
+    "HandManipulateBlockRotateParallel_BooleanTouchSensorsDense-v1",
+    "HandManipulateBlockRotateParallel_ContinuousTouchSensors-v0",
+    "HandManipulateBlockRotateParallel_ContinuousTouchSensors-v1",
+    "HandManipulateBlockRotateParallel_ContinuousTouchSensorsDense-v0",
+    "HandManipulateBlockRotateParallel_ContinuousTouchSensorsDense-v1",
+    "HandManipulateBlockRotateXYZ-v0",
+    "HandManipulateBlockRotateXYZ-v1",
+    "HandManipulateBlockRotateXYZDense-v0",
+    "HandManipulateBlockRotateXYZDense-v1",
+    "HandManipulateBlockRotateXYZ_BooleanTouchSensors-v0",
+    "HandManipulateBlockRotateXYZ_BooleanTouchSensors-v1",
+    "HandManipulateBlockRotateXYZ_BooleanTouchSensorsDense-v0",
+    "HandManipulateBlockRotateXYZ_BooleanTouchSensorsDense-v1",
+    "HandManipulateBlockRotateXYZ_ContinuousTouchSensors-v0",
+    "HandManipulateBlockRotateXYZ_ContinuousTouchSensors-v1",
+    "HandManipulateBlockRotateXYZ_ContinuousTouchSensorsDense-v0",
+    "HandManipulateBlockRotateXYZ_ContinuousTouchSensorsDense-v1",
+    "HandManipulateBlockRotateZ-v0",
+    "HandManipulateBlockRotateZ-v1",
+    "HandManipulateBlockRotateZDense-v0",
+    "HandManipulateBlockRotateZDense-v1",
+    "HandManipulateBlockRotateZ_BooleanTouchSensors-v0",
+    "HandManipulateBlockRotateZ_BooleanTouchSensors-v1",
+    "HandManipulateBlockRotateZ_BooleanTouchSensorsDense-v0",
+    "HandManipulateBlockRotateZ_BooleanTouchSensorsDense-v1",
+    "HandManipulateBlockRotateZ_ContinuousTouchSensors-v0",
+    "HandManipulateBlockRotateZ_ContinuousTouchSensors-v1",
+    "HandManipulateBlockRotateZ_ContinuousTouchSensorsDense-v0",
+    "HandManipulateBlockRotateZ_ContinuousTouchSensorsDense-v1",
+    "HandManipulateBlock_BooleanTouchSensors-v0",
+    "HandManipulateBlock_BooleanTouchSensors-v1",
+    "HandManipulateBlock_BooleanTouchSensorsDense-v0",
+    "HandManipulateBlock_BooleanTouchSensorsDense-v1",
+    "HandManipulateBlock_ContinuousTouchSensors-v0",
+    "HandManipulateBlock_ContinuousTouchSensors-v1",
+    "HandManipulateBlock_ContinuousTouchSensorsDense-v0",
+    "HandManipulateBlock_ContinuousTouchSensorsDense-v1",
+    "HandManipulateEgg-v0",
+    "HandManipulateEgg-v1",
+    "HandManipulateEggDense-v0",
+    "HandManipulateEggDense-v1",
+    "HandManipulateEggFull-v0",
+    "HandManipulateEggFull-v1",
+    "HandManipulateEggFullDense-v0",
+    "HandManipulateEggFullDense-v1",
+    "HandManipulateEggRotate-v0",
+    "HandManipulateEggRotate-v1",
+    "HandManipulateEggRotateDense-v0",
+    "HandManipulateEggRotateDense-v1",
+    "HandManipulateEggRotate_BooleanTouchSensors-v0",
+    "HandManipulateEggRotate_BooleanTouchSensors-v1",
+    "HandManipulateEggRotate_BooleanTouchSensorsDense-v0",
+    "HandManipulateEggRotate_BooleanTouchSensorsDense-v1",
+    "HandManipulateEggRotate_ContinuousTouchSensors-v0",
+    "HandManipulateEggRotate_ContinuousTouchSensors-v1",
+    "HandManipulateEggRotate_ContinuousTouchSensorsDense-v0",
+    "HandManipulateEggRotate_ContinuousTouchSensorsDense-v1",
+    "HandManipulateEgg_BooleanTouchSensors-v0",
+    "HandManipulateEgg_BooleanTouchSensors-v1",
+    "HandManipulateEgg_BooleanTouchSensorsDense-v0",
+    "HandManipulateEgg_BooleanTouchSensorsDense-v1",
+    "HandManipulateEgg_ContinuousTouchSensors-v0",
+    "HandManipulateEgg_ContinuousTouchSensors-v1",
+    "HandManipulateEgg_ContinuousTouchSensorsDense-v0",
+    "HandManipulateEgg_ContinuousTouchSensorsDense-v1",
+    "HandManipulatePen-v0",
+    "HandManipulatePen-v1",
+    "HandManipulatePenDense-v0",
+    "HandManipulatePenDense-v1",
+    "HandManipulatePenFull-v0",
+    "HandManipulatePenFull-v1",
+    "HandManipulatePenFullDense-v0",
+    "HandManipulatePenFullDense-v1",
+    "HandManipulatePenRotate-v0",
+    "HandManipulatePenRotate-v1",
+    "HandManipulatePenRotateDense-v0",
+    "HandManipulatePenRotateDense-v1",
+    "HandManipulatePenRotate_BooleanTouchSensors-v0",
+    "HandManipulatePenRotate_BooleanTouchSensors-v1",
+    "HandManipulatePenRotate_BooleanTouchSensorsDense-v0",
+    "HandManipulatePenRotate_BooleanTouchSensorsDense-v1",
+    "HandManipulatePenRotate_ContinuousTouchSensors-v0",
+    "HandManipulatePenRotate_ContinuousTouchSensors-v1",
+    "HandManipulatePenRotate_ContinuousTouchSensorsDense-v0",
+    "HandManipulatePenRotate_ContinuousTouchSensorsDense-v1",
+    "HandManipulatePen_BooleanTouchSensors-v0",
+    "HandManipulatePen_BooleanTouchSensors-v1",
+    "HandManipulatePen_BooleanTouchSensorsDense-v0",
+    "HandManipulatePen_BooleanTouchSensorsDense-v1",
+    "HandManipulatePen_ContinuousTouchSensors-v0",
+    "HandManipulatePen_ContinuousTouchSensors-v1",
+    "HandManipulatePen_ContinuousTouchSensorsDense-v0",
+    "HandManipulatePen_ContinuousTouchSensorsDense-v1",
+    "HandReach-v0",
+    "HandReach-v3",
+    "HandReachDense-v0",
+    "HandReachDense-v3"
+  ],
+  "continuous_touch_ids": {
+    "BlockRotateZ": {
+      "sparse": "HandManipulateBlockRotateZ_ContinuousTouchSensors-v1",
+      "dense": "HandManipulateBlockRotateZ_ContinuousTouchSensorsDense-v1"
+    },
+    "EggRotate": {
+      "sparse": "HandManipulateEggRotate_ContinuousTouchSensors-v1",
+      "dense": "HandManipulateEggRotate_ContinuousTouchSensorsDense-v1"
+    },
+    "BlockRotateParallel": {
+      "sparse": "HandManipulateBlockRotateParallel_ContinuousTouchSensors-v1",
+      "dense": "HandManipulateBlockRotateParallel_ContinuousTouchSensorsDense-v1"
+    }
+  },
+  "versions": {
+    "gymnasium": "1.4.0",
+    "gymnasium-robotics": "1.4.2",
+    "mujoco": "3.3.7",
+    "numpy": "2.5.5"
+  },
+  "seed": 42,
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "render_backend": "egl",
+  "preview": "results/figures/b0_shadow_hand_preview.png",
+  "benchmark_warmup": 50,
+  "benchmark": [
+    {
+      "kind": "single",
+      "num_envs": 1,
+      "transitions": 300,
+      "seconds": 0.2693536170409061,
+      "fps": 1113.7775066686397
+    },
+    {
+      "kind": "sync",
+      "num_envs": 8,
+      "transitions": 2400,
+      "seconds": 2.0300007550395094,
+      "fps": 1182.2655701195981
+    },
+    {
+      "kind": "async",
+      "num_envs": 8,
+      "transitions": 2400,
+      "seconds": 0.6697897880221717,
+      "fps": 3583.213782770534
+    },
+    {
+      "kind": "sync",
+      "num_envs": 16,
+      "transitions": 4800,
+      "seconds": 3.9593509460100904,
+      "fps": 1212.3199144135094
+    },
+    {
+      "kind": "async",
+      "num_envs": 16,
+      "transitions": 4800,
+      "seconds": 0.7618684910121374,
+      "fps": 6300.299929221684
+    }
+  ]
+}

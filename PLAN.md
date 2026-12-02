@@ -192,13 +192,15 @@ DexCollab/
 > 请先完整阅读根目录 [AGENTS.md](AGENTS.md) 与本文档第 1–7 节，严格按 **B0 → B1 → B2 → B3 → B4 → B5** 串行推进。**绝对禁止任何捷径（不降频、不加假延迟、不造假手、不伪造数据）**。每个 Milestone 完成后必须通过验收门禁、勾选进度、汇报真实量化指标，并做一次干净的 `git commit`。
 
 ### Milestone B0：安装 `gymnasium-robotics` 并实机探查 Shadow Hand 物理规格
-- [ ] 运行 `uv sync --extra dev` 安装包含 `gymnasium-robotics` 的最新依赖并更新 `uv.lock`。
-- [ ] 编写并运行 `scripts/inspect_shadow_hand.py`：
+- [x] 运行 `uv sync --extra dev` 安装包含 `gymnasium-robotics` 的最新依赖并更新 `uv.lock`。
+- [x] 编写并运行 `scripts/inspect_shadow_hand.py`：
   1. 枚举已安装版本中所有 Shadow Hand 相关注册 Env ID（重点核实 `HandManipulateBlockRotateZ`、`HandManipulateEggRotate`、`HandManipulateBlockRotateParallel` 及其 `TouchSensors` / `Dense` 变体的精确名称）；
   2. 加载真实 MuJoCo 模型，自动提取并导出 `results/logs/b0_shadow_hand_spec.json`：包含精确控制频率（验证 `dt × n_substeps`）、24 个关节名、20 个执行器名与索引、全部 92 个触觉传感器名及其所属连杆/部位、观测字典每个字段的精确维度；
   3. 测速：记录单环境与 `SyncVectorEnv` / `AsyncVectorEnv`（8/16 并行）在当前主机上的真实仿真 FPS，以及离屏 EGL 渲染一帧 RGB 图保存至 `results/figures/b0_shadow_hand_preview.png`。
-- [ ] 更新 `tests/test_sanity.py` 加入 `gymnasium-robotics` Shadow Hand 加载与渲染冒烟测试。
+- [x] 更新 `tests/test_sanity.py` 加入 `gymnasium-robotics` Shadow Hand 加载与渲染冒烟测试。
 - **验收门禁**：`uv run pytest -v` 全绿；汇报精确可用 Env ID、20 执行器与 92 触觉传感器的真实映射统计、以及实测仿真 FPS；提交 `git commit`。
+
+实测记录（seed 42）：官方连续触觉主任务为 `HandManipulateBlockRotateZ_ContinuousTouchSensors-v1`。物理步长 0.002 s × 20，单步 0.04 s。92 路观测触觉按 Thumb/FF/MF/RF/LF/Hub 分为 15/17/17/17/18/8；另有 5 个旧指尖传感器未进入官方观测。单环境 1113.8 FPS，Sync 8/16 为 1182.3/1212.3，Async 8/16 为 3583.2/6300.3（控制转移/秒）。完整映射和计时见 [B0 实测日志](results/logs/b0_shadow_hand_spec.json)。测试 12 项通过。
 
 ### Milestone B1：构建 6 智能体解剖学封装、图拓扑与零泄露防线
 - [ ] 基于 B0 实测 JSON，实现 `src/dexcollab/envs/shadow_hand_spec.py` 与 `src/dexcollab/envs/shadow_hand_marl.py`，并补齐 `configs/shadow_hand.yaml`：
