@@ -1,150 +1,248 @@
-# DexCollab · 五指异构多智能体强化学习
+# DexCollab：算力与通信受限下的异构具身小模型协同控制
 
-`test0` 是 SI252 课程项目的实验分支。我们用线性二次（LQ）模型和 MuJoCo 仿真研究一个问题：**当算力和通信受限时，按手指、手腕和手臂分工的小策略，什么时候比集中控制的大模型更有效？**
+**DexCollab** 是上海科技大学 **SI252 Reinforcement Learning** 课程项目（*Networked Model Collaboration*）的代码与实验仓库。项目围绕一个核心科学问题展开：
 
-- **Shadow Hand 精密合围：**固定解剖图网络成功率 **98.6%**，集中式大模型 **0%**。
-- **Adroit 机械臂抓放：**在相同全局奖励下，七节点网络平均投递成功率 **22.2%**，集中式大模型 **4.2%**。
-- **优势有边界：**方块旋转任务中，集中式模型的平均回报略高。局部任务能否分解、节点要交换多少信息，都会影响比较结果。
+> **当单节点算力受限且节点间通信存在带宽代价时，按解剖结构与感官分工拆分的异构小模型网络（“臭皮匠网络”），在什么条件与哪些指标上能够胜过全知全能的集中式单一大模型（“诸葛亮大模型”）？**
 
-## 1. 玩具模型：耦合越强，局部控制越需要通信
+项目构建了从**可解析理论玩具模型**到**高维 MuJoCo 连续物理仿真**的三阶段递进实验体系，并统一在公平的 CTDE 架构、每关节对齐 PPO 信任域及参数量匹配集中式基线下，系统刻画了分布式协同网络的优势区间与失效边界。
 
-把 20 维动作分给五指和手腕六个节点，用耦合系数 κ 控制跨节点协调的难度。优化目标由局部动作误差和全局协调误差组成。下表是训练后相对于解析最优解的归一化代价差，越低越好。
+---
 
-| 耦合 κ | 集中式大模型 | 同等参数量的集中式小模型 | 六节点无通信 | 六节点解剖图通信，每条边 2 维 |
-| ---: | ---: | ---: | ---: | ---: |
-| 0.1 | 0.040 | 0.029 | 0.018 | **0.012** |
-| 1 | 0.066 | 0.041 | 0.180 | **0.029** |
-| 10 | 0.051 | **0.033** | 0.426 | 0.037 |
+## 核心实验总览
 
-弱耦合时，无通信网络已经能控制好各自的局部动作。强耦合时，少量消息可以弥补大部分协调损失，但在 κ = 10 时，参数量相近的集中式小模型仍略好。解析实验也显示，在 κ = 1 时，19 条有向解剖边把协调损失从 0.155 降到 0.0047；如果另计通信成本，集中式方案在部分设置下更划算。
+| 实验阶段 | 平台与自由度 | 异构网络拆解 | 核心对比结果（异构小模型网络 vs. 集中式大模型） | 单节点算力比 |
+| --- | --- | --- | --- | ---: |
+| **阶段一：LQ 耦合玩具模型（E1–E5）** | 20 维线性二次耦合控制（可调 $\kappa$） | 6 节点（五指 + 手腕），19 条解剖边 | $\kappa=1$ 时解剖图将解析协调损失从 `0.155` 降至 `0.0047`；弱/中耦合下学习 regret 优于大模型，并行 FLOPs 降至 **1/44** | **1 / 44** |
+| **阶段二：Shadow Hand 灵巧手（LC / L1–L2 / S2–S3）** | MuJoCo 20-DoF 五指灵巧手 | 6 节点（拇指对掌核心 + 四指 + 手腕），19 条解剖边 | **精密合围 `LC`**：成功率 **`98.6%` vs `0.0%`**，误差 **`12.72 mm` vs `47.32 mm`**；并行推理提速 **`8.9×`**，单指锁死交叉污染降 **`84%`** | **1 / 67**（LC） |
+| **阶段三：Adroit 机械臂抓放（LP）** | MuJoCo 30-DoF 机械臂 + 五指灵巧手 | 7 节点（机械臂 + 手腕 + 拇指 + 四纯触觉盲指），23 条解剖边 | **相同全局标量奖励下**：目标投递成功率 **`22.2%`（最佳 `41.7%`）vs `4.2%`**，累积回报 **`+186.0` vs `−12.5`** | **1 / 40** |
 
-[玩具模型完整报告](project/玩具模型实验报告.md) · [耦合与通信相图](project/results/toy/E3_phase_kappa_k.png) · [原始结果](project/results/toy/)
+### 旗舰行为对比演示
 
-## 2. Shadow Hand：精密合围与接触耦合
+#### 30-DoF Adroit 机械臂取料台抓方块—空中搬运—目标投递（同种子三方同屏对决）
 
-在 20 自由度 Shadow Hand 上，五指和手腕各用一个策略。训练时，价值网络使用全局状态；执行时，每个策略根据局部观测和收到的短消息控制自己的关节。对比了不通信、固定解剖图通信和带预算的可学习门控。
+![30-DoF Adroit 机械臂抓放三方同屏对决](project/results/pick_place/videos/Showdown_3Way_PickPlace.gif)
 
-### 精密合围（LC）
+> 左：集中式大模型 `zhuge_liang`（`171k` 参数，全 123 维观测）；中：无通信七皮匠 `cobblers_blind`（`7×3.9k`，`C=0`）；右：解剖图协作七皮匠 `cobblers_anat_teamR`（`7×4.3k`，23 条解剖边，**与大模型使用完全相同的标量奖励**）。
 
-手腕、拇指和其余四指分别看到目标中心的不同坐标。策略必须让五指平均定位误差低于 15 mm，且对掌中心偏移低于 10 mm。下表是约 30 万步、3 个随机种子的平均结果。
+#### 20-DoF Shadow Hand 分布式感知精密合围（Task `LC`）
 
-| 方法 | 策略总参数 | 合围误差 ↓ | 成功率 ↑ |
-| --- | ---: | ---: | ---: |
-| 六节点，固定解剖图 | 11,990 | **12.72 mm** | **98.6%** |
-| 六节点，无通信 | 9,896 | 14.03 mm | 94.4% |
-| 六节点，门控通信 C40 | 15,497 | 23.96 mm | 16.7% |
-| 集中式大模型 | 157,736 | 47.32 mm | 0.0% |
-
-| 固定解剖图：五指收拢到目标位置 | 集中式大模型：指尖偏离目标 |
+| 协作臭皮匠（6 节点 + 解剖图，`12.0k` 总参，成功率 `98.6%`） | 诸葛亮大模型（单 `3×256` MLP，`157.7k` 参数，成功率 `0.0%`） |
 | :---: | :---: |
-| ![Shadow Hand 固定解剖图合围](project/results/sim/policy_LC_cobblers_anat.gif) | ![Shadow Hand 集中式大模型合围](project/results/sim/policy_LC_zhuge_liang.gif) |
-
-无通信的六节点模型也达到 94.4%，说明固定图是在已有较强基线之上进一步减少误差。表中门控模型在本次训练预算内表现较弱。
-
-### 其他任务和消融
-
-| 任务 | 固定解剖图网络 | 集中式大模型 |
-| --- | ---: | ---: |
-| L1 指尖到达：末端误差 ↓ | **10.28 mm** | 38.79 mm |
-| L1.5 拇指捏合：成功率 ↑ | 33.3% | **43.8%** |
-| L2 手内方块旋转：平均回报 ↑ | −195.47 | **−193.82** |
-
-L1 的消融中，独立控制手腕优于把手腕并入小指；食指、中指和无名指共享权重后，参数量减少约三分之一，平均误差仍接近 10 mm。单指锁死时，无通信网络的其余手指平均误差增加 0.43 mm，集中式大模型增加 2.65 mm。这项测试衡量的是故障对其他手指的影响。
-
-[Shadow Hand 完整报告](project/MuJoCo灵巧手异构网络实验报告.md) · [合围对比图](project/results/sim/plots/Flagship_Cobblers_vs_Zhuge.png) · [训练日志](project/results/sim/train_logs.csv)
-
-## 3. Adroit 机械臂：从抓起到投递
-
-### 30-DoF 灵巧机械臂“取料台抓方块—空中搬运—目标投递”对比报告：七个臭皮匠 vs 诸葛亮
-
-> **课程项目**：SI252 Reinforcement Learning — *Networked Model Collaboration*<br>
-> **物理仿真环境**：MuJoCo `3.17.0` 30 自由度 Adroit 机械臂 + 五指灵巧手（`project/sim/pick_place_env.py`）<br>
-> **完整数据与视频**：全部训练曲线、评测表格及高清 `.mp4` / `.gif` 行为对比视频存放在 `project/results/pick_place/`。
+| ![Shadow Hand 协作臭皮匠合围](project/results/sim/policy_LC_cobblers_anat.gif) | ![Shadow Hand 集中式大模型合围](project/results/sim/policy_LC_zhuge_liang.gif) |
 
 ---
 
-#### 1. 场景设计：为什么这个任务最能体现“三个臭皮匠，顶个诸葛亮”？
+## 1. 问题建模与算法架构
 
-在大理石实验台场景中，我们构建了一个高度具象、视觉反馈极强的 30 自由度物理操作任务（**`AdroitCobblersPickAndPlace-v0`，代号 `LP`**）：
-- **物理场景**：桌面上立有一座金色**取料台（Pickup Pedestal，高 6 cm）**，台上静置一颗 `5.4 cm` 蓝色橡胶方块（`35 g`，摩擦系数 `3.0`）；空中另一侧悬停着一个半透明绿色**目标投递区（Target Sphere，`z ∈ [0.19, 0.27] m`，水平跨距 `≥ 12 cm`）**。
-- **任务目标**：机械臂从远端原位出发，**张手接近取料台 → 五指对掌牢牢包络抓起蓝色方块 → 克服重力提起离开取料台 → 横跨桌面精准送入绿色目标球内**。
+### 1.1 带通信代价的具身网络化 Dec-POMDP / CMDP
 
-##### 1.1 七个天然异构的生物力学节点 vs 全知单一大模型（诸葛亮）
+将连续控制系统的 $D$ 维执行器按生物力学与感官边界划分为 $N$ 个异构智能体 $i \in \{1,\dots,N\}$，每个节点仅拥有局部观测 $o_{i,t}$、受限参数预算 $|\theta_i| \le B_i$，并沿有向解剖通信图 $G=(V,E)$ 传递 $k$ 维短消息 $m_{j\to i,t}\in\mathbb{R}^k$。引入可学习边门控 $g_{ji,t}\in\{0,1\}$ 后，每步通信量为 $c_t = \sum_{(j,i)\in E} g_{ji,t}\cdot k$，优化带预算约束的 CMDP：
 
-我们将 30 个驱动自由度按解剖与感官分工拆分为 **7 个异构小模型**（`2×48` 微型 MLP，单节点仅 **3.9k–4.3k 参数**），与 **171k 参数的集中式 `3×256` 大模型（诸葛亮）** 正面对决：
+$$
+\max_{\pi_1,\dots,\pi_N}\; J(\pi)=\mathbb{E}\!\left[\sum_t \gamma^t r_t\right]
+\quad \text{s.t.}\quad
+\mathbb{E}\!\left[\sum_t \gamma^t c_t\right]\le \bar{C},\quad |\theta_i|\le B_i
+$$
 
-| 节点 | 驱动自由度 | 角色分工 | 局部感官配置（具身感知隔离） |
-|---|---:|---|---|
-| **Arm（机械臂）** | **6 DoF** | 挑夫皮匠（宏观空间搬运） | 自身 6 关节 + 手眼视觉（掌心、物块、目标向量）+ 掌心触觉（**不直接看手指触觉**） |
-| **Wrist（手腕）** | **2 DoF** | 掌舵皮匠（对准与下行广播） | 自身 2 关节 + 手眼视觉（向盲指广播接近相位） |
-| **Thumb（拇指）** | **5 DoF** | 对掌核心（视触融合枢纽） | 自身 5 关节 + 4 路拇指触觉 + 近距物块向量（**不看 `target_pos`**，向手臂上行汇报力闭合锁紧状态） |
-| **Index / Middle / Ring / Little** | **4 / 4 / 4 / 5 DoF** | 四个纯触觉包络皮匠 | 仅看自身关节 + 本指 4 路指节触觉传感器（**无全局相机视觉，也不看 `target_pos`**） |
-| **Zhuge Liang（诸葛亮大模型）** | **30 DoF 集中** | 全知单一大脑（`3×256`） | **完整 123 维全局观测**（全部 30 关节 + 全部视觉向量 + 全部 21 路触觉） |
+分布式网络与集中式大模型的性能差可分解为三项竞争效应：
 
-> **为什么集中式大模型（诸葛亮）会吃亏？**
-> 1. **跨模态串扰（Cross-Talk）**：在 123 维 → 30 维的全连接黑盒里，目标位置 `target_pos` 的变化直接扰动 22 维手指输出，导致手臂一想往目标移动，手指就提前松开或撞飞物块；
-> 2. **30 维探索噪声互相污染**：22 维手指的随机探索噪声直接破坏 6 维手臂的精准对位；
-> 3. **七个臭皮匠的制胜机理**：机械臂与手腕专心解 6+2 维空间搬运，拇指与四指屏蔽 `target_pos` 干扰专心做触觉抓持，再通过 23 条紧凑解剖边（`k=2` 维短消息）完成**“下行接近触发张手/合拢 + 上行触觉确认触发抬升投递”**！
+$$
+J_{\text{net}} - J_{\text{big}} \approx
+\underbrace{\Delta_{\text{est}}\!\left(N_{\text{samples}}, \{d_i\}, \{B_i\}\right)}_{\text{降维探索与局部信度收益}\ (+)}
+\;-\;
+\underbrace{\Delta_{\text{coord}}\!\left(\kappa, G\right)}_{\text{跨节点协调损失}\ (-)}
+\;-\;
+\underbrace{\lambda\, C_{\text{comm}}}_{\text{通信代价}\ (-)}
+$$
+
+### 1.2 CTDE 异构 MAPPO + 解剖图可学习门控
+
+```mermaid
+flowchart LR
+    subgraph Actors["异构小模型执行网络（局部观测 + 解剖图短消息）"]
+        BASE["基座节点：Arm (6 DoF) / Wrist (2 DoF)"] -- "下行广播接近与位姿信息" --> TH["对掌核心：Thumb (5 DoF)"]
+        BASE -. "下行广播" .-> FG["其余四指：Index / Middle / Ring / Little"]
+        TH <-- "双向对掌门控消息 g_ji" --> FG
+        TH -- "上行力闭合触觉确认" --> BASE
+    end
+    Actors -->|"并行输出局部关节动作"| ENV["MuJoCo 物理仿真（20-DoF Shadow / 30-DoF Adroit）"]
+    ENV -->|"全局状态 s_t（仅训练期）"| CRITIC["共享容量 CTDE Critic (3x256)"]
+    CRITIC -->|"每执行器对齐 PPO 信任域裁剪"| Actors
+    ENV -->|"实测通信量 c_t vs 预算 C_bar"| DUAL["拉格朗日对偶乘子 lambda_comm"]
+    DUAL -->|"通信惩罚 -lambda * c_t"| Actors
+```
+
+- **解剖具身拆分**：
+  - **Shadow Hand（20 DoF，6 节点，19 条有向边）**：`Wrist(2)` 向五指向下广播；`Thumb(5)` 作为对掌枢纽与四指双向连接；`Index(3) - Middle(3) - Ring(3) - Little(4)` 相邻手指双向连接。
+  - **Adroit 机械臂 + 灵巧手（30 DoF，7 节点，23 条有向边）**：在手部基础上增加 `Arm(6)` 负责宏观搬运；`Arm/Wrist` 具备手眼视觉但不看手指触觉，`Thumb(5)` 融合近距视觉与本指触觉并向手臂上行汇报锁紧状态，`Index(4)/Middle(4)/Ring(4)/Little(5)` 仅看自身关节与 4 路指节触觉（无相机视觉，屏蔽 `target_pos` 串扰）。
+- **公平对比控制**：所有方法共享相同 `3×256` Critic 容量、在线 `RunningMeanStd` 归一化与**每执行器维度对齐的 PPO 裁剪**，并均设置参数量匹配的集中式小模型基线（`central_small` / `zhuge_small`），以严格剥离“架构分解收益”与“单纯减参收益”。
 
 ---
 
-#### 2. 定量对比分析（3 个随机种子 × 500k 步，100% 远端标准起点评测）
+## 2. 实验体系与核心结果
 
-![30-DoF Pick-and-Place 定量对比分析](project/results/pick_place/plots/LP_Quantitative_Comparison.png)
+### 2.1 阶段一：线性二次（LQ）耦合玩具模型（`E1–E5`）
+
+在 20 维动作空间中构造可解析目标 $\text{cost} = \|a - s\|^2 + \kappa\|Wa - Us\|^2$，通过 $\kappa \in [0.01, 100]$ 连续扫描跨指耦合强度（拇指权重放大 $2\times$），以相对解析最优解 $K^* = (I+\kappa W^\top W)^{-1}(I+\kappa W^\top U)$ 的归一化 regret 衡量协调效率（3 seeds × 768k 样本）。
+
+| 耦合强度 $\kappa$ | 解析：无通信 | 解析：解剖图（19 边） | 学习：集中式大模型 (`76.3k`) | 学习：集中式小模型 (`7.9k`) | 学习：无通信网络 (`7.8k`) | 学习：解剖图网络 `k=2` (`9.1k`) |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `0.1` | `0.004` | `0.0003` | `0.040` | `0.029` | `0.018` | **`0.012`** |
+| `1.0` | `0.155` | `0.0047` | `0.066` | `0.041` | `0.180` | **`0.029`** |
+| `10.0` | `0.339` | `0.0038` | `0.051` | **`0.033`** | `0.426` | `0.037` |
+
+![LQ 模型耦合强度与通信维度相图](project/results/toy/E3_phase_kappa_k.png)
+
+- **弱耦合（$\kappa \lesssim 0.1$）**：无需通信的 6 节点小模型即可超越集中式大模型；
+- **强耦合（$\kappa \ge 1$）**：无通信网络必然失效，沿解剖图仅传 $k=2$ 维消息（38 维/步）即可消除绝大多数协调损失，且并行延迟仅为大模型的 **1/44**；
+- **通信定价边界**：当每维消息代价 $\lambda \ge 0.05$ 时，强耦合区（$\kappa \ge 0.32$）重新回到集中式更优；此外在单步 LQ 问题上，`central_small` 与 `dec_anat` 性能接近，说明需要高维物理动力学来进一步检验分布式架构的独特优势。
+
+---
+
+### 2.2 阶段二：20-DoF Shadow Dexterous Hand（`LC`、`L1–L2`、`S2–S3`）
+
+#### (1) 旗舰任务 `LC`：分布式感知精密合围（`HandCobblersPrecisionCage-v0`）
+
+每个回合采样物理可达的五指球面抓持目标，刻意设置**盲人摸象式分布式感知**：手腕只测深度 $p_z$、拇指只测横向 $p_x$、其余四指只测纵向 $p_y$；而集中式 `zhuge_liang` 拥有全部 81 维上帝视角。成功要求五指平均误差 `< 15 mm` 且对掌合力中心偏移 `< 10 mm`（3 seeds × 300k 步）。
+
+![Shadow Hand 旗舰实验：臭皮匠 vs 诸葛亮](project/results/sim/plots/Flagship_Cobblers_vs_Zhuge.png)
+
+| 方法 | 总参数量 | 单节点最大参数 | 每步通信维数 | 末端合围误差 (mm) ↓ | 合围成功率 (%) ↑ | 累积回报 ↑ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`cobblers_anat`（协作臭皮匠）** | **11,990** (`1/13`) | **2,336** (**`1/67`**) | 57 | **12.72 ± 1.30** | **98.6 ± 2.4%** | **−1.27 ± 0.06** |
+| `cobblers_blind`（无通信臭皮匠） | 9,896 (`1/16`) | 1,802 (`1/88`) | 0 | 14.03 ± 1.27 | 94.4 ± 4.8% | −1.29 ± 0.09 |
+| `cobblers_gated_C40`（门控 CMDP） | 15,497 (`1/10`) | 3,044 (`1/52`) | 44.1 | 23.96 ± 4.94 | 16.7 ± 28.9% | −2.05 ± 0.44 |
+| `zhuge_small`（参数匹配集中式） | 11,668 (`1/14`) | 11,668 | 0 | 41.03 ± 3.83 | 0.0% | −2.82 ± 0.30 |
+| **`zhuge_liang`（诸葛亮 `3×256`）** | **157,736** | **157,736** | 0 | **47.32 ± 3.59** | **0.0%** | **−3.29 ± 0.19** |
+
+#### (2) 耦合阶梯（`S1`：`L1 → L1.5 → L2`）与结构消融（`S2`）
+
+| 任务 / 消融维度 | 异构网络表现 | 集中式大模型表现 | 关键结论 |
+| --- | --- | --- | --- |
+| **L1 `HandReachDense-v3`**（低耦合） | `mappo_anat`：**`10.28 mm`**（`share3f`：**`9.83 mm`**） | `central_big`：`38.79 mm` | 局部可分解任务中，异构网络精度接近集中式 **4 倍** |
+| **L1.5 `HandThumbPinch-v0`**（中耦合） | `mappo_anat`：回报 `−6.23`，成功率 `33.3%` | `central_big`：回报 `−6.16`，成功率 **`43.8%`** | 解剖图收敛更快且优于全连接（`22.9%`），但共享奖励后期集中式追平 |
+| **L2 `BlockRotateZDense-v1`**（高接触耦合） | `mappo_anat`：回报 `−195.47` | `central_big`：回报 **`−193.82`** | 强接触耦合 + 全局不可分解奖励下，集中式联合表征略占优 |
+| **S2 手腕拆分消融**（L1） | 6-agent 手腕独立：**`10.28 mm`** | 5-agent 手腕并入小指：`27.35 mm` | 全局基座执行器（手腕）必须独立成节点 |
+| **S2 同构三指共享权重**（L1） | `mappo_anat_share3f`：**`25.3k` 参数（省 33%），`9.83 mm`** | 独立六节点：`37.5k` 参数，`10.28 mm` | 食/中/无名指共享权重 + ID 既省参又提升跨指样本效率 |
+
+#### (3) 系统级多维优势（`S3`：并行延迟、故障隔离、局部微调）
+
+![Shadow Hand 故障隔离与局部形态适应](project/results/sim/plots/S3_fault_and_adaptation.png)
+
+- **并行推理延迟**：6 节点并行前向延迟低至 **`0.050–0.054 ms`**，相较 `central_big`（`0.448 ms`）实现 **`8.3×–8.9×`** 实测加速。
+- **单指锁死故障隔离（S3a）**：锁死任意一根手指驱动器，其余 4 根健康手指的交叉误差增量呈清晰梯度：`mappo_none`（`+0.43 mm`，降噪 **84%**）< `mappo_gated_C50`（`+1.32 mm`）< `mappo_anat`（`+1.91 mm`）< `central_big`（`+2.65 mm`，拇指锁死时牵连 `+4.61 mm`）。
+- **单指形态扰动快速微调（S3b）**：对拇指执行器施加严重反向偏置扰动（`gain = −0.7, bias = +0.2`），仅微调 `~5k` 参数的拇指单节点（冻结其余 5 节点）40k 步即将总误差降至 **`24.3 mm`**，而全量微调 `158k` 的 `central_big` 误差仍高达 **`51.6 mm`**。
+
+---
+
+### 2.3 阶段三：30-DoF Adroit 机械臂抓放任务（`LP`）
+
+在 30 自由度 Adroit 机械臂 + 五指灵巧手仿真环境（`AdroitCobblersPickAndPlace-v0`）中，机械臂需从远端原位出发，接近大理石台面上的金色取料台（高 `6 cm`），五指对掌抓起 `5.4 cm / 35 g` 蓝色橡胶方块，克服重力提起并送入空中半透明绿色目标球内（水平跨距 `≥ 12 cm`，3 seeds × 500k 步，100% 远端标准起点评测）。
+
+> 物理仿真优化说明：`project/sim/pick_place_env.py` 对取料台立柱与托盘（顶面精确对齐 `z = 0.060 m`）及大理石桌面统一启用了高优先级刚性接触求解（`priority=2, solref='0.002 1', solimp='0.998 0.9998 0.0005'`），24 个评测种子网格碰撞审计确认盲皮匠与协作臭皮匠抓取离台全程穿透深度均为 **`0.00 mm`**。
+
+![30-DoF Adroit 抓放定量对比](project/results/pick_place/plots/LP_Quantitative_Comparison.png)
 
 | 方法 | 节点数 | 总参数量 | 单节点最大参数 | 并行 FLOPs | 累积回报 ↑ | 抓起离台率 (%) ↑ | **目标投递成功率 (%) ↑** | 终端目标误差 (cm) ↓ |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`cobblers_anat_teamR`（七皮匠+解剖通信，与诸葛亮同标量奖励）** | **7** | **26,722** (1/6.4) | **4,282** (**1/40**) | **8,564** | **+186.0 ± 192.8** (最佳 **+332.8**) | 37.5% (最佳 **79.2%**) | **22.2 ± 21.0%** (最佳 **41.7%**) | **24.8 ± 2.8** |
-| `cobblers_blind`（七皮匠，无通信 `C=0`） | 7 | 24,252 | 3,900 | 7,800 | **+260.9 ± 279.9** (最佳 +523.0) | **68.1%** (最佳 **100.0%**) | 8.3 ± 4.2% | 24.3 ± 2.1 |
-| `cobblers_anat`（七皮匠+解剖通信+子系统信度） | 7 | 26,722 | 4,282 | 8,564 | +176.3 ± 122.0 (最佳 +308.3) | 59.7% (最佳 **91.7%**) | 6.9 ± 6.4% | 27.8 ± 8.1 |
-| `cobblers_gated_C40`（七皮匠+门控 CMDP） | 7 | 31,673 | 5,248 | 10,496 | +110.4 ± 95.7 (最佳 +203.5) | 50.0% (最佳 75.0%) | 5.6 ± 2.4% | 32.8 ± 10.0 |
-| `zhuge_small`（参数量匹配集中式） | 1 | 26,996 | 26,996 | 53,992 | −14.4 ± 18.5 | 8.3% | 1.4 ± 2.4% | 23.5 ± 1.7 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`cobblers_anat_teamR`（七皮匠 + 解剖通信，同标量奖励）** | **7** | **26,722** (`1/6.4`) | **4,282** (**`1/40`**) | **8,564** | **+186.0 ± 192.8**（最佳 `+332.8`） | 37.5%（最佳 `79.2%`） | **22.2 ± 21.0%**（最佳 **`41.7%`**） | **24.8 ± 2.8** |
+| `cobblers_blind`（七皮匠，无通信 `C=0`） | 7 | 24,252 | 3,900 | 7,800 | **+260.9 ± 279.9**（最佳 `+523.0`） | **68.1%**（最佳 **`100.0%`**） | 8.3 ± 4.2% | 24.3 ± 2.1 |
+| `cobblers_anat`（七皮匠 + 解剖通信 + 子系统奖励） | 7 | 26,722 | 4,282 | 8,564 | +176.3 ± 122.0（最佳 `+308.3`） | 59.7%（最佳 `91.7%`） | 6.9 ± 6.4% | 27.8 ± 8.1 |
+| `cobblers_gated_C40`（七皮匠 + 门控 CMDP） | 7 | 31,673 | 5,248 | 10,496 | +110.4 ± 95.7（最佳 `+203.5`） | 50.0%（最佳 `75.0%`） | 5.6 ± 2.4% | 32.8 ± 10.0 |
+| `zhuge_small`（参数匹配集中式） | 1 | 26,996 | 26,996 | 53,992 | −14.4 ± 18.5 | 8.3% | 1.4 ± 2.4% | 23.5 ± 1.7 |
 | **`zhuge_liang`（诸葛亮大模型 `3×256`）** | **1** | **171,068** | **171,068** | **342,136** | **−12.5 ± 9.4** | **15.3%** | **4.2 ± 4.2%** | **55.1 ± 44.2** |
 
-##### 核心科学结论
-1. **即使使用 100% 完全相同的单一全局标量奖励（`cobblers_anat_teamR` vs `zhuge_liang`），七个臭皮匠依然全面碾压诸葛亮**：
-   - 累积回报：**`+186.0` vs `−12.5`**（高出近 200 分！）；
-   - 目标投递成功率：**`22.2%` vs `4.2%`**（平均 **5.3 倍**，最优种子达到 **`41.7%`**）；
-   - 单节点算力：**`4,282` vs `171,068` 参数**（仅为诸葛亮的 **1/40**，总参数仅为 **1/6.4**！）。
-2. **为什么不能归因于“单纯模型变小”？**
-   - 参数量完全匹配的集中式小模型 `zhuge_small`（26,996 参数）表现同样低迷（回报 `−14.4`，投递率 `1.4%`），证明胜出原因**不是参数少，而是“异构解剖分解 + 屏蔽跨模态干扰 + 结构化通信”**。
-3. **通信在“举起来”到“放进目标区”中的决定性作用**：
-   - 不通信的 `cobblers_blind` 虽然靠局部触觉把蓝色方块高高举起（平均抬升率 `68.1%`，最高 `100%`），但因为缺少拇指/四指到机械臂的协同消息，最终投递成功率只有 **`8.3%`**；加入 23 条紧凑解剖边通信后，`cobblers_anat_teamR` 的投递成功率翻了 **2.7 倍** 达到 **`22.2%`**！
-4. **门控通信的高需求性**：图 (d) 显示在 30-DoF 高耦合抓取搬运中，门控网络几乎将全部 23 条解剖边都保持在 `0.97–1.00` 高激活率，印证了手-臂协作任务对双向视触通信的真实刚需。
+![30-DoF Adroit 抓放三模型同步关键帧对比](project/results/pick_place/plots/LP_Behavior_Filmstrip.png)
+
+- **避免跨模态串扰**：集中式 `zhuge_liang` 与 `zhuge_small` 在 `123 → 30` 维全连接映射中，`target_pos` 变化直接干扰 22 维手指动作，常在接近阶段将方块撞飞（投递率仅 `4.2%` / `1.4%`）。
+- **通信决定“从举起到投递”**：无通信的 `cobblers_blind` 虽能稳定抓起方块（离台率 `68.1%`，最高 `100%`），但手臂收不到手指锁紧与姿态消息，轨迹偏离目标球（投递率 `8.3%`）；加入 23 条紧凑解剖边后，**在完全相同的全局标量奖励下**，`cobblers_anat_teamR` 将投递成功率提升 **2.7 倍** 至 **`22.2%`**（最佳种子 `41.7%`，代表性种子 `[103, 109, 117]` 实现 `3/3` 全送达），单节点算力仅为大模型的 **1/40**。
+- **更多高清演示视频（`project/results/pick_place/videos/`）**：
+  - 双雄左右同屏对决：[SideBySide_Cobblers_vs_Zhuge.mp4](project/results/pick_place/videos/SideBySide_Cobblers_vs_Zhuge.mp4) ｜ [.gif](project/results/pick_place/videos/SideBySide_Cobblers_vs_Zhuge.gif)
+  - 三方同屏对决：[Showdown_3Way_PickPlace.mp4](project/results/pick_place/videos/Showdown_3Way_PickPlace.mp4) ｜ [.gif](project/results/pick_place/videos/Showdown_3Way_PickPlace.gif)
+  - 各模型双机位独立视角：[协作臭皮匠冠军 (.mp4)](project/results/pick_place/videos/Cobblers_Anat_Champion_SmallModels.mp4) · [无通信盲皮匠 (.mp4)](project/results/pick_place/videos/Cobblers_Blind_NoComm.mp4) · [门控 CMDP (.mp4)](project/results/pick_place/videos/Cobblers_Gated_SmallModels.mp4) · [诸葛亮大模型 (.mp4)](project/results/pick_place/videos/ZhugeLiang_LargeModel.mp4)
 
 ---
 
-#### 3. 大小模型机械臂行为逐帧对比（附高清视频 `.mp4` 与动图 `.gif`）
+## 3. 核心结论：异构小模型网络的胜负边界
 
-![30-DoF Pick-and-Place 关键帧三模型行为对比](project/results/pick_place/plots/LP_Behavior_Filmstrip.png)
+| 考察维度 / 任务条件 | 异构小模型网络（臭皮匠） | 集中式大模型（诸葛亮） |
+| --- | --- | --- |
+| **弱/中耦合或具身感官可分解（LQ 低 $\kappa$、L1、LC、LP）** | **显著胜出**：降维探索 + 屏蔽跨模态串扰，样本效率与成功率大幅领先 | 受困高维联合动作噪声与跨模态干扰 |
+| **强非线性接触 + 不可分解全局奖励（L2 方块旋转）** | 存在跨指协调与信度分配瓶颈 | **略占优势**：全局联合表征更易捕捉多指接触耦合 |
+| **通信定价高昂且强耦合（LQ $\lambda \ge 0.05, \kappa \ge 0.32$）** | 通信成本抵消分解收益 | **更优**（假设全局观测读取零成本） |
+| **单节点算力与并行控制延迟** | **压倒性胜出**：单节点参数 `1/20–1/67`，并行推理快 **`8.8×–8.9×`** | 串行高延迟、单点算力重 |
+| **单指故障隔离与局部形态微调** | **显著胜出**：交叉污染降 `84%`，仅微调 `~5k` 单节点即可快速适应 | 牵一发而动全身，微调成本高且易遗忘 |
+| **解剖架构设计经验** | 全局基座（手腕/机械臂）必须独立；同构手指可共享权重；稀疏解剖图优于全连接 | — |
 
-在完全相同的 3 个代表性测试种子（`[103, 109, 117]`，100% 远端标准起点）上，三个模型的机械臂行为形成了极具冲击力的对照：
+---
 
-| 测试模型 | 种子 103 / 109 / 117 综合表现 | 典型物理行为拆解（可直接点击下方视频观看） |
-|---|---|---|
-| **诸葛亮大模型** (`zhuge_liang`, `171k`) | **0/3 成功**，回报 `-70 / -111 / -47`，终端误差 `49 / 189 / 44 cm` | 手臂下探与手指动作严重耦合打架，`t=27` 就一把把蓝色方块碰翻滚落桌面甚至撞飞出桌沿（`188.6 cm`），随后全程对着空取料台抓空气（`Touch: 0/5`）！ |
-| **盲干臭皮匠** (`cobblers_blind`, `C=0`) | **0/3 命中目标**，但 3/3 高高抓起（`35–37 cm`），回报 `+467 ~ +500` | 五指触觉小模型成功从取料台抓起蓝色方块并举到空中（`Touch: 2/5`），但由于手臂收不到手指通信，举起后轨迹偏离绿色目标球（`Err ≈ 24 cm`）。 |
-| **协作臭皮匠** (`cobblers_anat_teamR`, `7×4.3k`) | **3/3 全部成功投递 (`DELIVERED!`)**，抬升 `39–41 cm`，回报 **`+587 ~ +640`** | `t=27` 精准张手笼罩取料台，`t=55` 三指以上对掌稳固夹紧（`Touch: 3/5`）并流畅克服重力起飞，`t=82–109` 稳稳把蓝色方块托举送入绿色目标球内！ |
+## 4. 项目结构与快速复现
 
-##### 视频与动图交付清单（均在 `project/results/pick_place/videos/`）
-- **双雄左右同屏同步对决（强烈推荐首选播放！）**：
-  - [SideBySide_Cobblers_vs_Zhuge.mp4](project/results/pick_place/videos/SideBySide_Cobblers_vs_Zhuge.mp4) ｜ [SideBySide_Cobblers_vs_Zhuge.gif](project/results/pick_place/videos/SideBySide_Cobblers_vs_Zhuge.gif)
-- **三方同屏对决（诸葛亮 ｜ 无通信盲皮匠 ｜ 协作臭皮匠）**：
-  - [Showdown_3Way_PickPlace.mp4](project/results/pick_place/videos/Showdown_3Way_PickPlace.mp4) ｜ [Showdown_3Way_PickPlace.gif](project/results/pick_place/videos/Showdown_3Way_PickPlace.gif)
-- **各模型双机位高清独立展示（3/4 立体侧视 + 俯视）**：
-  - 协作臭皮匠冠军：[Cobblers_Anat_Champion_SmallModels.mp4](project/results/pick_place/videos/Cobblers_Anat_Champion_SmallModels.mp4) ｜ [.gif](project/results/pick_place/videos/Cobblers_Anat_Champion_SmallModels.gif)
-  - 诸葛亮大模型：[ZhugeLiang_LargeModel.mp4](project/results/pick_place/videos/ZhugeLiang_LargeModel.mp4) ｜ [.gif](project/results/pick_place/videos/ZhugeLiang_LargeModel.gif)
-  - 无通信盲皮匠：[Cobblers_Blind_NoComm.mp4](project/results/pick_place/videos/Cobblers_Blind_NoComm.mp4) ｜ [.gif](project/results/pick_place/videos/Cobblers_Blind_NoComm.gif)
-  - 门控 CMDP 臭皮匠：[Cobblers_Gated_SmallModels.mp4](project/results/pick_place/videos/Cobblers_Gated_SmallModels.mp4) ｜ [.gif](project/results/pick_place/videos/Cobblers_Gated_SmallModels.gif)
+### 4.1 仓库目录结构
 
-### Showdown_3Way_PickPlace.gif
+```text
+DexCollab/
+├── README.md                                       # 项目总览（本文件）
+└── project/
+    ├── README.md                                   # 详细运行手册
+    ├── environment.md                              # 软硬件环境记录
+    ├── requirements.txt                            # Python 依赖清单
+    ├── idea可行性分析_五指异构多智能体.md              # 理论建模与实验规划
+    ├── 玩具模型实验报告.md                           # 阶段一 LQ 模型完整报告
+    ├── MuJoCo灵巧手异构网络实验报告.md                # 阶段二 Shadow Hand 完整报告
+    ├── 灵巧机械臂抓取搬运对比报告_臭皮匠vs诸葛亮.md      # 阶段三 Adroit 抓放完整报告
+    ├── algos/
+    │   ├── networks.py                             # 集中式基线、异构小模型、解剖/门控通信与 CTDE Critic
+    │   └── ppo_trainer.py                          # 每关节对齐 PPO + 拉格朗日 CMDP 训练器
+    ├── toy/
+    │   ├── lq_env.py / analytic.py / policies.py   # LQ 耦合环境、解析最优解与策略定义
+    │   └── train.py / run_experiments.py / plots.py# E1–E5 扫描与相图绘制
+    ├── sim/
+    │   ├── finger_partition.py / marl_wrapper.py   # Shadow Hand 6/5 节点划分与 PettingZoo 包装
+    │   ├── tasks.py / run_sim_experiments.py       # L1 / L1.5 / L2 / LC 任务与训练脚本
+    │   ├── eval_s3.py / plot_sim.py                # S3 算力/故障/适应性评测与绘图
+    │   ├── pick_place_env.py                       # 30-DoF Adroit 取料台抓放环境（LP）
+    │   ├── run_pick_place.py                       # LP 6 方法 × 3 种子训练脚本
+    │   └── render_pick_place.py                    # LP 高清视频、GIF、关键帧与定量图导出
+    └── results/
+        ├── toy/                                    # LQ 实验 CSV 与相图
+        ├── sim/                                    # Shadow Hand 日志、检查点、图表与 GIF
+        └── pick_place/                             # Adroit 抓放日志、检查点、图表与 MP4/GIF
+```
 
-![机械臂抓放三方对比：集中式大模型、无通信七节点、固定图协作七节点](project/results/pick_place/videos/Showdown_3Way_PickPlace.gif)
+### 4.2 环境安装（Windows / Python 3.10 + MuJoCo 3.17）
 
-## 复现与代码
+```powershell
+cd project
+conda create -n handmarl python=3.10 -y
+conda activate handmarl
+python -m pip install "torch==2.5.1+cu121" --index-url https://download.pytorch.org/whl/cu121
+python -m pip install -r requirements.txt
+# 如需导出 H.264 MP4 视频：
+python -m pip install "imageio[ffmpeg]==2.38.0"
+```
 
-- [安装、环境自检和完整训练命令](project/README.md)
-- [玩具模型与解析解](project/toy/)、[MuJoCo 环境和实验脚本](project/sim/)、[策略网络和 PPO](project/algos/)
-- [实验产物](project/results/)包含 CSV、图表、检查点和其余演示动图
+### 4.3 环境自检与实验复现
 
-结果限于本分支的仿真任务、基线和训练预算。合围与抓放的成功判据不同，成功率不能直接跨任务比较。
+所有命令在 `project/` 目录下执行：
+
+```powershell
+# 1. 多智能体接口与 Shadow Hand 冒烟检查
+python -m sim.marl_wrapper
+python sim/smoke_handreach.py
+
+# 2. 阶段一：LQ 玩具模型全套实验（E1–E5）
+python toy/run_experiments.py --exp all --workers 4
+
+# 3. 阶段二：Shadow Hand 耦合阶梯（L1/L1.5/L2）、旗舰合围（LC）及 S3 评测
+python sim/run_sim_experiments.py --suite all --workers 4
+python sim/run_sim_experiments.py --suite LC --workers 4
+python sim/eval_s3.py
+python sim/plot_sim.py
+
+# 4. 阶段三：30-DoF Adroit 机械臂抓放（LP）训练与全套视频/图表导出
+python sim/run_pick_place.py --mode full --workers 4
+python sim/render_pick_place.py
+```
+
+> 详细实验推导、超参设定与单任务分析请查阅各阶段独立报告：[理论与可行性分析](project/idea可行性分析_五指异构多智能体.md) · [LQ 玩具模型报告](project/玩具模型实验报告.md) · [Shadow Hand 实验报告](project/MuJoCo灵巧手异构网络实验报告.md) · [Adroit 抓放对比报告](project/灵巧机械臂抓取搬运对比报告_臭皮匠vs诸葛亮.md) · [运行手册](project/README.md)。

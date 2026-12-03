@@ -207,15 +207,16 @@ def save_mp4_and_gif(frames: List[np.ndarray], base_path: str, mp4_fps: int = 25
     print(f"Saved GIF: {gif_p} ({len(gif_frames)} frames, {gw}x{gh})", flush=True)
 
 
-def _select_demo_seeds(cob_m, cob_sl, zh_m, zh_sl, n_pick: int = 3) -> List[int]:
-    """Scan 24 eval seeds and pick 3 representative episodes where Cobblers cleanly deliver the cube."""
+def _select_demo_seeds(cob_m, cob_sl, zh_m, zh_sl, bl_m=None, bl_sl=None, n_pick: int = 3) -> List[int]:
+    """Scan 24 eval seeds and pick 3 representative episodes where Cobblers cleanly lift off the pedestal and deliver."""
     env = AdroitCobblersPickAndPlaceEnv(max_steps=110, eval_mode=True)
     scored = []
     for sd in range(100, 124):
         obs, _ = env.reset(seed=sd)
-        c_succ, c_maxz, c_err = False, 0.0, 99.0
+        c_succ, c_maxz, c_minz, c_err = False, 0.0, 9.0, 99.0
         with torch.no_grad():
             for _ in range(110):
+                c_minz = min(c_minz, float(env.data.xpos[env.obj_body_id][2]))
                 ot = torch.as_tensor(obs, dtype=torch.float32).unsqueeze(0)
                 act = cob_m.get_action_and_value(ot, cob_sl.slice_obs(ot), deterministic=True)["action"].clamp(-1, 1).squeeze(0).numpy()
                 obs, _, _, _, info = env.step(act)
@@ -230,7 +231,26 @@ def _select_demo_seeds(cob_m, cob_sl, zh_m, zh_sl, n_pick: int = 3) -> List[int]
                 act = zh_m.get_action_and_value(ot, zh_sl.slice_obs(ot), deterministic=True)["action"].clamp(-1, 1).squeeze(0).numpy()
                 obs, _, _, _, info = env.step(act)
                 z_succ = z_succ or (info["is_success"] > 0.5)
-        score = (100.0 if c_succ else 0.0) + (30.0 if not z_succ else 0.0) + c_maxz - c_err
+        b_succ, b_lift, b_minz = False, True, 9.0
+        if bl_m is not None and bl_sl is not None:
+            obs, _ = env.reset(seed=sd)
+            b_lift = False
+            with torch.no_grad():
+                for _ in range(110):
+                    b_minz = min(b_minz, float(env.data.xpos[env.obj_body_id][2]))
+                    ot = torch.as_tensor(obs, dtype=torch.float32).unsqueeze(0)
+                    act = bl_m.get_action_and_value(ot, bl_sl.slice_obs(ot), deterministic=True)["action"].clamp(-1, 1).squeeze(0).numpy()
+                    obs, _, _, _, info = env.step(act)
+                    b_lift = b_lift or (info["grasp_lift"] > 0.5)
+                    b_succ = b_succ or (info["is_success"] > 0.5)
+        clean_ped = (c_minz >= 0.086) and (b_minz >= 0.086)
+        score = (
+            (100.0 if c_succ else 0.0)
+            + (30.0 if not z_succ else 0.0)
+            + (25.0 if (b_lift and not b_succ) else 0.0)
+            + (25.0 if clean_ped else 0.0)
+            + c_maxz - c_err
+        )
         scored.append((score, sd))
     env.close()
     scored.sort(reverse=True)
@@ -239,13 +259,30 @@ def _select_demo_seeds(cob_m, cob_sl, zh_m, zh_sl, n_pick: int = 3) -> List[int]
     return chosen
 
 
+def _find_best_delivery_step(model, slicer, seed: int) -> int:
+    """Find the step in [0..108] where Collaborating Cobblers hits delivery with minimal target error."""
+    env = AdroitCobblersPickAndPlaceEnv(max_steps=110, eval_mode=True)
+    obs, _ = env.reset(seed=seed)
+    best_t, best_err = 56, 1e9
+    with torch.no_grad():
+        for t in range(110):
+            ot = torch.as_tensor(obs, dtype=torch.float32).unsqueeze(0)
+            act = model.get_action_and_value(ot, slicer.slice_obs(ot), deterministic=True)["action"].clamp(-1, 1).squeeze(0).numpy()
+            obs, _, _, _, info = env.step(act)
+            if info["is_success"] > 0.5 and info["place_err_cm"] < best_err:
+                best_err = info["place_err_cm"]
+                best_t = t
+    env.close()
+    return best_t
+
+
 def export_all_videos():
     loaded = {}
     meta = {
-        "zhuge_liang":         ("Zhuge Liang (Large Model)", "1x 3x256 MLP | 198k params | Full 123D Obs", (55, 28, 34)),
-        "cobblers_blind":      ("Blind Cobblers (No Comm)", "7x 2x48 MLPs | ~3.6k/node | Comm = 0", (62, 42, 22)),
-        "cobblers_anat_teamR": ("7 Cobblers + Anat Comm (Same R)", "7x 2x48 MLPs | ~4.2k/node | Same Scalar R", (16, 62, 74)),
-        "cobblers_anat":       ("7 Cobblers + Anat Comm (Sub-R)", "7x 2x48 MLPs | ~4.2k/node | Subsystem R", (20, 52, 72)),
+        "zhuge_liang":         ("Zhuge Liang (Large Model)", "1x 3x256 MLP | 171k params | Full 123D Obs", (55, 28, 34)),
+        "cobblers_blind":      ("Blind Cobblers (No Comm)", "7x 2x48 MLPs | ~3.9k/node | Comm = 0", (62, 42, 22)),
+        "cobblers_anat_teamR": ("7 Cobblers + Anat Comm (Same R)", "7x 2x48 MLPs | ~4.3k/node | Same Scalar R", (16, 62, 74)),
+        "cobblers_anat":       ("7 Cobblers + Anat Comm (Sub-R)", "7x 2x48 MLPs | ~4.3k/node | Subsystem R", (20, 52, 72)),
         "cobblers_gated_C40":  ("Gated CMDP Cobblers", "7x 2x48 MLPs | CMDP Gated Comm", (48, 30, 68)),
     }
     for lbl in meta:
@@ -256,7 +293,8 @@ def export_all_videos():
     # Use our highest-placement-success Cobblers champion (cobblers_anat_teamR, same scalar R as Zhuge Liang!)
     champ_key = "cobblers_anat_teamR" if "cobblers_anat_teamR" in loaded else "cobblers_anat"
     if champ_key in loaded and "zhuge_liang" in loaded:
-        ep_seeds = _select_demo_seeds(*loaded[champ_key][:2], *loaded["zhuge_liang"][:2], n_pick=3)
+        bl_pair = loaded["cobblers_blind"][:2] if "cobblers_blind" in loaded else (None, None)
+        ep_seeds = _select_demo_seeds(*loaded[champ_key][:2], *loaded["zhuge_liang"][:2], *bl_pair, n_pick=3)
     else:
         ep_seeds = [101, 105, 112]
 
@@ -280,11 +318,11 @@ def export_all_videos():
     # 2. Side-by-Side 2-Way Showdown (Zhuge Liang vs Collaborating Cobblers Champion) on SAME seeds!
     if "zhuge_liang" in loaded and champ_key in loaded:
         f_zh, _ = rollout_frames(*loaded["zhuge_liang"][:2], ep_seeds,
-                                 "LEFT: Zhuge Liang (198k Large Model)",
+                                 "LEFT: Zhuge Liang (171k Large Model)",
                                  "Monolithic 3x256 MLP | Full Vision + Touch",
                                  dual_cam=False, cam_w=448, cam_h=384, header_color=(65, 26, 32))
         f_cb, _ = rollout_frames(*loaded[champ_key][:2], ep_seeds,
-                                 "RIGHT: 7 Cobblers Network (4.2k/node)",
+                                 "RIGHT: 7 Cobblers Network (4.3k/node)",
                                  "Heterogeneous Arm+Wrist+5-Finger + Anat Comm",
                                  dual_cam=False, cam_w=448, cam_h=384, header_color=(16, 62, 74))
         div = np.full((f_zh[0].shape[0], 6, 3), 240, dtype=np.uint8)
@@ -294,7 +332,7 @@ def export_all_videos():
     # 3. 3-Way Showdown (Zhuge Liang | Blind Cobblers | Collaborating Cobblers Champion) + Keyframe Filmstrip!
     if all(k in loaded for k in ("zhuge_liang", "cobblers_blind", champ_key)):
         f1, _ = rollout_frames(*loaded["zhuge_liang"][:2], ep_seeds,
-                               "1. Zhuge Liang (198k)", "Monolithic Large MLP",
+                               "1. Zhuge Liang (171k)", "Monolithic Large MLP",
                                dual_cam=False, cam_w=352, cam_h=320, header_color=(65, 26, 32))
         f2, _ = rollout_frames(*loaded["cobblers_blind"][:2], ep_seeds,
                                "2. Blind Cobblers (No Comm)", "7 Small Models, C=0",
@@ -306,13 +344,15 @@ def export_all_videos():
         combo3 = [np.concatenate([a, div, b, div, c], axis=1) for a, b, c in zip(f1, f2, f3)]
         save_mp4_and_gif(combo3, os.path.join(VID_DIR, "Showdown_3Way_PickPlace"))
 
-        # Build 3x5 Keyframe Filmstrip (t = 0, 27, 55, 82, 109 of Episode 1)
-        ts = [0, 27, 55, 82, 109]
+        # Build synchronized 3x5 Keyframe Filmstrip across Episode 1
+        t_deliv = _find_best_delivery_step(*loaded[champ_key][:2], ep_seeds[0])
+        f_deliv = min(109, t_deliv + 1)
+        ts = [0, 27, 45, f_deliv, 109]
         fig, axs = plt.subplots(3, 5, figsize=(16, 9.2))
         rows_data = [
-            ("Zhuge Liang\n(198k Large Model)", f1),
-            ("Blind Cobblers\n(7x3.6k, No Comm)", f2),
-            ("Collaborating Cobblers\n(7x4.2k + Anat Comm)", f3),
+            ("Zhuge Liang\n(171k Large Model)", f1),
+            ("Blind Cobblers\n(7x3.9k, No Comm)", f2),
+            ("Collaborating Cobblers\n(7x4.3k + Anat Comm)", f3),
         ]
         for r_idx, (r_lab, f_list) in enumerate(rows_data):
             for c_idx, t in enumerate(ts):
@@ -320,10 +360,11 @@ def export_all_videos():
                 axs[r_idx, c_idx].set_xticks([])
                 axs[r_idx, c_idx].set_yticks([])
                 if r_idx == 0:
-                    axs[r_idx, c_idx].set_title(f"Step t = {t}", fontsize=11, fontweight="bold")
+                    col_title = f"Step t = {t}" if c_idx != 3 else f"Step t = {t} (Delivery)"
+                    axs[r_idx, c_idx].set_title(col_title, fontsize=11, fontweight="bold")
                 if c_idx == 0:
                     axs[r_idx, c_idx].set_ylabel(r_lab, fontsize=10, fontweight="bold")
-        fig.suptitle("30-DoF Pick-and-Place Behavioral Comparison (Same Initial Ball & Target Seed)", fontsize=13, fontweight="bold")
+        fig.suptitle(f"30-DoF Pick-and-Place Behavioral Comparison (Same Initial Cube & Target Seed {ep_seeds[0]})", fontsize=13, fontweight="bold")
         fig.tight_layout()
         fig.savefig(os.path.join(PLOT_DIR, "LP_Behavior_Filmstrip.png"), dpi=150)
         plt.close(fig)

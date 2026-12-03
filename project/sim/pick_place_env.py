@@ -100,14 +100,18 @@ def _build_pedestal_cube_model() -> mujoco.MjModel:
 
     ped_xml = (
         "<body name='pickup_pedestal' pos='0 -0.06 0.03'>"
-        "<geom name='pedestal_col' type='cylinder' size='0.016 0.03' rgba='0.75 0.55 0.28 1' "
-        "contype='2' conaffinity='2' condim='4' friction='2.5 0.5 0.02'/>"
-        "<geom name='pedestal_cup' type='box' size='0.028 0.028 0.003' pos='0 0 0.029' "
-        "rgba='0.85 0.68 0.35 1' contype='0' conaffinity='0'/>"
+        "<geom name='pedestal_col' type='cylinder' size='0.016 0.026' pos='0 0 -0.004' rgba='0.75 0.55 0.28 1' "
+        "contype='2' conaffinity='2' priority='2' condim='4' solref='0.002 1' solimp='0.998 0.9998 0.0005' friction='2.5 0.5 0.02'/>"
+        "<geom name='pedestal_cup' type='box' size='0.028 0.028 0.004' pos='0 0 0.026' rgba='0.85 0.68 0.35 1' "
+        "contype='2' conaffinity='2' priority='2' condim='4' solref='0.002 1' solimp='0.998 0.9998 0.0005' friction='2.5 0.5 0.02'/>"
         "</body>"
     )
     xml_mod = xml_str.replace('<site name="target"', ped_xml + '\n        <site name="target"')
     xml_mod = xml_mod.replace('<body name="forearm"', '<body name="forearm" gravcomp="1"')
+    xml_mod = xml_mod.replace(
+        '<geom size="0.45 0.45 0.025" pos="0 0 -0.025" type="box" material="tablecube" />',
+        '<geom size="0.45 0.45 0.025" pos="0 0 -0.025" type="box" material="tablecube" priority="2" solref="0.002 1" solimp="0.998 0.9998 0.0005" />',
+    )
     xml_mod = xml_mod.replace(
         '<geom name="sphere" size="0.035" condim="4" material="MatWoodB" />',
         '<geom name="sphere" type="box" size="0.027 0.027 0.027" rgba="0.18 0.42 0.88 1" contype="1" conaffinity="3" condim="4" />',
