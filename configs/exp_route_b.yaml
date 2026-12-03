@@ -56,3 +56,9 @@ matrix:
     - no_comm
   regimes_primary: ["shared", "hub_only"]
   touch_ablation_regimes: ["shared"]
+  # Full factorial S/touch and S/masked; H has only decentralized actors.
+  # All 51 Block runs share the B2 optimizer and the fixed training budget above.
+  reward: sparse
+  early_stopping: false
+  secondary_task: EggRotate
+  regimes_secondary: ["shared"]

@@ -6,7 +6,14 @@ import numpy as np
 import pytest
 import torch
 
-from dexcollab.algos.sac_her import SACLearner, soft_bellman_target
+from dexcollab.algos.sac_her import (
+    SACLearner,
+    build_actor,
+    load_actor_checkpoint,
+    mono_mask_indices,
+    soft_bellman_target,
+)
+from dexcollab.envs.shadow_hand_spec import ShadowHandSpec
 
 
 def sample_batch(size=16):
@@ -87,3 +94,48 @@ def test_update_polyak_and_checkpoint_continuation(device):
     checkpoint.seek(0)
     other.load_state_dict(torch.load(checkpoint))
     np.testing.assert_array_equal(other.act(*args), expected)
+
+
+@pytest.mark.parametrize("model", ["monolithic_mlp", "palm_star"])
+def test_masked_policy_checkpoint_and_cuda_capture(model, tmp_path):
+    spec = ShadowHandSpec.load()
+    architecture = (
+        {"actor_hidden_dims": [13], "critic_hidden_dims": [11]}
+        if model == "monolithic_mlp"
+        else {
+            "local_enc_dims": [11],
+            "head_hidden_dims": [7],
+            "msg_dim": 4,
+            "critic_hidden_dims": [11],
+        }
+    )
+    args = {"model": model, "obs_regime": "shared", "mask_touch": True}
+    actor = build_actor(spec, model, architecture, "shared", True)
+    learner = SACLearner(
+        actor=actor,
+        device="cuda",
+        critic_hidden=(11,),
+        mono_mask=mono_mask_indices(spec, model, True),
+        capture_actions=True,
+    )
+    b = sample_batch()
+    raw, achieved, goal = (b[k] for k in ("obs", "achieved", "goal"))
+    learner.update_normalizer(raw, achieved, goal)
+    for _ in range(5):
+        learner.act(raw, achieved, goal)
+        learner.act(raw, achieved, goal, deterministic=True)
+        metrics = learner.update(b)
+    assert torch.isfinite(torch.stack(list(metrics.values()))).all()
+    path = tmp_path / "checkpoint.pt"
+    meta = {"args": args, "architecture": architecture}
+    torch.save({"config": meta, "learner": learner.state_dict()}, path)
+    policy, metadata = load_actor_checkpoint(path, device="cuda")
+    assert metadata == meta and not hasattr(policy, "critic")
+    action = learner.act(raw, achieved, goal, deterministic=True)
+    altered = raw.copy()
+    for node in spec.nodes.values():
+        altered[:, node.touch_indices] += 29
+    for _ in range(5):
+        np.testing.assert_allclose(
+            policy.act(altered, achieved, goal, deterministic=True), action, atol=1e-6, rtol=1e-6
+        )

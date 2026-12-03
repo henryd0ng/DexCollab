@@ -1,11 +1,11 @@
-"""Train and evaluate a monolithic SAC+HER policy on native Shadow Hand transitions."""
+"""Train and evaluate SAC+HER policies on native Shadow Hand transitions."""
 
 import argparse
+import hashlib
 import json
 import os
 import time
 from contextlib import ExitStack, closing
-from functools import partial
 from importlib.metadata import version
 from math import gcd
 from pathlib import Path
@@ -17,8 +17,9 @@ import yaml
 
 from dexcollab.algos.evaluation import check_end, evaluate
 from dexcollab.algos.replay_buffer import HERReplayBuffer
-from dexcollab.algos.sac_her import SACLearner
+from dexcollab.algos.sac_her import SACLearner, build_actor, mono_mask_indices
 from dexcollab.envs.shadow_hand_spec import ShadowHandSpec
+from dexcollab.envs.vector import vector_env
 
 
 def settings():
@@ -26,7 +27,16 @@ def settings():
         config = yaml.safe_load(f)
     train, algo = config["training"], config["algo"]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", choices=["monolithic"], default="monolithic")
+    parser.add_argument(
+        "--model", choices=["monolithic", *config["matrix"]["models"]], default="monolithic"
+    )
+    parser.add_argument("--obs-regime", choices=["shared", "hub_only"], default="shared")
+    parser.add_argument("--mask-touch", action="store_true")
+    parser.add_argument(
+        "--fixed-budget",
+        action="store_true",
+        help="Evaluate the final checkpoint at exactly --steps.",
+    )
     parser.add_argument(
         "--task",
         choices=["BlockRotateZ", "EggRotate", "BlockRotateParallel"],
@@ -56,6 +66,10 @@ def settings():
         help="extend a finished run with its matching replay and optimizer state",
     )
     args = parser.parse_args()
+    if args.model in ("monolithic", "monolithic_mlp") and args.obs_regime != "shared":
+        parser.error("The centralized monolithic policy uses the shared regime")
+    if args.fixed_budget and args.resume:
+        parser.error("Fixed-budget matrix jobs start from scratch")
     if not train["b2_success_gate"] <= args.validation_target <= 1:
         parser.error("Validation target must lie between the B2 success gate and 1")
     if min(args.eval_episodes, args.final_episodes) < 50:
@@ -74,12 +88,6 @@ def settings():
         parser.error("Training budgets and optimizer settings must be positive")
     return args, config
 
-
-def vector_env(env_id, count):
-    # Use DISABLED so the last recorded state is always the real post-action state.
-    return gym.vector.AsyncVectorEnv(
-        [partial(gym.make, env_id)] * count, autoreset_mode="Disabled", context="fork"
-    )
 
 
 def rollout(env, learner, horizon, rng, seed, random_policy):
@@ -130,7 +138,8 @@ def main():
     rng = np.random.default_rng(args.seed)
     spec = ShadowHandSpec.load()
     env_id = spec.env_ids[args.task][args.reward]
-    arch = config["models"]["monolithic_mlp"]
+    monolithic = args.model in ("monolithic", "monolithic_mlp")
+    arch = config["models"]["monolithic_mlp" if monolithic else "graph_policy"]
     with ExitStack() as stack:
         native = stack.enter_context(gym.make(env_id))
         native.reset(seed=args.seed)
@@ -145,7 +154,9 @@ def main():
         learner = SACLearner(
             obs_dim=spec.observation_dim + spec.goal_dim + 4,
             action_dim=spec.action_dim,
-            actor_hidden=arch["actor_hidden_dims"],
+            actor=build_actor(spec, args.model, arch, args.obs_regime, args.mask_touch),
+            mono_mask=mono_mask_indices(spec, args.model, args.mask_touch),
+            capture_actions=not monolithic,
             critic_hidden=arch["critic_hidden_dims"],
             gamma=algo["gamma"],
             tau=algo["tau"],
@@ -165,7 +176,19 @@ def main():
             args.seed,
             k=algo["her"]["k"],
         )
-        linear = [m for m in learner.actor.modules() if isinstance(m, torch.nn.Linear)]
+        if monolithic:
+            linear = [m for m in learner.actor.modules() if isinstance(m, torch.nn.Linear)]
+            counts = {
+                "stochastic_flops": sum(2 * m.in_features * m.out_features for m in linear),
+                "deterministic_flops": sum(
+                    2 * m.in_features * m.out_features
+                    for m in linear
+                    if m is not learner.actor.log_std
+                ),
+                "communication_scalars": 0,
+            }
+        else:
+            counts = learner.actor.compute_counts()
         metadata = {
             "event": "config",
             "args": vars(args),
@@ -187,13 +210,11 @@ def main():
                 k: version(k) for k in ("gymnasium", "gymnasium-robotics", "mujoco", "torch")
             },
             "actor_parameters": sum(p.numel() for p in learner.actor.parameters()),
-            "actor_dense_flops_stochastic": sum(2 * m.in_features * m.out_features for m in linear),
-            "actor_dense_flops_deterministic": sum(
-                2 * m.in_features * m.out_features for m in linear if m is not learner.actor.log_std
-            ),
+            "actor_dense_flops_stochastic": counts["stochastic_flops"],
+            "actor_dense_flops_deterministic": counts["deterministic_flops"],
             "flop_convention": "Two FLOPs per dense multiply-add; excludes bias and activations.",
             "matmul_precision": torch.get_float32_matmul_precision(),
-            "communication_scalars_per_step": 0,
+            "communication_scalars_per_step": counts["communication_scalars"],
             "evaluation": "deterministic final-step is_success",
         }
         steps = updates = eval_steps = streak = holdout_round = 0
@@ -206,10 +227,14 @@ def main():
             for key, value in metadata.items():
                 if key != "args" and original[key] != value:
                     raise ValueError(f"Resume mismatch for {key}")
+            previous_defaults = {
+                "validation_target": training["b2_success_gate"],
+                "obs_regime": "shared",
+                "mask_touch": False,
+                "fixed_budget": False,
+            }
             for key in vars(args).keys() - {"steps", "resume"}:
-                if vars(args)[key] != original["args"].get(
-                    key, training["b2_success_gate"] if key == "validation_target" else None
-                ):
+                if vars(args)[key] != original["args"].get(key, previous_defaults.get(key)):
                     raise ValueError(f"Resume argument mismatch for {key}")
             recorded_budget = original["args"]["steps"]
             finished = last["event"] == "holdout" and (
@@ -302,14 +327,27 @@ def main():
             )
             os.replace(temp, checkpoint)
             streak = streak + 1 if progress["success_rate"] >= args.validation_target else 0
-            if streak >= 2 or steps == args.steps:
+            if (not args.fixed_budget and streak >= 2) or steps == args.steps:
                 holdout_seed = 100_000_000 + args.seed * 10000 + holdout_round * args.final_episodes
                 final = evaluate(valid, learner, horizon, args.final_episodes, holdout_seed)
                 holdout_round += 1
                 eval_steps += horizon * args.final_episodes
                 passed = streak >= 2 and final["success_rate"] >= training["b2_success_gate"]
-                if passed or steps == args.steps:
+                if args.fixed_budget:
+                    sample = checkpoint.with_suffix(".trajectories.npz")
+                    with sample.with_suffix(".tmp.npz").open("wb") as stream:
+                        names = ("observations", "achieved", "desired", "actions", "terminated")
+                        np.savez_compressed(
+                            stream,
+                            **{key: arr[-16:] for key, arr in zip(names, trajectory, strict=True)},
+                        )
+                    os.replace(sample.with_suffix(".tmp.npz"), sample)
+                elif passed or steps == args.steps:
                     replay.save(replay_path)
+                with checkpoint.open("rb") as stream:
+                    digest = hashlib.sha256()
+                    while chunk := stream.read(1 << 20):
+                        digest.update(chunk)
                 append_log(
                     path,
                     dict(
@@ -318,11 +356,12 @@ def main():
                         updates=updates,
                         eval_steps=eval_steps,
                         gate_passed=passed,
+                        checkpoint_sha256=digest.hexdigest(),
                         elapsed_s=time.monotonic() - start,
                         **final,
                     ),
                 )
-                if passed:
+                if passed and not args.fixed_budget:
                     break
 
 

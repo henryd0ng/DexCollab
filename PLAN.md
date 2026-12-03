@@ -250,20 +250,29 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run python scripts/train_shadow.py -
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run python scripts/verify_shadow_checkpoint.py results/checkpoints/b2_reproduction.pt --episodes 300 --first-seed 300001000 --output results/logs/b2_reproduction_eval.json
 ```
 
-B2 验收通过 89 项测试及 Ruff 检查。B3 等待确认。
+B2 验收通过 89 项测试及 Ruff 检查。B2 门禁已验收，B3 于确认后启动。
 
 ### Milestone B3：实现 6 节点异构图策略并跑通核心拓扑矩阵（验证 H1 & H2）
-- [ ] 实现 `src/dexcollab/models/graph_policy.py` 与 `src/dexcollab/models/critic.py`：
+- [x] 实现 `src/dexcollab/models/graph_policy.py` 与 `src/dexcollab/models/critic.py`：
   - 6 个异构局部编码器（输入维度对应各自真实局部关节+触觉维度）→ 沿图 $G$ 边的消息生成与均值/注意力聚合（固定维度 `msg_dim`，例如 16 或 32）→ 6 个异构局部高斯策略头（输出各自 5/3/3/3/4/2 维动作）；
   - 同一代码路径覆盖 `no_comm`、`adjacent_chain`、`thumb_star`、`palm_star`、`full_graph`（即 **`Full-Graph-GNN` 架构上界**）；
   - CTDE 集中式 Twin-Q Critic 在训练期接收全局状态+20 维联合动作，部署期完全移除；
   - 内置 `profile_compute()` 精确统计：单节点最大参数量/FLOPs、全网总参数量/FLOPs、同设备 1000 次前向平均延迟 (ms)、每步通信标量数与比特数（FP32 = 32 bits/float）。
-- [ ] 编写 **PyTorch 自动微分零泄露单元测试**（`tests/test_graph_leakage.py`）：
+- [x] 编写 **PyTorch 自动微分零泄露单元测试**（`tests/test_graph_leakage.py`）：
   - 对 5 种拓扑逐一构造带 `requires_grad=True` 的输入，检验图 $G$ 中不可达的节点对 $(j, i)$ 满足 $\|\partial a_i / \partial o_j\| = 0$；确认 `no_comm` 下跨节点梯度全零，Regime H 下五指对物体/目标的直接梯度在 0 跳时为零、仅经 Hub 边传播。
-- [ ] 实现 `scripts/run_topology_matrix.py` 并运行核心矩阵（`BlockRotateZ`，统一预算、官方 25 Hz、先跑 3 seeds 或先 1 seed 验证后补齐至 3 seeds，严格记录在 `configs/exp_route_b.yaml`）：
+- [x] 实现 `scripts/run_topology_matrix.py` 并运行核心矩阵（`BlockRotateZ`，统一预算、官方 25 Hz、先跑 3 seeds 或先 1 seed 验证后补齐至 3 seeds，严格记录在 `configs/exp_route_b.yaml`）：
   - **实验 1（Regime S，共享物体与目标）**：全部 6 个模型（`Monolithic-MLP`、`Full-Graph-GNN`、`Palm-Hub-Star`、`Thumb-Star`、`Adjacent-Chain`、`No-Comm`）；
   - **实验 2（Regime H，仅掌枢纽可见物体与目标）**：`Full-Graph-GNN`、`Palm-Hub-Star`、`Thumb-Star`、`Adjacent-Chain`、`No-Comm`（加一组 Regime S 下 `mask_touch=True` 触觉遮蔽对照，直接剥离物理接触隐式通道！）。
 - **验收门禁**：`uv run pytest -v` 全绿；输出 Regime S 与 Regime H 的完整定量对比表（成功率、样本效率 AUC、带宽、参数/FLOPs/延迟），如实对照检验 **H1 与 H2**；提交 `git commit`。
+
+**B3 实测（BlockRotateZ，RTX 5060 Ti）**
+
+51 次从头训练覆盖 17 个条件，每个条件使用种子 42、43、44。每次 1,000,000 个官方 25 Hz 训练步，123,800 批 SAC+HER 更新；在 41 个验证点分别运行 50 回合，末次冻结策略另测 100 个留出回合。51 次完成运行合计 51,000,000 个训练步、6,313,800 个更新批次及 10,965,000 个评估步。训练程序累计 5.95 小时（含内部评估，有并行运行，累计量不等于主机经过时间）。工作站重启还中断了一次 Monolithic seed 42，最后一条持久化记录为 307,200 训练步、37,200 批更新、65,000 评估步、244.02 秒；该次额外消耗独立记录，完整预算的重跑计入矩阵。
+
+- **H1**：Regime S 下，Full-Graph、Palm-Hub-Star、Thumb-Star、Adjacent-Chain 的末次成功率依次为 80.0% ± 1.0 pp、73.0% ± 8.2 pp、75.0% ± 3.6 pp、62.7% ± 9.3 pp（均值 ± 种子样本标准差）。两个星型的每步消息均为 160 个 FP32 标量，占全图 480 个标量的三分之一。Palm-Star / Thumb-Star 相对全图的配对均值差为 -7.0 / -5.0 个百分点，相对链为 +10.3 / +12.3 个百分点。两个星型在三个配对种子上均超过链式策略。预先未设等效界值，三个种子只作描述性比较。
+- **H2**：Full-Graph 相对 No-Comm 的成功率配对均值差在 S（原生触觉）、H（原生触觉）、S（屏蔽触觉）分别为 +20.3、+58.3、+13.0 个百分点；两个消融相对 S 的差中差为 +38.0、-7.3 个百分点。两种消融中只有一种扩大了该差距，H2 仅获部分支持。触觉消融测量传感输入的贡献，物理接触动力学在全部条件中保持一致。
+
+[完整比较表](results/b3_matrix.md) 给出成功率、验证 AUC、逐步带宽、最大节点/总参数与稠密 FLOPs、同设备推理延迟及配对对照。[机器可读统计](results/logs/b3_metrics.json) 保留各种子的学习曲线、逐回合留出结果、各节点预算和 batch=1 测速；[清单](results/logs/b3_matrix.json) 记录训练日志、权重与样本轨迹路径及 SHA-256。通过 144 项测试及 Ruff 检查。
 
 ### Milestone B4：零样本容错压力测试（H3）、第二几何对照、理论证明与高清出图
 - [ ] 实现 `scripts/eval_fault_tolerance.py`（检验 **H3**，零重训、零捷径）：

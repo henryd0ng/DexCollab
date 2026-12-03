@@ -6,6 +6,10 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from dexcollab.models.critic import TwinQCritic
+
+__all__ = ["MonolithicActor", "RunningMeanStd", "TwinQCritic", "goal_features"]
+
 
 def goal_features(raw, achieved, goal):
     """Append the desired goal and the official signed relative orientation (w, x, y, z)."""
@@ -91,21 +95,3 @@ class MonolithicActor(nn.Module):
         # This form stays finite even when floating-point tanh rounds to +/-1.
         log_jacobian = 2 * (math.log(2) - raw_action - F.softplus(-2 * raw_action))
         return raw_action.tanh(), (log_normal - log_jacobian).sum(dim=-1, keepdim=True)
-
-
-class TwinQCritic(nn.Module):
-    """Two independently parameterized Q estimates on the full state and joint action."""
-
-    def __init__(self, obs_dim, action_dim, hidden_dims):
-        super().__init__()
-
-        def make_q():
-            layers, width = _hidden_layers(obs_dim + action_dim, hidden_dims)
-            return nn.Sequential(*layers, nn.Linear(width, 1))
-
-        self.q1 = make_q()
-        self.q2 = make_q()
-
-    def forward(self, x, action):
-        inputs = torch.cat((x, action), dim=-1)
-        return self.q1(inputs), self.q2(inputs)

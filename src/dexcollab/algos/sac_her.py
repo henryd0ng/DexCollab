@@ -7,7 +7,9 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from dexcollab.models.monolithic import MonolithicActor, RunningMeanStd, TwinQCritic, goal_features
+from dexcollab.envs.shadow_hand_spec import ShadowHandSpec
+from dexcollab.models.critic import TwinQCritic
+from dexcollab.models.monolithic import MonolithicActor, RunningMeanStd, goal_features
 
 
 def soft_bellman_target(reward, terminated, gamma, next_q1, next_q2, alpha, next_logp):
@@ -16,7 +18,97 @@ def soft_bellman_target(reward, terminated, gamma, next_q1, next_q2, alpha, next
     return reward + gamma * (1 - terminated) * soft_value
 
 
-class SACLearner:
+def build_actor(spec, model, architecture, obs_regime="shared", mask_touch=False):
+    if model in ("monolithic", "monolithic_mlp"):
+        return MonolithicActor(
+            spec.observation_dim + spec.goal_dim + 4,
+            spec.action_dim,
+            architecture["actor_hidden_dims"],
+        )
+    from dexcollab.models.graph_policy import GraphActor
+
+    options = {k: v for k, v in architecture.items() if k != "critic_hidden_dims"}
+    return GraphActor(spec, model, obs_regime=obs_regime, mask_touch=mask_touch, **options)
+
+
+class ActorPolicy:
+    """Actor-only execution on normalized, per-coordinate observation features."""
+
+    def __init__(self, actor, obs_dim, device, mono_mask=None, capture_actions=False):
+        self.device = torch.device(device)
+        self.actor = actor.to(self.device)
+        self.normalizer = RunningMeanStd(obs_dim).to(self.device)
+        self._touch_mask = None
+        if mono_mask is not None:
+            self._touch_mask = torch.zeros(obs_dim, device=self.device, dtype=torch.bool)
+            self._touch_mask[mono_mask] = True
+        self._capture_actions = capture_actions and self.device.type == "cuda"
+        self._action_graphs = {}
+        self._action_warmups = {}
+
+    def _tensor(self, value):
+        return torch.as_tensor(value).to(self.device, dtype=torch.float32, non_blocking=True)
+
+    def actor_state(self, state):
+        return state if self._touch_mask is None else state.masked_fill(self._touch_mask, 0)
+
+    @torch.no_grad()
+    def act(self, obs, achieved, goal, deterministic=False):
+        inputs = tuple(self._tensor(x) for x in (obs, achieved, goal))
+
+        def forward(args):
+            state = self.actor_state(self.normalizer(goal_features(*args)))
+            return self.actor(state) if deterministic else self.actor.sample(state)[0]
+
+        key = (deterministic, inputs[0].shape)
+        if self._capture_actions and self._action_warmups.get(key, 0) >= 3:
+            if key not in self._action_graphs:
+                static = tuple(t.clone() for t in inputs)
+                graph = torch.cuda.CUDAGraph()
+                with torch.cuda.device(self.device), torch.cuda.graph(graph):
+                    action = forward(static)
+                self._action_graphs[key] = (graph, static, action)
+            graph, static, action = self._action_graphs[key]
+            for dst, src in zip(static, inputs, strict=True):
+                dst.copy_(src)
+            graph.replay()
+        else:
+            action = forward(inputs)
+            if self._capture_actions:
+                self._action_warmups[key] = self._action_warmups.get(key, 0) + 1
+        return action.cpu().numpy()
+
+
+def mono_mask_indices(spec, model, mask_touch):
+    if mask_touch and model in ("monolithic", "monolithic_mlp"):
+        return [idx for node in spec.nodes.values() for idx in node.touch_indices]
+    return None
+
+
+def load_actor_checkpoint(path, device="cpu"):
+    """Load deployment modules without constructing a critic, optimizer or replay."""
+    saved = torch.load(path, map_location="cpu", weights_only=True)
+    meta = saved["config"]
+    spec = ShadowHandSpec.load()
+    args = meta["args"]
+    model, regime = args["model"], args.get("obs_regime", "shared")
+    mask_touch = args.get("mask_touch", False)
+    actor = build_actor(spec, model, meta["architecture"], regime, mask_touch)
+    policy = ActorPolicy(
+        actor,
+        spec.observation_dim + spec.goal_dim + 4,
+        device,
+        mono_mask_indices(spec, model, mask_touch),
+        capture_actions=True,
+    )
+    for key in ("actor", "normalizer"):
+        module = getattr(policy, key)
+        module.load_state_dict(saved["learner"][key])
+        module.eval().requires_grad_(False)
+    return policy, meta
+
+
+class SACLearner(ActorPolicy):
     _metrics = ("critic_loss", "actor_loss", "alpha_loss", "alpha", "q_mean", "entropy")
     _fields = (
         "obs",
@@ -44,18 +136,21 @@ class SACLearner:
         device="cpu",
         target_entropy=None,
         cuda_graph=True,
+        actor=None,
+        mono_mask=None,
+        capture_actions=False,
     ):
         if init_alpha <= 0 or not 0 <= gamma <= 1 or not 0 < tau <= 1:
             raise ValueError("Check the initial temperature, discount and target smoothing")
-        self.device = torch.device(device)
+        if actor is None:
+            actor = MonolithicActor(obs_dim, action_dim, actor_hidden)
+        super().__init__(actor, obs_dim, device, mono_mask, capture_actions)
         self.gamma, self.tau = gamma, tau
         self.target_entropy = (
             -float(action_dim) if target_entropy is None else float(target_entropy)
         )
-        self.actor = MonolithicActor(obs_dim, action_dim, actor_hidden).to(self.device)
         self.critic = TwinQCritic(obs_dim, action_dim, critic_hidden).to(self.device)
         self.target_critic = copy.deepcopy(self.critic).requires_grad_(False)
-        self.normalizer = RunningMeanStd(obs_dim).to(self.device)
         self.log_alpha = nn.Parameter(torch.tensor(math.log(init_alpha), device=self.device))
         self.use_cuda_graph = cuda_graph and self.device.type == "cuda"
         adam_options = (
@@ -72,20 +167,10 @@ class SACLearner:
         self._graph = None
         self._warmup_updates = 0
 
-    def _tensor(self, value):
-        return torch.as_tensor(value).to(self.device, dtype=torch.float32, non_blocking=True)
-
     @torch.no_grad()
     def update_normalizer(self, obs, achieved, goal):
         inputs = goal_features(self._tensor(obs), self._tensor(achieved), self._tensor(goal))
         self.normalizer.update(inputs.reshape(-1, inputs.shape[-1]))
-
-    @torch.no_grad()
-    def act(self, obs, achieved, goal, deterministic=False):
-        inputs = goal_features(self._tensor(obs), self._tensor(achieved), self._tensor(goal))
-        state = self.normalizer(inputs)
-        action = self.actor(state) if deterministic else self.actor.sample(state)[0]
-        return action.cpu().numpy()
 
     def _update(self, b):
         state = self.normalizer(goal_features(b["obs"], b["achieved"], b["goal"]))
@@ -94,7 +179,7 @@ class SACLearner:
                 goal_features(b["next_obs"], b["next_achieved"], b["goal"])
             )
             alpha = self.log_alpha.exp()
-            next_action, next_logp = self.actor.sample(next_state)
+            next_action, next_logp = self.actor.sample(self.actor_state(next_state))
             next_q1, next_q2 = self.target_critic(next_state, next_action)
             target = soft_bellman_target(
                 b["reward"], b["terminated"], self.gamma, next_q1, next_q2, alpha, next_logp
@@ -107,7 +192,7 @@ class SACLearner:
         self.critic_optimizer.step()
 
         self.critic.requires_grad_(False)
-        action, logp = self.actor.sample(state)
+        action, logp = self.actor.sample(self.actor_state(state))
         policy_q1, policy_q2 = self.critic(state, action)
         actor_loss = (alpha * logp - torch.minimum(policy_q1, policy_q2)).mean()
         self.actor_optimizer.zero_grad(set_to_none=True)
