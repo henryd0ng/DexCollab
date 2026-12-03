@@ -46,3 +46,6 @@ docs/slides/*.toc
 .DS_Store
 .vscode/
 .idea/
+
+# Raw MuJoCo frames supporting the Route B report.
+!results/logs/b4_rollout_frames.png

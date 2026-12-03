@@ -275,23 +275,29 @@ B2 验收通过 89 项测试及 Ruff 检查。B2 门禁已验收，B3 于确认�
 [完整比较表](results/b3_matrix.md) 给出成功率、验证 AUC、逐步带宽、最大节点/总参数与稠密 FLOPs、同设备推理延迟及配对对照。[机器可读统计](results/logs/b3_metrics.json) 保留各种子的学习曲线、逐回合留出结果、各节点预算和 batch=1 测速；[清单](results/logs/b3_matrix.json) 记录训练日志、权重与样本轨迹路径及 SHA-256。通过 144 项测试及 Ruff 检查。
 
 ### Milestone B4：零样本容错压力测试（H3）、第二几何对照、理论证明与高清出图
-- [ ] 实现 `scripts/eval_fault_tolerance.py`（检验 **H3**，零重训、零捷径）：
+- [x] 实现 `scripts/eval_fault_tolerance.py`（检验 **H3**，零重训、零捷径）：
   - 加载 B3 训练好的 6 类模型权重，分别执行：
     1. **单指执行器失效**（依次锁死 FF / MF / RF / LF 执行器输出为 0，每场景 $\ge 100$ episodes）；
     2. **单指触觉噪声与断联**（注入 $\sigma \in \{0.5, 1.0, 2.0\}$ 噪声及置零断联）；
   - 计算各模型相对健康状态的成功率与**性能保持率（Retention Ratio）**，结果存至 `results/logs/b4_fault_tolerance.json`。
-- [ ] **第二几何验证（`EggRotate`）**：在曲面滚动任务 `EggRotate`（带触觉传感器）上跑完核心 6 模型对比（Regime S），验证结论是否跨物体几何成立。
-- [ ] **完善理论证明与定量标定**：
+- [x] **第二几何验证（`EggRotate`）**：在曲面滚动任务 `EggRotate`（带触觉传感器）上跑完核心 6 模型对比（Regime S），验证结论是否跨物体几何成立。
+- [x] **完善理论证明与定量标定**：
   - 补全 `docs/theory_notes.md` 中 Proposition 1（通信图缺失边条件互信息界与隐式接触通道）与 Proposition 2（稀疏图故障传播 Lipschitz 上界）的严谨推导；
   - 实现 `src/dexcollab/utils/theory.py`，用 B3 真实回放轨迹估算隐式接触信息量（如局部触觉对邻居动作/物体运动的预测力或经验互信息）与故障灵敏度实测值（雅可比范数 $\|\partial a_{-k} / \partial o_k\|$）。
-- [ ] *(可选进阶，若进度充裕)*：在 `BlockRotateZ` 上增加 `Learned-Gate` 稀疏边门控，按通信预算扫出连续 Pareto 点。
-- [ ] 实现 `scripts/plot_route_b.py` 与 `src/dexcollab/utils/plotting.py`，导出全套高清图（300 DPI PNG + PDF）至 `results/figures/`：
+- [ ] *(可选扩展，本轮未执行)*：在 `BlockRotateZ` 上增加 `Learned-Gate` 稀疏边门控，按通信预算扫出连续 Pareto 点。
+- [x] 实现 `scripts/plot_route_b.py` 与 `src/dexcollab/utils/plotting.py`，导出全套高清图（300 DPI PNG + PDF）至 `results/figures/`：
   1. `fig1_hand_topology_and_rollout.{png,pdf}`：Shadow Hand 6 节点解剖拓扑示意图 + MuJoCo 真实操作连续关键帧；
   2. `fig2_topology_pareto.{png,pdf}`：成功率 vs. 通信带宽（floats/step）Pareto 曲线 + 样本效率学习曲线（展示 H1）；
   3. `fig3_implicit_contact_channel.{png,pdf}`：Regime S vs Regime H vs 无触觉对照柱状图与触觉预测力分析（展示 H2）；
   4. `fig4_fault_tolerance.{png,pdf}`：执行器失灵与触觉噪声下的性能保持率对比曲线 + 实测梯度故障传播矩阵热力图（展示 H3）；
   5. `fig5_cross_geometry_egg.{png,pdf}`：`BlockRotateZ` vs `EggRotate` 跨物体几何对比图。
 - **验收门禁**：所有图由真实日志生成并逐一检查无排版遮挡；`uv run pytest -v` 全绿；提交 `git commit`。
+
+**B4 实测**（2026-12-03）。[零样本日志](results/logs/b4_fault_tolerance.json)覆盖 18 个冻结权重 × 25 种条件 × 100 个配对回合，共 450 万控制步。在 σ=2 时，单体、拇指星型和无通信的绝对成功率分别为 68.0%、73.1%、61.1%，按训练种子求保持率后平均为 75.3%、90.4%、97.6%。四指依次锁零时，单体绝对成功率最高（72.8%），触觉断联亦为单体最高（91.3%）。H3 仅在部分故障与指标上获支持。
+
+[EggRotate 对照](results/b4_egg_matrix.md)采用同预算、原生触觉独立训练，共 1,800 万训练步；单体、全图、掌腕星、拇指星、链、无通信分别为 93.0%、88.7%、81.7%、76.7%、67.0%、47.0%。两个星型的三种子平均值仍超过链式；掌腕星和拇指星的均值排序随几何而变。
+
+[理论笔记](docs/theory_notes.md)给出两个带假设的证明；[校准日志](results/logs/b4_theory.json)覆盖 81,600 条转移与 4,080 个真实状态的雅可比。五幅 PNG（300 DPI）和 PDF 已逐图检查；图 1 的[原始帧日志](results/logs/b4_rollout.json)记录同一回合的帧哈希。B4 全套 pytest 148 项通过，Ruff 通过。可选 Learned-Gate 未纳入六架构矩阵。
 
 ### Milestone B5：一键汇总复现、代码质检与进度收尾
 - [ ] 实现 `scripts/evaluate_all.py`：统一复评所有保存的最终模型，生成 `results/summary.md`（包含可直接贴进报告的 Markdown 表格与 LaTeX 表格）。

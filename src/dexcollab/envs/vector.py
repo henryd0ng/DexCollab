@@ -5,16 +5,21 @@ import os
 import gymnasium as gym
 
 
-def vector_env(env_id, count):
+def vector_env(env_id, count, wrapper=None):
     # On this Linux host the official hand meshes otherwise occupy one copy per
     # worker. Fork retains copy-on-write isolation for model, data and RNG; CUDA
     # is initialized only in the learner and workers only call native CPU MuJoCo.
     parent = os.getpid()
-    prototype = gym.make(env_id)
+
+    def make():
+        env = gym.make(env_id)
+        return env if wrapper is None else wrapper(env)
+
+    prototype = make()
 
     def factory():
         # Gymnasium creates and closes a temporary env in the parent for spaces.
-        return gym.make(env_id) if os.getpid() == parent else prototype
+        return make() if os.getpid() == parent else prototype
 
     try:
         return gym.vector.AsyncVectorEnv(

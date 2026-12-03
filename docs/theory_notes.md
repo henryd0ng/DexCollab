@@ -1,45 +1,84 @@
-# Theoretical Analysis Notes (`DexCollab` — Route B)
+# Information loss, physical contact and fault propagation
 
-This document tracks the formal mathematical setup, assumptions, and proofs for the Theory section of the SI252 report (to be completed and empirically calibrated in Milestone B4).
+## Model and notation
 
----
+The thumb, index, middle, ring and little fingers and the palm–wrist hub control $(5,3,3,3,4,2)$ actuators respectively. At each 40 ms control step node $i$ sees its joint angles, joint velocities and local touch channels. In Regime S each node also sees object pose and goal. In Regime H only the hub sees them. With $h$ synchronous message rounds, $Z_i$ denotes everything available to node $i$ when choosing its action. For the B3 networks $h=1$ and a directed edge carries 16 FP32 scalars each step. The complete graph uses 480 scalars per step, either star and the chain use 160, and No-Comm uses zero.
 
-## 1. Formal Setup: Networked Dec-POMDP over Communication Graph $G$
+Let $X$ be the full decision history, including observations and goal, or a sufficient Markov augmentation of that history. Each $Z_i$ is a measurable function of $X$ for fixed message encoders. We use the unnormalized discounted return $J(\pi)=\mathbb E_\pi\sum_{t\ge0}\gamma^t r_t$. An episodic horizon can be represented by augmenting the state with the clock and absorbing after the horizon. The reported empirical metric is the separate, official terminal success indicator.
 
-Consider the 6-agent dexterous hand control problem as a discounted goal-conditioned Networked Dec-POMDP:
-$$\mathcal{M}(G) = \big(\mathcal{V}, E, \mathcal{S}, \{\mathcal{A}_i\}_{i \in \mathcal{V}}, \{\mathcal{O}_i\}_{i \in \mathcal{V}}, P, R, \mathcal{G}_{\text{goal}}, \gamma\big),$$
-where $\mathcal{V} = \{0, 1, 2, 3, 4, 5\}$ corresponds to `{Thumb, FF, MF, RF, LF, Palm-Wrist Hub}` with actuator dimensions $(5, 3, 3, 3, 4, 2)$ summing to $20$.
+## Proposition 1. Return loss under a restricted communication graph
 
-- **Graph Structure**: $G = (\mathcal{V}, E)$ is an undirected communication graph; $\mathcal{N}_G(i) = \{j : (i,j) \in E\}$ denotes the neighbors of agent $i$. The complete graph is $K_6$ ($|E| = 15$); the disconnected graph is $G_\emptyset$ ($|E| = 0$).
-- **Information Regimes**:
-  - *Regime S (Shared Object/Goal)*: $o_{t,i} = (q_{t,i}, \dot{q}_{t,i}, \tau_{t,i}^{\text{touch}}, x_t^{\text{obj}}, g)$.
-  - *Regime H (Hub-Only Vision)*: $o_{t,5} = (q_{t,5}, \dot{q}_{t,5}, \tau_{t,5}^{\text{touch}}, x_t^{\text{obj}}, g)$, while for $i \in \{0,\dots,4\}$, $o_{t,i} = (q_{t,i}, \dot{q}_{t,i}, \tau_{t,i}^{\text{touch}})$.
-- **Local Information Set**: Under 1-round message passing on $G$, agent $i$'s effective decision information is $I_i(G) = (o_{t,i}, \{m_{t, j \to i}\}_{j \in \mathcal{N}_G(i)})$.
-- **Bandwidth Cost**: With message dimension $d_{\text{msg}}$ and edge activation probabilities $p_{ij} \in [0, 1]$, per-step explicit bandwidth is
-  $$B_{\text{bw}}(G) = \sum_{(i, j) \in E} 2 \cdot d_{\text{msg}} \cdot p_{ij}.$$
-- **Information-Theoretic Upper Bound**: By the Data-Processing Inequality, any decentralized policy class over $G \subseteq K_6$ has $I_i(G) \subseteq s_t$, hence $V^*(G) \le V^*(K_6) \le V^*_{\text{centralized}}$. Any advantage of decentralized policies must therefore stem from **optimizability / sample efficiency, inductive bias, fault tolerance, or bandwidth–performance Pareto efficiency**.
+Let $\mu$ be a centralized stochastic teacher, $0\le\gamma<1$, and $|r|\le R$. Use the common reset law and teacher occupancy $d^\mu=(1-\gamma)\sum_{t\ge0}\gamma^t\mathcal L_\mu(X_t)$. Below, random variables $(X,A)$ follow $d^\mu(dx)\mu(da\mid x)$. Use regular conditional laws on the Euclidean observation and action spaces. Write $\mu_i(\cdot\mid X)$ for a marginal of the teacher's joint action, $p_i(\cdot\mid Z_i)$ for its conditional distribution given local information, and
+$$
+C=\mathbb E_X D_{\rm KL}\!\left(\mu(\cdot\mid X)\,\middle\|\,\prod_i\mu_i(\cdot\mid X)\right).
+$$
+A graph actor using independent local action noise has a joint kernel $\nu=\prod_i\nu_i(\cdot\mid Z_i)$. For any such feasible kernel, define its approximation error $\eta(\nu)=\sum_i\mathbb E_{Z_i}D_{\rm KL}(p_i\|\nu_i)$. With natural logarithms,
+$$
+|J(\mu)-J(\nu)|\le
+\frac{2R}{(1-\gamma)^2}
+\sqrt{\frac{C+\sum_i I(A_i;X\mid Z_i)+\eta(\nu)}{2}} .
+$$
+If the teacher is optimal in the larger class, this also bounds its advantage over the best feasible graph policy for any choice of $\nu$. Under conditional independence of the teacher's action blocks, $C=0$. A class containing the conditional marginal projections admits $\nu_i=p_i$ and $\eta=0$. Squashed Gaussian heads with fixed mean aggregation need not realize these projections. Deterministic continuous-action teachers can give infinite KL.
 
----
+**Proof.** Let $Q^\nu(X,A)$ be the expected discounted return after taking $A$ then following $\nu$. It satisfies $|Q^\nu|\le R/(1-\gamma)$. Sum the discounted one-step advantages of $\nu$ along a trajectory of $\mu$. The terms $\gamma V^\nu(X_{t+1})-V^\nu(X_t)$ telescope, and the bounded discounted tail vanishes. Hence
+$$
+J(\mu)-J(\nu)=\frac{1}{1-\gamma}\mathbb E_{d^\mu}
+\left[\int Q^\nu(X,a)(\mu-\nu)(da\mid X)\right].
+$$
+Using total variation in the supremum-over-events convention, the absolute integral is at most $2\|Q^\nu\|_\infty\,{\rm TV}(\mu,\nu)$. Pinsker's inequality at each $X$, followed by Jensen's inequality, bounds the mean TV by $\sqrt{\mathbb E_X D_{\rm KL}(\mu\|\nu)/2}$. The immediate reward can depend on the action, so this argument also covers $\gamma=0$. The performance difference identity is given in [Agarwal et al., Lemma 2](https://www.jmlr.org/papers/volume22/19-736/19-736.pdf).
 
-## 2. Proposition 1 — Value Loss of Missing Edges & Implicit Contact Channels (H1 & H2)
+To evaluate the expected KL, insert $\prod_i\mu_i(A_i\mid X)$ and $\prod_i p_i(A_i\mid Z_i)$ into its log likelihood ratio. The three resulting expectations are $C$, $\sum_i I(A_i;X\mid Z_i)$ and $\eta(\nu)$ respectively. The middle equality follows because conditioning on $X$ already determines every $Z_i$. This proves the claim when the divergences are finite. Infinite right-hand side terms give a vacuous bound. The conditional divergence identities follow from the [MIT information theory notes, chapter 2](https://ocw.mit.edu/courses/6-441-information-theory-spring-2016/pages/lecture-notes/).
 
-**Statement (To Be Proved Rigorously in Milestone B4)**:
-Assume bounded rewards $|R(s, \mathbf{a}, g)| \le R_{\max}$ and let $\pi^*$ be an optimal centralized policy (on $K_6$) with induced discounted state-occupancy measure $d^{\pi^*}$. Consider projecting $\pi^*$ onto the best decentralized policy class measurable w.r.t. local information sets $\{I_i(G)\}_{i \in \mathcal{V}}$. Then:
-$$V^*(K_6) - V^*(G) \;\le\; \frac{2 \gamma R_{\max}}{(1 - \gamma)^2} \sum_{i \in \mathcal{V}} \mathbb{E}_{d^{\pi^*}}\!\left[\sqrt{\frac{1}{2}\, I\!\left(a_i^*;\; \mathbf{o}_{-\mathcal{N}_G(i)} \;\middle|\; I_i(G)\right)}\right] \quad \text{(via PDL + Pinsker)}.$$
+**Connection to H1 and H2.** A missing observation, a compressed received message and a missing edge can all leave decision-relevant information in $X$ after conditioning on $Z_i$. Comparisons are sharpest for nested information sets on one fixed teacher distribution. If the graph or a sensor supplies an extra statistic $T=f(X)$ while preserving $Z_i$, the chain rule gives
+$$
+I(A_i;X\mid Z_i)-I(A_i;X\mid Z_i,T)=I(A_i;T\mid Z_i)\ge0.
+$$
+The reduction is strict only when the new statistic carries additional information about the teacher action. Local tactile forces and shared object pose carry the physical consequences of earlier interactions and are candidates for $T$. Stars retain one-hop access to a shared hub at one third of the complete-graph bandwidth. Quantifying their retained information requires the observation law, weights and task. Fixed-width aggregation and separate training change both the representation and occupancy. An ideal complete graph can emulate a subgraph when its policy class can ignore particular edges. The trained mean-aggregation architectures have no such ordering guarantee.
 
-**Key Consequences Connecting to H1 & H2**:
-1. **Contact as an Implicit Channel (H2)**: Because object dynamics $x_{t}^{\text{obj}}$ and local tactile readings $\tau_{t,i}^{\text{touch}}$ physically integrate forces from other fingers $\mathbf{a}_{-i}$, conditioning on $(x_t^{\text{obj}}, \tau_{t,i}^{\text{touch}})$ in Regime S reduces the conditional mutual information $I(a_i^*; \mathbf{o}_{-i} \mid o_i)$—explaining why `No-Comm` can retain substantial performance via stigmergy, and why ablating touch sensors or moving to Regime H strictly increases the conditional mutual information gap.
-2. **Star-Topology Centrality (H1)**: In opposition-dominated in-hand rotation (`BlockRotateZ`), cross-finger coordination is dominated by couplings through the Thumb and Palm-Wrist Hub. Retaining edges incident to a high-centrality hub captures most of the mutual information at $O(|\mathcal{V}|)$ bandwidth ($5$ edges) vs. $O(|\mathcal{V}|^2)$ ($15$ edges).
+## Proposition 2. Local sensor faults and subsequent physical propagation
 
----
+Fix a deterministic graph policy and the other inputs at one control step. Perturb private observation $o_k$ by $\delta$ while holding shared broadcasts fixed. If the graph distance from $k$ to $i$ exceeds $h$, the change in $a_i$ is exactly zero for every finite $\delta$. In particular the Jacobian block vanishes everywhere the derivative exists. Suppose that on the segment of the perturbation each reachable output has partial Lipschitz constant $L_{ik}$ for the Euclidean norm. Then
+$$
+\|\Delta a_{-k}\|_2 \le
+\left(\sum_{i\ne k:\;{\rm dist}(k,i)\le h} L_{ik}^2\right)^{1/2}\|\delta\|_2 .
+$$
 
-## 3. Proposition 2 — Fault-Propagation Lipschitz Bound under Zero-Shot Local Faults (H3)
+**Proof.** Before message passing, the only changed local encoding is at $k$. If after round $r$ the changed embeddings lie in the closed radius-$r$ neighborhood, at round $r+1$ a changed message can reach only a neighbor of a changed sender. The recipient's old embedding can also keep its change. Induction and node-local heads prove the finite-perturbation claim. For each reachable output, the Lipschitz definition bounds its change by $L_{ik}\|\delta\|_2$. Squaring and summing gives the stated joint bound. For the networks here, compositions of linear maps, mean aggregation, clamps, ReLU and tanh are Lipschitz with frozen normalization. The operator norm of a block Jacobian is bounded by its Frobenius norm at the sampled point. A finite-change bound requires a supremum along the whole segment. A single sample estimates local sensitivity only.
 
-**Statement (To Be Proved Rigorously in Milestone B4)**:
-Suppose at deployment a single node $k \in \mathcal{V}$ suffers an unseen observation/tactile corruption $\delta o_k$ (or actuator fault $\delta a_k$ reflected in state error). Let $\pi$ be a deployed deterministic policy with per-step state-transition Lipschitz constant $L_P$ and reward Lipschitz constant $L_R$.
-- For a **1-hop sparse graph policy** $\pi_G$, the immediate policy-output perturbation on non-neighbor nodes $i \notin \{k\} \cup \mathcal{N}_G(k)$ satisfies:
-  $$\frac{\partial \pi_{G, i}}{\partial o_k} \equiv \mathbf{0} \implies \|\delta a_i^{\text{direct}}\| = 0 \quad \forall\, i \notin \{k\} \cup \mathcal{N}_G(k).$$
-  The total immediate action perturbation vector is bounded strictly by the local neighborhood Jacobian norm $\sum_{i \in \{k\} \cup \mathcal{N}_G(k)} L_{i \leftarrow k} \|\delta o_k\|$.
-- For **`Monolithic-MLP`**, the first linear layer couples $o_k$ globally into all hidden units and all 20 action dimensions, yielding a dense perturbation $\sum_{i \in \mathcal{V}} L^{\text{mono}}_{i \leftarrow k} \|\delta o_k\|$.
+**Closed-loop extension.** Couple healthy and faulty trajectories from the same state and any shared exogenous randomness. Suppose on the visited domain that dynamics obey $\|\Delta s^+\|\le L_s\|\Delta s\|+L_a\|\Delta a\|$, and that the clean policy composed with the observation function is $L_\pi$-Lipschitz in state. Bound the instantaneous sensor-induced command change over **all** nodes by Proposition 2 with $i=k$ included. Let $b$ bound this term plus any extra executed-action error from a locked actuator. At the faulty state, apply the perturbation bound first, then compare the two clean commands across states. For $e_t=\|\Delta s_t\|$ this gives
+$$
+\|\Delta a_t\|\le L_\pi e_t+b,\qquad
+e_{t+1}\le (L_s+L_aL_\pi)e_t+L_a b.
+$$
+Writing $\lambda=L_s+L_aL_\pi$ and $e_0=0$, iteration gives $e_t\le L_a b\sum_{j=0}^{t-1}\lambda^j$. If $\gamma\lambda<1$ and $|\Delta r_t|\le r_s e_t+r_a\|\Delta a_t\|$, summing the geometric series yields
+$$
+|J_{\rm fault}-J_{\rm healthy}|\le
+\frac{b}{1-\gamma}
+\left[r_a+\frac{\gamma L_a(r_s+r_aL_\pi)}{1-\gamma\lambda}\right].
+$$
+This conditional extension explains how later contacts can propagate a fault across the entire hand even with No-Comm. A monolithic actor permits every direct Jacobian block, with magnitudes determined by its weights. Reachable sparse blocks may exceed dense blocks in norm. Native threshold success changes discontinuously at its decision boundary, and rigid contact transitions can change mode. The fault comparisons therefore measure native success directly. Direct sensor isolation alone gives no universal ranking of retention under either tactile or actuator faults.
 
-Under bounded environment sensitivity, sparse graphs isolate zero-shot local sensor faults to a bounded graph radius, yielding a tighter bound on single-step and discounted value degradation (empirically verified via exact Jacobian norms $\|\partial a_i / \partial o_k\|_F$ and zero-shot fault retention curves in Milestone B4).
+## Calibration on the BlockRotateZ replay
+
+Every B3 final checkpoint contributed its last 16 full stochastic training episodes. The fixed deterministic actor was evaluated for derivatives on those states. Each trajectory archive and checkpoint is verified against the B3 manifest. All 51 runs, 816 episodes and 81,600 transitions are included. The per-run measurements, hashes and protocol are in [the calibration log](../results/logs/b4_theory.json).
+
+**Contact probe.** For a node, predict the three components of the next 40 ms world-frame angular displacement from its own joint positions and velocities and any authorized pose and goal. The target is the shortest rotation vector corresponding to $q_{t+1}q_t^{-1}$, invariant to quaternion sign away from the angle-$\pi$ ambiguity. A second ridge model adds the node's native touch vector. Four folds split complete episodes by index modulo four. Scaling and intercepts use only the 12 training episodes per fold. The mean-squared-error penalty coefficient is fixed at 0.01 on standardized features. Report pooled held-out $R^2=1-\mathrm{SSE}/\mathrm{SST}$ across the three rotation coordinates and $\Delta R^2=R^2_{\rm touch}-R^2_{\rm base}$. The masked cells still record the physical sensors and support an offline diagnostic. Their trained actors do not see those coordinates.
+
+**Direct sensitivity.** For each run, differentiate all 20 deterministic actions at control indices 0, 25, 50, 75 and 99 in all 16 episodes (4,080 states overall). Inputs use frozen training standard deviations before the actor's clipping step. A block comprises the source's private joint positions, velocities and touch, or just its touch. Only the named coordinates vary. Report the mean Frobenius norm, with action recipients on rows and input sources on columns. To measure the effect on all other nodes, stack the five off-source blocks, take the norm per sample, and then average. All graph-unreachable blocks and all tactile blocks in masked runs were exactly zero.
+
+| Shared native-touch policy | Incremental held-out $R^2$ | Mean off-source Jacobian norm |
+|---|---:|---:|
+| Monolithic-MLP | +0.102 | 1.326 |
+| Full-Graph-GNN | −0.165 | 0.863 |
+| Palm-Hub-Star | −0.231 | 0.495 |
+| Thumb-Star | +0.051 | 0.655 |
+| Adjacent-Chain | −0.038 | 0.540 |
+| No-Comm | +0.010 | 0.000 |
+
+Table entries average equally over six source nodes and three training seeds. The contact probe measures incremental predictive accuracy on policy-specific replay. Its sign varies across cells. The masked Thumb-Star seed-43 ring finger gave $\Delta R^2=-838.216$, with a held-out tactile coordinate exceeding 15,000 training-fold standard deviations. Rare contacts and linear extrapolation can dominate these small validation folds. Differences in policy trajectories further limit cross-policy interpretation. The probe does not estimate the conditional mutual information in Proposition 1. On the task outcome itself, removing shared pose and goal access increased the full-graph advantage over No-Comm by 38.0 percentage points, while masking touch in Regime S changed it by −7.3 points. Both the positive and negative contrasts appear in the [three-seed B3 matrix](../results/b3_matrix.md).
+
+Reproduce the calibration from the repository root with all recorded B3 checkpoints and trajectory archives present.
+
+~~~bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 uv run python -m dexcollab.utils.theory
+~~~
