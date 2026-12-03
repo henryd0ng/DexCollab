@@ -128,8 +128,10 @@ def test_masked_policy_checkpoint_and_cuda_capture(model, tmp_path):
     assert torch.isfinite(torch.stack(list(metrics.values()))).all()
     path = tmp_path / "checkpoint.pt"
     meta = {"args": args, "architecture": architecture}
-    torch.save({"config": meta, "learner": learner.state_dict()}, path)
-    policy, metadata = load_actor_checkpoint(path, device="cuda")
+    torch.save({"config": meta, "learner": learner.state_dict(), "steps": 128, "updates": 5}, path)
+    with pytest.raises(ValueError, match="Checkpoint step or update count"):
+        load_actor_checkpoint(path, expected_progress=(128, 4))
+    policy, metadata = load_actor_checkpoint(path, device="cuda", expected_progress=(128, 5))
     assert metadata == meta and not hasattr(policy, "critic")
     action = learner.act(raw, achieved, goal, deterministic=True)
     altered = raw.copy()

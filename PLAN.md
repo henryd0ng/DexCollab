@@ -300,7 +300,13 @@ B2 验收通过 89 项测试及 Ruff 检查。B2 门禁已验收，B3 于确认�
 [理论笔记](docs/theory_notes.md)给出两个带假设的证明；[校准日志](results/logs/b4_theory.json)覆盖 81,600 条转移与 4,080 个真实状态的雅可比。五幅 PNG（300 DPI）和 PDF 已逐图检查；图 1 的[原始帧日志](results/logs/b4_rollout.json)记录同一回合的帧哈希。B4 全套 pytest 148 项通过，Ruff 通过。可选 Learned-Gate 未纳入六架构矩阵。
 
 ### Milestone B5：一键汇总复现、代码质检与进度收尾
-- [ ] 实现 `scripts/evaluate_all.py`：统一复评所有保存的最终模型，生成 `results/summary.md`（包含可直接贴进报告的 Markdown 表格与 LaTeX 表格）。
-- [ ] 更新 `README.md`（补齐完整复现命令与核心结果摘要）与 `PLAN.md`（更新所有勾选框并记录实测关键结论）。
-- [ ] 执行全套质检：`uv run ruff check src scripts tests` 与 `uv run pytest -v`。
-- [ ] 核查 `git status`（大体积 `.pt` 权重与临时文件不被误追踪），完成最终干净 `git commit`。
+- [x] 实现 `scripts/evaluate_all.py`：统一复评所有保存的最终模型，生成 `results/summary.md`（包含可直接贴进报告的 Markdown 表格与 LaTeX 表格）。
+- [x] 更新 `README.md`（补齐完整复现命令与核心结果摘要）与 `PLAN.md`（更新所有勾选框并记录实测关键结论）。
+- [x] 执行全套质检：`uv run ruff check src scripts tests` 与 `uv run pytest -v`。
+- [x] 核查 `git status`（大体积 `.pt` 权重与临时文件不被误追踪），完成最终干净 `git commit`。
+
+**B5 实测**（2026-12-03）。[统一复评记录](results/logs/b5_reevaluation.json)覆盖全部 72 个完成训练的检查点（B2 3 个、B3 51 个、B4 18 个）。每个冻结策略使用同一组新种子 420000000–420000099，在 CPU 上以 25 Hz 确定性运行 100 回合，合计 7,200 回合、720,000 个控制步。71 个权重与此前归档的 SHA-256 一致；B2 dense 先导实验首次在 B5 记录哈希，并核对了原始配置、步数与更新数。
+
+[完整报告](results/summary.md)提供逐训练种子结果、均值和样本标准差、预算及八张可复制 LaTeX 表；[README](README.md)列出从训练到冻结复评的复现命令。在 BlockRotateZ 的 S 原生触觉条件，单体、全图、掌腕星、拇指星、链、无通信的成功率分别为 84.0%、77.7%、69.0%、71.7%、61.0%、60.7%；EggRotate 上分别为 94.3%、90.7%、82.0%、78.0%、68.3%、44.7%。目标限于掌腕可见使全图相对无通信的差距扩大 35.7 个百分点（原留出集 +38.0）；屏蔽触觉的对应变化为 +1.3 个百分点（原留出集 −7.3），方向未复现。
+
+B5 验收：默认汇总命令重验 72/72 个检查点；全套 pytest 149 项通过，Ruff 通过。Git 跟踪复评日志及汇总报告，模型权重由本地训练生成。

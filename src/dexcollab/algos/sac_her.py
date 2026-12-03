@@ -85,9 +85,11 @@ def mono_mask_indices(spec, model, mask_touch):
     return None
 
 
-def load_actor_checkpoint(path, device="cpu"):
+def load_actor_checkpoint(path, device="cpu", *, expected_progress=None):
     """Load deployment modules without constructing a critic, optimizer or replay."""
     saved = torch.load(path, map_location="cpu", weights_only=True)
+    if expected_progress is not None and (saved["steps"], saved["updates"]) != expected_progress:
+        raise ValueError("Checkpoint step or update count differs from the recorded run")
     meta = saved["config"]
     spec = ShadowHandSpec.load()
     args = meta["args"]
