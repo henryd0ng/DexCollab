@@ -1,0 +1,6 @@
+method,n_agents,total_params,max_node_params,parallel_flops,comm_cap
+zhuge_liang,1,171068,171068,342136,0
+zhuge_small,1,26996,26996,53992,0
+cobblers_blind,7,24252,3900,7800,0
+cobblers_gated,7,31673,5248,10496,46
+cobblers_anat,7,26722,4282,8564,46

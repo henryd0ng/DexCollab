@@ -1,0 +1,8 @@
+method,total_params,total_flops,latency_flops_parallel,n_agents,msg_dims_per_step
+central_big,76308,152616,152616,1,0
+central_small,7860,15720,15720,1,0
+dec_none,7828,15656,2826,6,0
+dec_anat_k1,8456,16912,3156,6,19
+dec_anat_k2,9084,18168,3486,6,38
+dec_anat_k4,10340,20680,4146,6,76
+dec_full_k2,9788,19576,3486,6,60

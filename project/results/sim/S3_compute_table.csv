@@ -1,0 +1,10 @@
+method,n_agents,total_actor_params,max_agent_params,total_flops_est,parallel_flops_est,latency_serial_ms,latency_parallel_ms,comm_dims_per_step
+central_big,1,158760,158760,317520,317520,0.4477,0.4477,0
+central_small,1,37780,37780,75560,75560,0.4111,0.4111,0
+mappo_none,6,32296,6218,64592,12436,1.0832,0.0538,0
+mappo_gated_C25,6,41171,8602,82342,17204,2.2429,0.0505,<= 19 (max 76)
+mappo_gated_C50,6,41171,8602,82342,17204,2.2534,0.0517,<= 38 (max 76)
+mappo_anat,6,37536,7606,75072,15212,1.2155,0.0511,76
+mappo_full,6,40352,7606,80704,15212,1.2268,0.0513,120
+mappo_anat_share3f,6,25306,7606,50612,15212,1.3268,0.0502,76
+mappo_anat_5agent,5,32540,7350,65080,14700,1.1085,0.0508,64
