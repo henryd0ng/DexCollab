@@ -1,0 +1,1425 @@
+{
+  "baseline_commit": "28b15f5d77adacfd2c9eefcb8a5a87c48e563661",
+  "baseline_source_sha256": {
+    "src/dexcollab/algos/sac_her.py": "18161682d2f8c8a8cc0f955160598c9243db88cb85b393df17f76cfa8621d3ed",
+    "src/dexcollab/models/graph_policy.py": "ad2a1446e8df8e25f230968c94532a8fd635e1fdcea08064b06be659f34412f6",
+    "src/dexcollab/models/monolithic.py": "d81bf9bb182655f4a6ac1e3fcb964f827b6962c1e3cb56490e81999a69670b77",
+    "src/dexcollab/envs/topology.py": "7fe65523f601fa6755db74decb0727156b4b7f97b4e968b8aa87e4f3d3d5f692"
+  },
+  "manifest": "results/logs/b5_reevaluation.json",
+  "manifest_sha256": "a112f40c2e6151bd93a8ce33e4d9d8f72c7d19b99d257305b89203ddedecd2fe",
+  "device": "cpu",
+  "torch_threads": 1,
+  "torch_version": "2.15.0",
+  "numpy_version": "2.5.5",
+  "action_encoding": "C-order float32 raw bytes; deterministic tanh(mean), no sampling",
+  "trajectory_banks": {
+    "BlockRotateZ": {
+      "path": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s42_retry1.trajectories.npz",
+      "sha256": "9f5e6ebf36ed8552933fba416bd0034b65741bfc2bd84d94f7d402ed946b87e5",
+      "episodes": 16,
+      "times": [
+        0,
+        25,
+        50,
+        75,
+        99
+      ],
+      "states": 80,
+      "origin": "Archived healthy stochastic training episodes; no evaluation labels"
+    },
+    "EggRotate": {
+      "path": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s42.trajectories.npz",
+      "sha256": "183e4be53a6633398a4ba7031482adcf07df73140745f6ac81150b9d26bccb3f",
+      "episodes": 16,
+      "times": [
+        0,
+        25,
+        50,
+        75,
+        99
+      ],
+      "states": 80,
+      "origin": "Archived healthy stochastic training episodes; no evaluation labels"
+    }
+  },
+  "normalized_probe": {
+    "seed": 20261207,
+    "shape": [
+      32,
+      164
+    ],
+    "sha256": "e2aad87d3cdab825d1947c42b24ee0177ddda6b3c8b691f459bfcc3d289f2eb9",
+    "description": "Zero row then N(0,3^2) clipped to +/-5; numerical regression only"
+  },
+  "runs": [
+    {
+      "run_name": "b2_dense_s42",
+      "checkpoint": "results/checkpoints/b2_dense_s42.pt",
+      "checkpoint_sha256": "6512b9ef7333dcd8b9082f1e3b2080a9465b4631517d7fb6a8538c787e5c5d3f",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 51200,
+      "updates": 5200,
+      "healthy_action_sha256": "37a3045f7ad49e5be97da9b3a933a2cc2cf9162b80b905301361a7e8a25d046b",
+      "normalized_probe_action_sha256": "27ffab0a17803710cc576b2e8c25c51a3952a7457be72beadd71b2eb2145bc57",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b2_sparse_s42",
+      "checkpoint": "results/checkpoints/b2_sparse_s42.pt",
+      "checkpoint_sha256": "f3d5fd68b86a3259debd4e85c856e6b583076b82218ac93b70294d708e78e7e0",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 588800,
+      "updates": 72400,
+      "healthy_action_sha256": "4be32fc40a141510277762e2ad9a0277abd74f6f6df6460f66a0f89948dcd0dc",
+      "normalized_probe_action_sha256": "93a9822fff087467e1908de7fc4cac9c4536e2bcd24eafd99819db1a1e8b008c",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b2_sparse_s43",
+      "checkpoint": "results/checkpoints/b2_sparse_s43.pt",
+      "checkpoint_sha256": "71cbd0de76a5f1d05cbea70be4331c0dc8b923cd5c680a3342bef2976dfbab98",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 716800,
+      "updates": 88400,
+      "healthy_action_sha256": "a2dd3da6c0c6e25707c33a625b532e86374aea6dc1a34d307a621547d36420cd",
+      "normalized_probe_action_sha256": "04c1335b3f43ae99db63ab63f0c2ada1ed3979b2abf590907671b107c3422e83",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_monolithic_mlp_s42_retry1",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s42_retry1.pt",
+      "checkpoint_sha256": "f2508aa25798d65afdf9916d883605077d615669e3c79e6da174a5a8dc41d354",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "0eb801ddac7dc5f6ccfbe47f1ad391af0eda153b42fb2da7ed7504a0fffbc4e1",
+      "normalized_probe_action_sha256": "8e80630471987917756644725209fc56477145c83b2f2fe85358462f4a45299d",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_full_graph_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_full_graph_s42.pt",
+      "checkpoint_sha256": "e2fff45facb3bc623c42bad9b15d01f4388114098fa1dd48d54ea63c10a877fb",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "26c3424a6b4bce9331136245ceaee5bba1871842fe77f006b9d193d51c34e303",
+      "normalized_probe_action_sha256": "141648c66b7f6759a50224e2de75497a48190717d7ce182ba5fe8f3e9cb838a7",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_palm_star_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_palm_star_s42.pt",
+      "checkpoint_sha256": "67346e99ed60184438952a2a2f9c5ddc54f959a8de3877c37d0cea8bc24859d7",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "1f1d11e2d346000c024b5d0caae9954ebbd86383e649bd08cf813257f1179021",
+      "normalized_probe_action_sha256": "0e1670a249ecefc189aa0bd858ff3e11f66b799910848b58ad9f748fb368f874",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_thumb_star_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_thumb_star_s42.pt",
+      "checkpoint_sha256": "093679285ae61c7be177d688ae0f7cbd493c2b5d26811668558d1bf71519e09f",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "da1cf6dab2c63c4255fbf5665a649ae177a6f59380583e358e607f91d73d8925",
+      "normalized_probe_action_sha256": "05abc652ab27eb6b67184eeed1d15851cac1abd5357b8047ccacf2814954c5cf",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_adjacent_chain_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_adjacent_chain_s42.pt",
+      "checkpoint_sha256": "191935e72cadd3dc56aa3d032c0888df387a6945f363da5e51a38df8bb0f6331",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "eb691971dc05fe19489913259b63983268fd61364d81c078fc78e300a70723c7",
+      "normalized_probe_action_sha256": "1f2ddfd48957e728733491aaf8ee5f6503a5793c6e08cb65eca4f15090a268c4",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_no_comm_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_no_comm_s42.pt",
+      "checkpoint_sha256": "0f2769c13f94cbf38667c96639600214b35727a74384187ff6bb50e8044feb0a",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "16cafd5b67729bc70fa26320411b0fa1154e8b75d1346606c3b2e2cc731b2815",
+      "normalized_probe_action_sha256": "33550b7c76846b15d2b94c6fa673a8d2e36e128837c8637c093742414accf366",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_full_graph_s42",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_full_graph_s42.pt",
+      "checkpoint_sha256": "14349b5db16c375c0b5f3221d762a569ccfa5b53fce029a962359db11f7be123",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "796e089a89c77a7ccf6189cfb7d1675f9428453a6e1c211f2bcff092f0c4c32f",
+      "normalized_probe_action_sha256": "8ab74360d72fa1aa8b9773de0fb9b7726d9f37c5ac9ca4216089022fb215727c",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_palm_star_s42",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_palm_star_s42.pt",
+      "checkpoint_sha256": "686cb6a7fa78a1e9ef95beed32d2baa1afb1d083d3b928adbc61bcced8b74905",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "6c00eba5b4a6b03f0f6f1447afdfef67674ca9fc4d9f81e1625c4b8383d42593",
+      "normalized_probe_action_sha256": "49b622580d329ef2748c13111567ad365d5cb0774e443b2fa4dc64eab8b7f3cb",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_thumb_star_s42",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_thumb_star_s42.pt",
+      "checkpoint_sha256": "0ed23f94531be33bad8e13a85e1a73b52b9899dfad359c97350979d708f36eb1",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "4c6c813ac67a07fbeadda28d6dfdd6618f39835e9e86d5057a762748045542d3",
+      "normalized_probe_action_sha256": "483c6e0c0992f3a1b14e8abaa0c29b3b03a287b96d699a8b4be782aa6ee63bad",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_adjacent_chain_s42",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_adjacent_chain_s42.pt",
+      "checkpoint_sha256": "68f671fd6d78e7b438b2ea0bc5f2c1c6c3713ffa6f1013a7f58b1888fc7d2df0",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "0e7dd396c1b5b2eda7574d3743157e5fbb7440d401bb1e993cee4fbaf48a0aa3",
+      "normalized_probe_action_sha256": "59cdf46c2c5d1ce5e3f8177ad1394bab726e9c7aa25e3047cd6be2a35ae98207",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_no_comm_s42",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_no_comm_s42.pt",
+      "checkpoint_sha256": "3e412bdc73ba06dbfae204966fb59511fe83fed75a2a6b42abc6c5f9eb78a3e5",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "5ebff6f373798ae6532b38af6e2184d4325f050ffcafa219149925c216129ab4",
+      "normalized_probe_action_sha256": "8098ec9cc92fbb5e6d676f294829d59b474839c5a8358b4ab327ac83b950094a",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_monolithic_mlp_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_monolithic_mlp_s42.pt",
+      "checkpoint_sha256": "2443897959331cb50077c17ff594764026da1dace3113fa149b07bfddcfb3bb5",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "f009f10bc79067ff4596176713c14e17b68da776943d3ff2e884476a995ed614",
+      "normalized_probe_action_sha256": "c093102f401fbc2e074febf029ac6f252ddcfaaf67694eb7cd0fac7cd01e6b05",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_full_graph_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_full_graph_s42.pt",
+      "checkpoint_sha256": "2931d88485cd98786544cddff34e89b3ad23a0162dccb7bfc332c77b3d04aab0",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "59f1585e230c9b722c227100eabbe67393ce071987d0c309469d755b5dd8ad4c",
+      "normalized_probe_action_sha256": "e7bf7a2cfa469f99c05c3034643c96aa1ede990fd043c715ab0a818ff7f8e5df",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_palm_star_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_palm_star_s42.pt",
+      "checkpoint_sha256": "93715be8bb380ac119faf2ef9d5553c8149fbde30494479044550b370a0f5c14",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "70961148f9d4dcbe919897634fc655faab9632e5d31782c7743af1d46ab14fdd",
+      "normalized_probe_action_sha256": "583446fe900131ef39d15cefe767a0eb5c75e0d4376fdf14b0509f1c6ff3d1ea",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_thumb_star_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_thumb_star_s42.pt",
+      "checkpoint_sha256": "ea8039951ad52e556395d860f8a677b3bd0e4bdc15f597b96da04503a7edd9ca",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "5da37f6c32781d4ff0cf53bc0b13ce212b7fa493e00fb12346122a56faeabbc1",
+      "normalized_probe_action_sha256": "2fe74e2a659255bf30a31d06db59cf92aa33c7493876a1d13467d1b9cc582679",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_adjacent_chain_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_adjacent_chain_s42.pt",
+      "checkpoint_sha256": "163b3db066e7c1fb2ad3c4f5a4a0c00ef28b24fa753e56cfdff78bba167fddc4",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "da371198aacab8e84aab8c313ef97fa1198a714cf2a3315eef7faa9e73d4b498",
+      "normalized_probe_action_sha256": "8a707ff425faec3696e876fa41eca71ca2a3037b5e40be2aeb7f5be31e7976cf",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_no_comm_s42",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_no_comm_s42.pt",
+      "checkpoint_sha256": "be870a394960d12f594197821659de9d420e7db0696925ffd55453a98495e3bc",
+      "task": "BlockRotateZ",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "853e457c2218ed5e8d5b2dd6be66c19ec05d9de8517101abd5f63c16ab70bea4",
+      "normalized_probe_action_sha256": "b354155542e7ea2152ae83d0855f669a8ca5f8cb59e4a5b5ac474a9429276383",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_monolithic_mlp_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s43.pt",
+      "checkpoint_sha256": "b9210bab982a523e15702ff999bca10391ca691ea50c11819cedabc8411bc676",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "386be7dd48f9efabe6ddfc1315498289d5eecb1d7b668b4ee54c8a6a2da9f1c9",
+      "normalized_probe_action_sha256": "6a11a59a6bb3bba10a0c34222df524b151bd49e2a4cea161030e17d260149248",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_full_graph_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_full_graph_s43.pt",
+      "checkpoint_sha256": "5c80ec35dfe9cb700e39149bf917c6e6e058253efa6711b44f8f3e96c2e8c611",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "a3ec5fe721750c59245c6a3e33d36a49a0de0c65bed34b3bb6af0e13c3d15d58",
+      "normalized_probe_action_sha256": "282a7b6884bff315fc8e98e8abdda2bcedb230a316718d62d695bcbee22cd4bf",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_palm_star_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_palm_star_s43.pt",
+      "checkpoint_sha256": "b8acd7c127ff2f4d0094a73fb8efacec895347c7faa79f822e913d1dca18fc8e",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "dc38433986eecab22a6853be9f25375765153f3f1e713502c3f2bcef871aaed9",
+      "normalized_probe_action_sha256": "2240fa17b0bb450926289489142fe9549851e421be3209a221300167898dad89",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_thumb_star_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_thumb_star_s43.pt",
+      "checkpoint_sha256": "dce923135e222675b109fdc9d369705c3bc3b99d2349aaf69a19a0bd69dc85cc",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "d96c73f0582191a08d02493b8edae2bf51083869ca3958ea66d6fd4082c027cf",
+      "normalized_probe_action_sha256": "6301f0e770527f230450a559ddc8175ce8502d620194f6ca5d5b61897b5a0139",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_adjacent_chain_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_adjacent_chain_s43.pt",
+      "checkpoint_sha256": "17843a3685a4e0d5258eeb2c97160da6d60d43e84dbed944ee567feb4c45f8eb",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "28030d1cc67f3f04b281f58b7c7774b4146a9d28a6ef8e2919ec6b38d1f930cf",
+      "normalized_probe_action_sha256": "1679a5ed3fe0e15b0bf3026b6edd3c05d99850431752b382461aaca62eace992",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_no_comm_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_no_comm_s43.pt",
+      "checkpoint_sha256": "8b0e3098e3238b22a2f74597afd9717832b7e85425f719824b3ae83e3daf1e28",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "adc3c643e47a172ac0135f496cd12897a49e7cbf176053f7c0be1d281acfec5d",
+      "normalized_probe_action_sha256": "517c3999e00eda9a15b70476b51ea550545f90677d25bc64ce256f303afb3bed",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_full_graph_s43",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_full_graph_s43.pt",
+      "checkpoint_sha256": "61efa80ad36b9c7017c9d71535ed9e12d75115944d2764255ff499c00b3dedc8",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "1e665898edee10a5dd3db7ef88836f8d2c7a1c55bc2572d5a8f70eac084847c6",
+      "normalized_probe_action_sha256": "0d1011d46839ae94660c3850f359befe7013cd6b01ed7db927a10fdf1aa8ae99",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_palm_star_s43",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_palm_star_s43.pt",
+      "checkpoint_sha256": "23e70eea4b58966c1855ebb1873a0694a3e9f7a13a29eb9a3106164bc6cdc7a9",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "6fbb6ba3c119cc4a1610e2fda91df788aab351905c6d2466eac5f05fcfb0060b",
+      "normalized_probe_action_sha256": "f72d78f0d1b439b678af2c8d1c85434427badad9b623df88e79c5fd72e839596",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_thumb_star_s43",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_thumb_star_s43.pt",
+      "checkpoint_sha256": "e273915fade0d7be47624666138f0a7628eeb61ae913dd9f409facbec79751c8",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "866a2d0132f4ab61b2622443aded0714c08eb5d54756983de8444326ffc5ff4f",
+      "normalized_probe_action_sha256": "b0024de6663f90defdc96bfe4c7ac61fee0805314ec06853ae563a8213b28270",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_adjacent_chain_s43",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_adjacent_chain_s43.pt",
+      "checkpoint_sha256": "6e7ef2a7135fbd12a07830c533a4f994a70f99d62554c1ab3994490f3a4bae30",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "a21dd53a4495b5fd496d2ef7846943a099f29a2609e36654d9bbf523aef9f0fd",
+      "normalized_probe_action_sha256": "518d613033d50718f7380132b742d188edd8135873401e1aadbb594a3286f945",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_no_comm_s43",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_no_comm_s43.pt",
+      "checkpoint_sha256": "d9a24ebb6f0530c2131f59e3c90dd9f36a23b06b52916ecdbce220f06980ef6e",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "7625e1df69ecf7e24c334e28f652edb7fff1a00916125cdb8a6d06a9f9415957",
+      "normalized_probe_action_sha256": "f6b76a4bd4c1cc381d4513cf44756b4b26dda2dd1477b6ded0f8cf0e7b33ec75",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_monolithic_mlp_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_monolithic_mlp_s43.pt",
+      "checkpoint_sha256": "e6c377b7b6e5e117607111744c425d49f6fb49a9e00e3131092c8616ac3a9ad4",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "b1cd5a5288a525249bd6aecbc2306818ed54ea13c5a20bc8288516eabd5fae76",
+      "normalized_probe_action_sha256": "3b352880dc83e6d638eec1356751f0c5d50b74cc279ca8d509811d506535a7cf",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_full_graph_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_full_graph_s43.pt",
+      "checkpoint_sha256": "6262384285a0a4d7914ce6dc72e440db8b220d6d8327fa0d8ece6355ea6bf1e0",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "79566fa1bd604c1309a82d758c36e09f26508bf5070e2059f8df09097db3e628",
+      "normalized_probe_action_sha256": "6bcdf209f96ef884d4fed122ba0a2711f3338cce6259da715025bc6a859a6fc1",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_palm_star_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_palm_star_s43.pt",
+      "checkpoint_sha256": "7582800c23952d15303627deff8fbbf6d7c0ba7e2aad1470ff5f906d43009533",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "936ac599a900b70746226656fe89072464c25dd55cc4333ab3ef63d2495c0225",
+      "normalized_probe_action_sha256": "b296e6a03a93d020674da6c67684d75ed50d5e16196a1789340524e3b4b590df",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_thumb_star_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_thumb_star_s43.pt",
+      "checkpoint_sha256": "f2326ed5dffbaa22642d346b217281350cabae43d76406182a23905fc8c90132",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "c7b83c03b7220870b8476689d767727993ff3f668e766a156fffede91bf07852",
+      "normalized_probe_action_sha256": "cd75c8e9371f7b79a0cc19714b946a02c56983765560379424d73b8b03504a18",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_adjacent_chain_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_adjacent_chain_s43.pt",
+      "checkpoint_sha256": "2c2131152f2b15592d3a4540bf12afb1a27fc57ef333eb0909497f39837ea3fd",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "946ea4ea553289654644ef3d6a93339b90c23544a0753130d0d545beab671e13",
+      "normalized_probe_action_sha256": "99038b720d8bed784a2397fa0682dacec4099d840c9885b3290397f2ba453b34",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_no_comm_s43",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_no_comm_s43.pt",
+      "checkpoint_sha256": "9ee929b35eea2df88c05fa7ce7e48888a40a24ecdb4128d97eb1aed5ac9b2a09",
+      "task": "BlockRotateZ",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "d31e865c47ff88035b4b3e3a5debf38c3adef3e45db2af1d02663b0724dc1597",
+      "normalized_probe_action_sha256": "793a52d554fef5f70594c68f5e5c31c4249cadc1a7c918de0a32ff31f9ff26be",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_monolithic_mlp_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s44.pt",
+      "checkpoint_sha256": "5ba18da9a2acadbc4ab3d14afe2a9a0c929cbefe59e36d5c417e652bd96556ca",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "1eb3035e12e07428e0c460d170fbcbaa7724993160870a3bb72057c1adc998ca",
+      "normalized_probe_action_sha256": "5fe9b696575330effd45d4434025c9bde5f20c725b81b5276a61ca072571bcfd",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_full_graph_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_full_graph_s44.pt",
+      "checkpoint_sha256": "d3c28934388d5a313bb60c7ae7d563eebc7a4d1aa5bf24c7db433f62e962990f",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "73b3a716920da966476e9944237b33a86283eb005f2b8a108c317d40987bae42",
+      "normalized_probe_action_sha256": "3398057799108018123dc67c2dcfba1af915a5dface0667ca50375e731f18663",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_palm_star_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_palm_star_s44.pt",
+      "checkpoint_sha256": "6913d9851583cba797d1f6c0d8508f3a2af951cfedcb61967bfc656b036d0c51",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "2fc6cc06e1a4dc273ca653dbb83cbd020053c5a8e2d8ff43a418d517bd73944a",
+      "normalized_probe_action_sha256": "e8fb8e02b4244aa9e53f932413a8d6b0a6db990472e2ed6e96d7f09273f777d5",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_thumb_star_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_thumb_star_s44.pt",
+      "checkpoint_sha256": "ee9d2b1eee312ef94fbadca3d98a3e2f4d4ceff810bb348d0a6027b3e63c88ff",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "5a9e0d17b8f29cc1f8972ea467a4da031dcc73896e9fafdf1db1411a7c4a5d82",
+      "normalized_probe_action_sha256": "e03878d3442680b22700cba25cfc7e895150fe620768f4930e33bc263aab8720",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_adjacent_chain_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_adjacent_chain_s44.pt",
+      "checkpoint_sha256": "f581e9587b08f36828b1c8355c09f6b2dd17e589524fd89e42856d515d6d175f",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "ce8cc596a3b7f499845a9e11ab69a0fe478658c1246aa89a9c06701762001f0d",
+      "normalized_probe_action_sha256": "b3cf4ab2cbcc283da860381978739440359b7072f8c16b1371075fb126cd083c",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_touch_no_comm_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_touch_no_comm_s44.pt",
+      "checkpoint_sha256": "4c216748a94eefd13789300ad8fab5e4e431493e53ecb94b3439d9e656780bd0",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "aa574b46323a7d809f760a9168caa504ca0574648e603db7169f38520791f9a0",
+      "normalized_probe_action_sha256": "077127b347c961c3f480f4f17106105e1660e50a4a8448e24e8f07953884ead5",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_full_graph_s44",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_full_graph_s44.pt",
+      "checkpoint_sha256": "838f718a9febd03bafeda5e9d9f875e2af16b0be009d6bfb1dedba7b4c343209",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "36aa4352f5dc6f56ce54108cd1cac31771126cec74ebff133d4160828bbf0550",
+      "normalized_probe_action_sha256": "128a24777e8038c1696817b9c38c4a020db78254d0e3f60a949f8ee84e445d4b",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_palm_star_s44",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_palm_star_s44.pt",
+      "checkpoint_sha256": "71acb751e1c914cca42fe1411a90ce08535379a4f3ae6d986a725de8054c946d",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "4d8a7c7b27b54229fc4311cfd4b6a85ad828bf3f05fe9c79add4f26a55b9c647",
+      "normalized_probe_action_sha256": "bdc1dd3ef56947e8a63d6d50f58275130e82b373f9efb8e6febefb5154f29ec0",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_thumb_star_s44",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_thumb_star_s44.pt",
+      "checkpoint_sha256": "4cc7e1127a1149e6367c21d2918570571b5f67c0272b6e9c652f573f75cf05ce",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "b3d35c687adbe2c22db2f66742856c6e77bff41631464bc0db01f5a6662948a4",
+      "normalized_probe_action_sha256": "5cac422a53fda9a33818e78aba9dc03e76e33746b229d59ae19bf04b016c3c30",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_adjacent_chain_s44",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_adjacent_chain_s44.pt",
+      "checkpoint_sha256": "66c80324d96a82e4577c34e0ef4762e1e96fdda96970ddd2807f9f562ac7efd5",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "79450df839737e1928bccf485de89f7405a27138593e7ddef37917af65d05bfa",
+      "normalized_probe_action_sha256": "6257ece14449785d7dc555cb3bb1fe3e9d6dc34a1472dcd03da76ff412450c0f",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_hub_only_touch_no_comm_s44",
+      "checkpoint": "results/checkpoints/b3_block_hub_only_touch_no_comm_s44.pt",
+      "checkpoint_sha256": "2a4336f714c67375d31fb1935b20e43c6d00be9d79cd4c35932b758a0a2ad29d",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "a735346ec242b319cb9026f714ee812cc3877d515339a2626caf737639c41424",
+      "normalized_probe_action_sha256": "ea84decffcffd58f561b73fda0450c575053fd2199f35581b25f3db80f240bde",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_monolithic_mlp_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_monolithic_mlp_s44.pt",
+      "checkpoint_sha256": "af3ace237036a99280c9a026f9407401be05e455bb0321c2f7b95c429ee57a44",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "e2c18b2b54670eb7a846a94b54c396476526e89d17f8689ff2cc62f38ec88013",
+      "normalized_probe_action_sha256": "f260db12f133559fd9c3fa7de61689cc743695fb8435b8939ba9b869d77c219f",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_full_graph_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_full_graph_s44.pt",
+      "checkpoint_sha256": "43b72cf650b6deb658cb479735135deb9dd1fc0ee60c2a0f3403cd672a9e0ad6",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "fcfc4bbf5ff5db55b208f5fe8f23e8306c9c8840a0c5a05c110f3fa856c05ec4",
+      "normalized_probe_action_sha256": "b0b25641dbd8238b762bfe767d48e765d52d246936dd675aaf50342e37993660",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_palm_star_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_palm_star_s44.pt",
+      "checkpoint_sha256": "94b2cc9d2b634803a39da769be705b6a2aab73b7eaca4163f2dec933c4a76cf9",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "dc13e341318a12974fc61a2ae1a558246a555cde7ef4a991c2424c8f6481ad19",
+      "normalized_probe_action_sha256": "5257f7f6ee674afc264f8c9de10f25df9c40c83b82c101f87350c9ea14159585",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_thumb_star_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_thumb_star_s44.pt",
+      "checkpoint_sha256": "927f58ac9a655c501f1886956b782ce81a50d7836b8bb5736d98de688f3a9ff0",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "ed183a00b758c242053b603d3ba36ca7320a56d9359e07854f2867fa814d12c9",
+      "normalized_probe_action_sha256": "29e910a020ec32e16643c2edcbb6dcad3e1f601d01acb8a397d75bb9b091da19",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_adjacent_chain_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_adjacent_chain_s44.pt",
+      "checkpoint_sha256": "60700e6282a2633d7f6ca2feeeef94c57da93dba761aaf4969ae94553a42edc6",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "180d9172c775a7d42b4b188cf6145a556b319efd8faeef68d5030e6e60cd6463",
+      "normalized_probe_action_sha256": "e21dd3bc1d8d0a547b68e2f76a396eead2edc2807e85cef23bfe6c904d6a291a",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b3_block_shared_masked_no_comm_s44",
+      "checkpoint": "results/checkpoints/b3_block_shared_masked_no_comm_s44.pt",
+      "checkpoint_sha256": "ce468183bf6b52d4ba11cde0369dc60e3c4e029f33b43ebcedd7885c1f38fac7",
+      "task": "BlockRotateZ",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "feca79f170c308175b5e08bcaa21715992a6e08b4b21eb1edd7a96e07556e547",
+      "normalized_probe_action_sha256": "011e4c7c515c17a3516859ab06e71570e83b50459d25155015174115ef8cb62e",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_monolithic_mlp_s42",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s42.pt",
+      "checkpoint_sha256": "58aae730f505bcb13ae61394a341855b883f1f18a022a24da1cd7ebbf253b8ef",
+      "task": "EggRotate",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "2d5f461a049f4425c6acf861250f339baa0b1c9fb9b771d99c82f2b4a49a97a8",
+      "normalized_probe_action_sha256": "ef7f5103161685670bb5c96125f9e9284bbee7742d9d02b1b121ccf21a61434c",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_full_graph_s42",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_full_graph_s42.pt",
+      "checkpoint_sha256": "bfc071c2c67cad1550654680d59c88c2583e23dcdd12251aed815b481902dc73",
+      "task": "EggRotate",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "79acbb30c302fe4ea12876104a0ba37fc2297c25dbffd4f4d18e9ffe9e10bc57",
+      "normalized_probe_action_sha256": "665f54037d62155604cdeddcb493b906ffed9b775279680983a1c4703ea5f0a9",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_palm_star_s42",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_palm_star_s42.pt",
+      "checkpoint_sha256": "9449107748ab678ac84515318eadada8b1d0b1ce1d0beffaee3f8de76f8519bb",
+      "task": "EggRotate",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "2f3b8ac8c54f87f89c6f4c402b41afded838f6b9fe26e5c4d33475f442c4c291",
+      "normalized_probe_action_sha256": "3fdd456a5d763de3aa48b22064937dbed14a4b512ef59fe9edbe32f6d9839e1a",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_thumb_star_s42",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_thumb_star_s42.pt",
+      "checkpoint_sha256": "7915ad806dd2b50ee94eb8987b87df3f55e17e0319b05e9b49681eabf358f7ef",
+      "task": "EggRotate",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "9c85453023e7230db592ddc8d73da7bca217942bcb8acfec2e3a38e70b0d3dbc",
+      "normalized_probe_action_sha256": "c8c5e2fefc9e7024af93d23a8dbf247abe4a23459863081da1ccd764ad0568e7",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_adjacent_chain_s42",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_adjacent_chain_s42.pt",
+      "checkpoint_sha256": "8b4c377a9b3b3835b181d2b1b01e67fcee4359d0d621aa71bc01096a36f60265",
+      "task": "EggRotate",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "a94eb4ad03fd9867dcb172a72ec1ec7c5b20497e85ebdc47a6c413c40c892749",
+      "normalized_probe_action_sha256": "ab709c9a18b353aacdf6d0d9b94b1571944fade198dc782f2f5f124145a389a2",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_no_comm_s42",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_no_comm_s42.pt",
+      "checkpoint_sha256": "4e2b6eeafd952ef4ea5ecdad94b2759b07e7d9ffc96d5369480f59ec8294be40",
+      "task": "EggRotate",
+      "seed": 42,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "0041d7f947fe1ed9384b56dd84bc9ae5ae100327be8d07f84b96c1c8ecb5c86e",
+      "normalized_probe_action_sha256": "9dd4f5e5f90af7f3c7ee0fe3d0db2abd5f68895419275cf6a0c63fe32ba49cdf",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_monolithic_mlp_s43",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s43.pt",
+      "checkpoint_sha256": "4de01f688d010d9b7929a14732365635c839504ea3563f0289dc52a3615ff79e",
+      "task": "EggRotate",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "686c26470e4c59058e3c6c223e94235dfb32f10a36fbf9853b759cb586f214a0",
+      "normalized_probe_action_sha256": "82eac32269d9b765f4780438a67784c471ede8e4251ab9fed7dbf9179147b8ef",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_full_graph_s43",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_full_graph_s43.pt",
+      "checkpoint_sha256": "c9eeab7dde94dab7fb73f5f79cbc32d69bfa562d6438bfef19fab778f7d9de9f",
+      "task": "EggRotate",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "992bd26e75addc98b597e9a5afb601b04c5b56dddef8aa330831f2588012af9b",
+      "normalized_probe_action_sha256": "8c0d2d3b17bd40c9c7d36c6ac8c05029c12aa4f4aef72d659339bba4d2a71e0d",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_palm_star_s43",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_palm_star_s43.pt",
+      "checkpoint_sha256": "2dc98351cd341ffd22922919db736a3bc589502b72fdebc3bda3718e43078037",
+      "task": "EggRotate",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "13e690982298cc1d2f28dc0508838a825ca03499653ce07d41bce03be859a235",
+      "normalized_probe_action_sha256": "cb16be3d1dea1a941b2d265b1311a6e819d9d3f0fd4f7897ea8afa18a8fc246b",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_thumb_star_s43",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_thumb_star_s43.pt",
+      "checkpoint_sha256": "c7c8f6167cd2f2c70e970790c30abd2a9aae4dfd1ded9c3b3f5f1a4f8a2625ae",
+      "task": "EggRotate",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "72e6b351b03c36f377dd1462fde614b59b4d89e548cdeb623a8710165b831579",
+      "normalized_probe_action_sha256": "93476c6360cf6f4500c946096d3ab7f505acf74134912e505280f0ad0a297b4a",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_adjacent_chain_s43",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_adjacent_chain_s43.pt",
+      "checkpoint_sha256": "e8dca4074967f5608273365b9d50ca7f384451f53bc9d4b290af82d0fc96fb0e",
+      "task": "EggRotate",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "b9c04684b85eedb48fda5a65fc8f214db4869baf6f1bcb2a955bc3cca203b483",
+      "normalized_probe_action_sha256": "a965715e619d196ef10822b750f2415fdfc9e6c879630d5cfd2394a365b41409",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_no_comm_s43",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_no_comm_s43.pt",
+      "checkpoint_sha256": "d4be9663acb384471fd33e43d63eeb6fdd6b744d683a761a0ce2a745fc6c395d",
+      "task": "EggRotate",
+      "seed": 43,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "edb889b633dde80af9c65114a90700676331b03c50786e580d0a5bad2f30c0bd",
+      "normalized_probe_action_sha256": "5b765f1145981203fded50fcc63b19ef76940d3e90a471aa666379e8db211364",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_monolithic_mlp_s44",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s44.pt",
+      "checkpoint_sha256": "8123ae3b353237cbbbe2f286c2e105c4a6c1e360ebf1033985cc0898edfafa59",
+      "task": "EggRotate",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "c1af481d9b44aac28a2512c99d7f5bd7717ab3e6650d90650db9579b69d210a0",
+      "normalized_probe_action_sha256": "48d2e3fb948341746efe1616796b26498ca9016c2f840407b250ad65be086739",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_full_graph_s44",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_full_graph_s44.pt",
+      "checkpoint_sha256": "c93bc86788590565a08be530bd2c0c9ff37eb7a3356b0106ea5f1fb44bd5a751",
+      "task": "EggRotate",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "d92e806646012d79119e52cfdaf6a75eff5dd7d13922a5ab5debd5f1d89875ad",
+      "normalized_probe_action_sha256": "9151e4f7b8a3df3f2af4d46c88e5d3ccafc06a1cbeb36ae4a063d5fea1f5ae7a",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_palm_star_s44",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_palm_star_s44.pt",
+      "checkpoint_sha256": "162457ff02a9a4461e74e6fe075db4a0a302806faeb91949d76a3ee4d5ce87be",
+      "task": "EggRotate",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "1477ee9362b5ce0cfd166066afb7514e9159080575a66a176230ddbc403a576a",
+      "normalized_probe_action_sha256": "3f1b78f8148f3fcc8287982fc1ed39409fdbf887f489f4d4a7ca750586c97610",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_thumb_star_s44",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_thumb_star_s44.pt",
+      "checkpoint_sha256": "e7231671cc5370336d75ee753b2b0caaf485fcc025171df1af1bf1d8584413d1",
+      "task": "EggRotate",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "bce8a93cdce443c19900206b4715d3cd68eecf189c37297f7efd7cd089a5303d",
+      "normalized_probe_action_sha256": "fd848794a0efbd28493beed1e09affa116b333bbccf8d28e6eb7f1dfa469922b",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_adjacent_chain_s44",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_adjacent_chain_s44.pt",
+      "checkpoint_sha256": "1108dcbcd97bd8edd823019735bbc5e465f886cbacee22d5228eae35c3849987",
+      "task": "EggRotate",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "a0c8592fca802d8048b8d7cf923c36e0208cb99e161d3a5c8c946b987fa5ab70",
+      "normalized_probe_action_sha256": "3877fca8f85bbee6de694ff08a4e95b26106d97eb92bb87bf4cdf61ec2488ef6",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    },
+    {
+      "run_name": "b4_egg_shared_touch_no_comm_s44",
+      "checkpoint": "results/checkpoints/b4_egg_shared_touch_no_comm_s44.pt",
+      "checkpoint_sha256": "68405fdb05e1bbb9e9ee1bf5da00750e8a0b731ce0c497d631d872adc37d8b9f",
+      "task": "EggRotate",
+      "seed": 44,
+      "steps": 1000000,
+      "updates": 123800,
+      "healthy_action_sha256": "fc5ab9eeb0671a1ef7ddf626696434ef0a53a360e61f2a0674784db2b86a686c",
+      "normalized_probe_action_sha256": "ae56e06104466a1d1ff10f2f46555625e64a09b21e3e97075a93b05471137f14",
+      "healthy_action_shape": [
+        80,
+        20
+      ],
+      "normalized_probe_action_shape": [
+        32,
+        20
+      ]
+    }
+  ]
+}
