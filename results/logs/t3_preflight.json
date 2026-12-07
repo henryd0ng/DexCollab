@@ -1,0 +1,92 @@
+{
+  "new_environment_steps": 0,
+  "reused_for_student_training": false,
+  "archive": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s42_retry1.trajectories.npz",
+  "archive_sha256": "9f5e6ebf36ed8552933fba416bd0034b65741bfc2bd84d94f7d402ed946b87e5",
+  "batch_sha256": "e002a482fd23cb3379c4bec61569e52ecd45e1d3eb8f0e09d767ab3ae43d7419",
+  "batch_size": 256,
+  "warmup_updates": 8,
+  "timed_updates": 64,
+  "cpu_threads": 1,
+  "teacher_seed": 42,
+  "student_initialization_seed": 42,
+  "measurements": [
+    {
+      "device": "cpu",
+      "model": "palm_star",
+      "updates_per_second": 69.41283328579911,
+      "timed_seconds": 0.9220197040003768,
+      "cuda_graph": false,
+      "final_metrics": {
+        "critic_loss": 0.010850109159946442,
+        "actor_loss": 0.07543321698904037,
+        "alpha_loss": -113.76292419433594,
+        "alpha": 0.019566938281059265,
+        "q_mean": -0.1340366154909134,
+        "entropy": 8.918508529663086,
+        "distill_kl": 1.301329255104065,
+        "distill_weight": 0.09799999743700027,
+        "distill_weighted_kl": 0.1275302618741989,
+        "sac_actor_loss": -0.05209704488515854
+      }
+    },
+    {
+      "device": "cpu",
+      "model": "full_graph",
+      "updates_per_second": 68.39825345186226,
+      "timed_seconds": 0.9356964070002505,
+      "cuda_graph": false,
+      "final_metrics": {
+        "critic_loss": 0.010833557695150375,
+        "actor_loss": 0.07821282744407654,
+        "alpha_loss": -113.24296569824219,
+        "alpha": 0.01956697180867195,
+        "q_mean": -0.13668695092201233,
+        "entropy": 8.786346435546875,
+        "distill_kl": 1.2724846601486206,
+        "distill_weight": 0.09799999743700027,
+        "distill_weighted_kl": 0.12470349669456482,
+        "sac_actor_loss": -0.04649066925048828
+      }
+    },
+    {
+      "device": "cuda",
+      "model": "palm_star",
+      "updates_per_second": 1129.3867853253992,
+      "timed_seconds": 0.05666792000010901,
+      "cuda_graph": true,
+      "final_metrics": {
+        "critic_loss": 0.013415580615401268,
+        "actor_loss": 0.07940763235092163,
+        "alpha_loss": -113.79631042480469,
+        "alpha": 0.019567349925637245,
+        "q_mean": -0.1253228336572647,
+        "entropy": 8.927148818969727,
+        "distill_kl": 1.3025773763656616,
+        "distill_weight": 0.09799999743700027,
+        "distill_weighted_kl": 0.1276525855064392,
+        "sac_actor_loss": -0.04824494943022728
+      }
+    },
+    {
+      "device": "cuda",
+      "model": "full_graph",
+      "updates_per_second": 1138.242443753306,
+      "timed_seconds": 0.05622703700009879,
+      "cuda_graph": true,
+      "final_metrics": {
+        "critic_loss": 0.013450474478304386,
+        "actor_loss": 0.08338133990764618,
+        "alpha_loss": -113.44967651367188,
+        "alpha": 0.019567424431443214,
+        "q_mean": -0.12970876693725586,
+        "entropy": 8.839061737060547,
+        "distill_kl": 1.2733662128448486,
+        "distill_weight": 0.09799999743700027,
+        "distill_weighted_kl": 0.12478988617658615,
+        "sac_actor_loss": -0.04140854254364967
+      }
+    }
+  ],
+  "scope": "Device-resident real healthy HER batch; unchanged T2 learner, KL0.1 at step10000, no spectral constraint; learners discarded"
+}

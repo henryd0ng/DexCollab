@@ -1,0 +1,282 @@
+{
+  "sources": {
+    "results/logs/t1_jacobian_topology.json": "c6683cac1664f98bc3d500cc9a355cef04c3e68d77b6d2434441bfc8ba41ecd5",
+    "results/logs/b5_reevaluation.json": "a112f40c2e6151bd93a8ce33e4d9d8f72c7d19b99d257305b89203ddedecd2fe"
+  },
+  "panels": [
+    {
+      "task": "BlockRotateZ",
+      "rho": -0.8999999999999998,
+      "points": [
+        {
+          "model": "full_graph",
+          "cut_energy": 0.0,
+          "cut_l1": 0.0,
+          "success": {
+            "values": [
+              0.76,
+              0.78,
+              0.79
+            ],
+            "mean": 0.7766666666666667,
+            "sd": 0.01527525231651948
+          }
+        },
+        {
+          "model": "palm_star",
+          "cut_energy": 7.047715734183672,
+          "cut_l1": 11.65960504391353,
+          "success": {
+            "values": [
+              0.72,
+              0.71,
+              0.64
+            ],
+            "mean": 0.69,
+            "sd": 0.04358898943540671
+          }
+        },
+        {
+          "model": "thumb_star",
+          "cut_energy": 8.14683652737724,
+          "cut_l1": 12.088416377355648,
+          "success": {
+            "values": [
+              0.71,
+              0.77,
+              0.67
+            ],
+            "mean": 0.7166666666666667,
+            "sd": 0.05033222956847166
+          }
+        },
+        {
+          "model": "adjacent_chain",
+          "cut_energy": 9.342413631793992,
+          "cut_l1": 13.086680368669777,
+          "success": {
+            "values": [
+              0.59,
+              0.6,
+              0.64
+            ],
+            "mean": 0.61,
+            "sd": 0.02645751311064593
+          }
+        },
+        {
+          "model": "no_comm",
+          "cut_energy": 13.610984583150689,
+          "cut_l1": 19.215884025882737,
+          "success": {
+            "values": [
+              0.57,
+              0.7,
+              0.55
+            ],
+            "mean": 0.6066666666666667,
+            "sd": 0.08144527815247074
+          }
+        }
+      ],
+      "mst": {
+        "edges": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "named_edges": [
+          [
+            "thumb",
+            "palm_wrist"
+          ],
+          [
+            "ff",
+            "palm_wrist"
+          ],
+          [
+            "mf",
+            "palm_wrist"
+          ],
+          [
+            "rf",
+            "palm_wrist"
+          ],
+          [
+            "lf",
+            "palm_wrist"
+          ]
+        ],
+        "l2": 7.047715734183672,
+        "l1": 11.65960504391353,
+        "undirected_edges": 5,
+        "scalars_per_step": 160
+      }
+    },
+    {
+      "task": "EggRotate",
+      "rho": -0.9999999999999999,
+      "points": [
+        {
+          "model": "full_graph",
+          "cut_energy": 0.0,
+          "cut_l1": 0.0,
+          "success": {
+            "values": [
+              0.91,
+              0.88,
+              0.93
+            ],
+            "mean": 0.9066666666666667,
+            "sd": 0.025166114784235857
+          }
+        },
+        {
+          "model": "palm_star",
+          "cut_energy": 7.518048913245685,
+          "cut_l1": 11.887180262900598,
+          "success": {
+            "values": [
+              0.83,
+              0.82,
+              0.81
+            ],
+            "mean": 0.82,
+            "sd": 0.009999999999999953
+          }
+        },
+        {
+          "model": "thumb_star",
+          "cut_energy": 9.111134921499866,
+          "cut_l1": 12.292266207323877,
+          "success": {
+            "values": [
+              0.78,
+              0.72,
+              0.84
+            ],
+            "mean": 0.7799999999999999,
+            "sd": 0.06
+          }
+        },
+        {
+          "model": "adjacent_chain",
+          "cut_energy": 10.972026889351499,
+          "cut_l1": 13.763431855451126,
+          "success": {
+            "values": [
+              0.67,
+              0.69,
+              0.69
+            ],
+            "mean": 0.6833333333333332,
+            "sd": 0.011547005383792462
+          }
+        },
+        {
+          "model": "no_comm",
+          "cut_energy": 15.859175222065259,
+          "cut_l1": 20.140049667369542,
+          "success": {
+            "values": [
+              0.37,
+              0.49,
+              0.48
+            ],
+            "mean": 0.4466666666666666,
+            "sd": 0.06658328118479392
+          }
+        }
+      ],
+      "mst": {
+        "edges": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "named_edges": [
+          [
+            "thumb",
+            "palm_wrist"
+          ],
+          [
+            "ff",
+            "palm_wrist"
+          ],
+          [
+            "mf",
+            "palm_wrist"
+          ],
+          [
+            "rf",
+            "palm_wrist"
+          ],
+          [
+            "lf",
+            "palm_wrist"
+          ]
+        ],
+        "l2": 7.518048913245685,
+        "l1": 11.887180262900598,
+        "undirected_edges": 5,
+        "scalars_per_step": 160
+      }
+    }
+  ],
+  "figure": {
+    "outputs": {
+      "png": {
+        "path": "results/figures/fig6_theory_cut_alignment.png",
+        "sha256": "fc19475e8b72e83b520a96a1242d6a05e92476ba226a35def66d088adb5fa8bb"
+      },
+      "pdf": {
+        "path": "results/figures/fig6_theory_cut_alignment.pdf",
+        "sha256": "3895b57d051f1c0264e5a14237ffb9a3f35ea4e5964fff439a5bb6120daf5137"
+      }
+    },
+    "pdf_pages": 1,
+    "png_size_pixels": [
+      3540,
+      1740
+    ],
+    "png_dpi": [
+      299.9994,
+      299.9994
+    ],
+    "inspection_preview": "tmp/pdfs/t3_fig6_theory_cut_alignment.png"
+  }
+}

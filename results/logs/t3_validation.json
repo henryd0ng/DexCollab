@@ -1,0 +1,5110 @@
+{
+  "complete": true,
+  "validation_code_sha256": "4184bbbf7080f8f8ba0dcd7f29eab1309af4495f46d122dfda546ad08fbafa9a",
+  "source_sha256": {
+    "results/logs/t3_training_manifest.json": "1aec3cc8060551a86c876af785acfe4e8f8d6e4134f5fbaa4c553c29391ed23d",
+    "results/logs/t3_matrix.json": "8309fdb72c79282c30c7df9fbd43524c3a5ba709c87b152ffd9a84120018341b",
+    "results/logs/t3_fault_tolerance.json": "d8b1d692a830468275e67830078e6b4c44da74ea26e438313fe0dd021397b28d",
+    "results/logs/t3_figures.json": "34ac74cedd45362c2213fb4e2837879f788f4205cee19300a54c0e0d30decd26",
+    "results/logs/t3_protected_files.json": "3a26c2161108a3b7e19206685303fb087cd60e55dc3d86bd50e45e2d53e03147",
+    "results/logs/t3_visual_review.json": "cf2ea87aea9cc321355d04def87d5bbf4578f3a1eb2a73d256a63aa84eca4b61",
+    "results/logs/t1_phase1_fingerprints.json": "a8e1635021b29071d3d9cbf27d113e9e5f9c856af7ce4a7aab078c988447d2ad"
+  },
+  "phase1_checkpoint_fingerprints_verified": 72,
+  "protected_file_hashes_verified": 383,
+  "physics": [
+    {
+      "task": "BlockRotateZ",
+      "hz": 25.0,
+      "physics_dt": 0.002,
+      "substeps": 20,
+      "horizon": 100
+    },
+    {
+      "task": "EggRotate",
+      "hz": 25.0,
+      "physics_dt": 0.002,
+      "substeps": 20,
+      "horizon": 100
+    }
+  ],
+  "new_environment_transitions": 0,
+  "training_runs_verified": 15,
+  "new_training_runs": 13,
+  "unchanged_t2_reuses": 2,
+  "healthy_b5_runs_verified": 51,
+  "b4_fault_panels_verified": 21,
+  "b4_modes_per_actor": 30,
+  "healthy_first_seed": 420000000,
+  "fault_first_seed": 240000000,
+  "students": [
+    {
+      "cell_id": "t3_block_palm_star_distill_s42",
+      "checkpoint": "results/checkpoints/t2_block_mst_distill_s42.pt",
+      "checkpoint_sha256": "8694919214081443a77a99cc88714a6819ccf2d70c4ec610a63d79ddaed96fce",
+      "teacher_checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s42_retry1.pt",
+      "teacher_sha256": "f2508aa25798d65afdf9916d883605077d615669e3c79e6da174a5a8dc41d354",
+      "reused_training": true,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_block_palm_star_distill_s43",
+      "checkpoint": "results/checkpoints/t3_block_palm_star_distill_s43.pt",
+      "checkpoint_sha256": "0b72328e17379d9bbe5db00c275184a58f98075fc49e45f7c4d6f243680d1f45",
+      "teacher_checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s43.pt",
+      "teacher_sha256": "b9210bab982a523e15702ff999bca10391ca691ea50c11819cedabc8411bc676",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_block_palm_star_distill_s44",
+      "checkpoint": "results/checkpoints/t3_block_palm_star_distill_s44.pt",
+      "checkpoint_sha256": "c3f0d897827df6c8de81c512fb2abeed0db719acbb7bd3c13af4c8873eaa93cd",
+      "teacher_checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s44.pt",
+      "teacher_sha256": "5ba18da9a2acadbc4ab3d14afe2a9a0c929cbefe59e36d5c417e652bd96556ca",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_block_thumb_star_distill_s42",
+      "checkpoint": "results/checkpoints/t2_block_thumb_distill_s42.pt",
+      "checkpoint_sha256": "2b787232b306cc3d123a1b84d14ec18f30a0672cb4d985dcb731f36830685eae",
+      "teacher_checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s42_retry1.pt",
+      "teacher_sha256": "f2508aa25798d65afdf9916d883605077d615669e3c79e6da174a5a8dc41d354",
+      "reused_training": true,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_block_thumb_star_distill_s43",
+      "checkpoint": "results/checkpoints/t3_block_thumb_star_distill_s43.pt",
+      "checkpoint_sha256": "e7d974639f74c94e10e05bb27d7a74c8e61df974c754f98904af633b66939c86",
+      "teacher_checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s43.pt",
+      "teacher_sha256": "b9210bab982a523e15702ff999bca10391ca691ea50c11819cedabc8411bc676",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_block_thumb_star_distill_s44",
+      "checkpoint": "results/checkpoints/t3_block_thumb_star_distill_s44.pt",
+      "checkpoint_sha256": "49c70c3f306051eecfe2e23192d3c6ed5445735f29d5d864a22dcc617d92ecfb",
+      "teacher_checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s44.pt",
+      "teacher_sha256": "5ba18da9a2acadbc4ab3d14afe2a9a0c929cbefe59e36d5c417e652bd96556ca",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_block_full_graph_distill_s42",
+      "checkpoint": "results/checkpoints/t3_block_full_graph_distill_s42.pt",
+      "checkpoint_sha256": "03a9fcaf90da7a4545cebe9629264563cc4356cdc05f7e18d5f21b710ac1e2d6",
+      "teacher_checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s42_retry1.pt",
+      "teacher_sha256": "f2508aa25798d65afdf9916d883605077d615669e3c79e6da174a5a8dc41d354",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_block_full_graph_distill_s43",
+      "checkpoint": "results/checkpoints/t3_block_full_graph_distill_s43.pt",
+      "checkpoint_sha256": "8f0cf79113e3ff33b08013d9fea9dc4af85f2122410e0aea63b144aff6a7c811",
+      "teacher_checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s43.pt",
+      "teacher_sha256": "b9210bab982a523e15702ff999bca10391ca691ea50c11819cedabc8411bc676",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_block_full_graph_distill_s44",
+      "checkpoint": "results/checkpoints/t3_block_full_graph_distill_s44.pt",
+      "checkpoint_sha256": "b96bb0806b22894bd7da76a31dd6edabdb6693e18178331bef5e858a3ecee528",
+      "teacher_checkpoint": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s44.pt",
+      "teacher_sha256": "5ba18da9a2acadbc4ab3d14afe2a9a0c929cbefe59e36d5c417e652bd96556ca",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_egg_palm_star_distill_s42",
+      "checkpoint": "results/checkpoints/t3_egg_palm_star_distill_s42.pt",
+      "checkpoint_sha256": "43e702c382736ddfd7403f66e4059e9312ad6b226cf87fb8440cdc608c4cc3e3",
+      "teacher_checkpoint": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s42.pt",
+      "teacher_sha256": "58aae730f505bcb13ae61394a341855b883f1f18a022a24da1cd7ebbf253b8ef",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_egg_palm_star_distill_s43",
+      "checkpoint": "results/checkpoints/t3_egg_palm_star_distill_s43.pt",
+      "checkpoint_sha256": "b45ec95294296fa7c00a04600a0492d1d98f1e0cf931600eb9ab52a7b965677d",
+      "teacher_checkpoint": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s43.pt",
+      "teacher_sha256": "4de01f688d010d9b7929a14732365635c839504ea3563f0289dc52a3615ff79e",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_egg_palm_star_distill_s44",
+      "checkpoint": "results/checkpoints/t3_egg_palm_star_distill_s44.pt",
+      "checkpoint_sha256": "69280e52174f4bb575474f7e136f388149af5a1d908bfd53361fa37a4077f8c9",
+      "teacher_checkpoint": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s44.pt",
+      "teacher_sha256": "8123ae3b353237cbbbe2f286c2e105c4a6c1e360ebf1033985cc0898edfafa59",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_egg_thumb_star_distill_s42",
+      "checkpoint": "results/checkpoints/t3_egg_thumb_star_distill_s42.pt",
+      "checkpoint_sha256": "8a06ba880b226c1263e158992175d7e1407ed696ff75efad36386bc6e879fd10",
+      "teacher_checkpoint": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s42.pt",
+      "teacher_sha256": "58aae730f505bcb13ae61394a341855b883f1f18a022a24da1cd7ebbf253b8ef",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_egg_thumb_star_distill_s43",
+      "checkpoint": "results/checkpoints/t3_egg_thumb_star_distill_s43.pt",
+      "checkpoint_sha256": "36e1a0fe97a791864e0267f0b81fea3d304e7cd22e71b27d60292dd2aba20781",
+      "teacher_checkpoint": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s43.pt",
+      "teacher_sha256": "4de01f688d010d9b7929a14732365635c839504ea3563f0289dc52a3615ff79e",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    },
+    {
+      "cell_id": "t3_egg_thumb_star_distill_s44",
+      "checkpoint": "results/checkpoints/t3_egg_thumb_star_distill_s44.pt",
+      "checkpoint_sha256": "3651e0d85a4c10da731b3a1018da6d0e6fa538b9e4daa210d1ed1bfa24cc3fdc",
+      "teacher_checkpoint": "results/checkpoints/b4_egg_shared_touch_monolithic_mlp_s44.pt",
+      "teacher_sha256": "8123ae3b353237cbbbe2f286c2e105c4a6c1e360ebf1033985cc0898edfafa59",
+      "reused_training": false,
+      "steps": 1000000,
+      "updates": 123800,
+      "eval_steps": 215000,
+      "post_annealing_validation_points": 21
+    }
+  ],
+  "actors": [
+    {
+      "run_id": "phase1_block_monolithic_mlp_s42",
+      "checkpoint_sha256": "f2508aa25798d65afdf9916d883605077d615669e3c79e6da174a5a8dc41d354",
+      "actual_edges": null,
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": null,
+      "counts": {
+        "nodes": {
+          "monolithic": {
+            "parameters": 184104,
+            "useful_parameters": 184104,
+            "deterministic_flops": 356352,
+            "stochastic_flops": 366592,
+            "useful_deterministic_flops": 356352,
+            "useful_stochastic_flops": 366592
+          }
+        },
+        "total_parameters": 184104,
+        "useful_parameters": 184104,
+        "undirected_edges": 0,
+        "message_rounds": 0,
+        "msg_dim": 0,
+        "deterministic_flops": 356352,
+        "stochastic_flops": 366592,
+        "useful_deterministic_flops": 356352,
+        "useful_stochastic_flops": 366592,
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "max_node_parameters": 184104,
+        "max_node_deterministic_flops": 356352,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_full_graph_s42",
+      "checkpoint_sha256": "e2fff45facb3bc623c42bad9b15d01f4388114098fa1dd48d54ea63c10a877fb",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 480,
+        "communication_bits": 15360,
+        "undirected_edges": 15,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 12000,
+        "communication_bits_per_s": 384000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_palm_star_s42",
+      "checkpoint_sha256": "67346e99ed60184438952a2a2f9c5ddc54f959a8de3877c37d0cea8bc24859d7",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_thumb_star_s42",
+      "checkpoint_sha256": "093679285ae61c7be177d688ae0f7cbd493c2b5d26811668558d1bf71519e09f",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_adjacent_chain_s42",
+      "checkpoint_sha256": "191935e72cadd3dc56aa3d032c0888df387a6945f363da5e51a38df8bb0f6331",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_no_comm_s42",
+      "checkpoint_sha256": "0f2769c13f94cbf38667c96639600214b35727a74384187ff6bb50e8044feb0a",
+      "actual_edges": [],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 137472,
+        "stochastic_flops": 141312,
+        "useful_deterministic_flops": 132608,
+        "useful_stochastic_flops": 135168,
+        "useful_parameters": 68776,
+        "total_parameters": 71868,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22528,
+            "useful_stochastic_flops": 23168,
+            "useful_parameters": 11786
+          },
+          "ff": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "mf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "rf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "lf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22784,
+            "useful_stochastic_flops": 23296,
+            "useful_parameters": 11848
+          },
+          "palm_wrist": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 20480,
+            "useful_stochastic_flops": 20736,
+            "useful_parameters": 10564
+          }
+        },
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "undirected_edges": 0,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 11978,
+        "max_node_deterministic_flops": 22912,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_monolithic_mlp_s43",
+      "checkpoint_sha256": "b9210bab982a523e15702ff999bca10391ca691ea50c11819cedabc8411bc676",
+      "actual_edges": null,
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": null,
+      "counts": {
+        "nodes": {
+          "monolithic": {
+            "parameters": 184104,
+            "useful_parameters": 184104,
+            "deterministic_flops": 356352,
+            "stochastic_flops": 366592,
+            "useful_deterministic_flops": 356352,
+            "useful_stochastic_flops": 366592
+          }
+        },
+        "total_parameters": 184104,
+        "useful_parameters": 184104,
+        "undirected_edges": 0,
+        "message_rounds": 0,
+        "msg_dim": 0,
+        "deterministic_flops": 356352,
+        "stochastic_flops": 366592,
+        "useful_deterministic_flops": 356352,
+        "useful_stochastic_flops": 366592,
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "max_node_parameters": 184104,
+        "max_node_deterministic_flops": 356352,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_full_graph_s43",
+      "checkpoint_sha256": "5c80ec35dfe9cb700e39149bf917c6e6e058253efa6711b44f8f3e96c2e8c611",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 480,
+        "communication_bits": 15360,
+        "undirected_edges": 15,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 12000,
+        "communication_bits_per_s": 384000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_palm_star_s43",
+      "checkpoint_sha256": "b8acd7c127ff2f4d0094a73fb8efacec895347c7faa79f822e913d1dca18fc8e",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_thumb_star_s43",
+      "checkpoint_sha256": "dce923135e222675b109fdc9d369705c3bc3b99d2349aaf69a19a0bd69dc85cc",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_adjacent_chain_s43",
+      "checkpoint_sha256": "17843a3685a4e0d5258eeb2c97160da6d60d43e84dbed944ee567feb4c45f8eb",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_no_comm_s43",
+      "checkpoint_sha256": "8b0e3098e3238b22a2f74597afd9717832b7e85425f719824b3ae83e3daf1e28",
+      "actual_edges": [],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 137472,
+        "stochastic_flops": 141312,
+        "useful_deterministic_flops": 132608,
+        "useful_stochastic_flops": 135168,
+        "useful_parameters": 68776,
+        "total_parameters": 71868,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22528,
+            "useful_stochastic_flops": 23168,
+            "useful_parameters": 11786
+          },
+          "ff": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "mf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "rf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "lf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22784,
+            "useful_stochastic_flops": 23296,
+            "useful_parameters": 11848
+          },
+          "palm_wrist": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 20480,
+            "useful_stochastic_flops": 20736,
+            "useful_parameters": 10564
+          }
+        },
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "undirected_edges": 0,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 11978,
+        "max_node_deterministic_flops": 22912,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_monolithic_mlp_s44",
+      "checkpoint_sha256": "5ba18da9a2acadbc4ab3d14afe2a9a0c929cbefe59e36d5c417e652bd96556ca",
+      "actual_edges": null,
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": null,
+      "counts": {
+        "nodes": {
+          "monolithic": {
+            "parameters": 184104,
+            "useful_parameters": 184104,
+            "deterministic_flops": 356352,
+            "stochastic_flops": 366592,
+            "useful_deterministic_flops": 356352,
+            "useful_stochastic_flops": 366592
+          }
+        },
+        "total_parameters": 184104,
+        "useful_parameters": 184104,
+        "undirected_edges": 0,
+        "message_rounds": 0,
+        "msg_dim": 0,
+        "deterministic_flops": 356352,
+        "stochastic_flops": 366592,
+        "useful_deterministic_flops": 356352,
+        "useful_stochastic_flops": 366592,
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "max_node_parameters": 184104,
+        "max_node_deterministic_flops": 356352,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_full_graph_s44",
+      "checkpoint_sha256": "d3c28934388d5a313bb60c7ae7d563eebc7a4d1aa5bf24c7db433f62e962990f",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 480,
+        "communication_bits": 15360,
+        "undirected_edges": 15,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 12000,
+        "communication_bits_per_s": 384000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_palm_star_s44",
+      "checkpoint_sha256": "6913d9851583cba797d1f6c0d8508f3a2af951cfedcb61967bfc656b036d0c51",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_thumb_star_s44",
+      "checkpoint_sha256": "ee9d2b1eee312ef94fbadca3d98a3e2f4d4ceff810bb348d0a6027b3e63c88ff",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_adjacent_chain_s44",
+      "checkpoint_sha256": "f581e9587b08f36828b1c8355c09f6b2dd17e589524fd89e42856d515d6d175f",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_block_no_comm_s44",
+      "checkpoint_sha256": "4c216748a94eefd13789300ad8fab5e4e431493e53ecb94b3439d9e656780bd0",
+      "actual_edges": [],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 137472,
+        "stochastic_flops": 141312,
+        "useful_deterministic_flops": 132608,
+        "useful_stochastic_flops": 135168,
+        "useful_parameters": 68776,
+        "total_parameters": 71868,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22528,
+            "useful_stochastic_flops": 23168,
+            "useful_parameters": 11786
+          },
+          "ff": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "mf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "rf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "lf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22784,
+            "useful_stochastic_flops": 23296,
+            "useful_parameters": 11848
+          },
+          "palm_wrist": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 20480,
+            "useful_stochastic_flops": 20736,
+            "useful_parameters": 10564
+          }
+        },
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "undirected_edges": 0,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 11978,
+        "max_node_deterministic_flops": 22912,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_monolithic_mlp_s42",
+      "checkpoint_sha256": "58aae730f505bcb13ae61394a341855b883f1f18a022a24da1cd7ebbf253b8ef",
+      "actual_edges": null,
+      "autodiff_states": 0,
+      "forbidden_blocks_exact_zero": null,
+      "counts": {
+        "nodes": {
+          "monolithic": {
+            "parameters": 184104,
+            "useful_parameters": 184104,
+            "deterministic_flops": 356352,
+            "stochastic_flops": 366592,
+            "useful_deterministic_flops": 356352,
+            "useful_stochastic_flops": 366592
+          }
+        },
+        "total_parameters": 184104,
+        "useful_parameters": 184104,
+        "undirected_edges": 0,
+        "message_rounds": 0,
+        "msg_dim": 0,
+        "deterministic_flops": 356352,
+        "stochastic_flops": 366592,
+        "useful_deterministic_flops": 356352,
+        "useful_stochastic_flops": 366592,
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "max_node_parameters": 184104,
+        "max_node_deterministic_flops": 356352,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_full_graph_s42",
+      "checkpoint_sha256": "bfc071c2c67cad1550654680d59c88c2583e23dcdd12251aed815b481902dc73",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 480,
+        "communication_bits": 15360,
+        "undirected_edges": 15,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 12000,
+        "communication_bits_per_s": 384000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_palm_star_s42",
+      "checkpoint_sha256": "9449107748ab678ac84515318eadada8b1d0b1ce1d0beffaee3f8de76f8519bb",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_thumb_star_s42",
+      "checkpoint_sha256": "7915ad806dd2b50ee94eb8987b87df3f55e17e0319b05e9b49681eabf358f7ef",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_adjacent_chain_s42",
+      "checkpoint_sha256": "8b4c377a9b3b3835b181d2b1b01e67fcee4359d0d621aa71bc01096a36f60265",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_no_comm_s42",
+      "checkpoint_sha256": "4e2b6eeafd952ef4ea5ecdad94b2759b07e7d9ffc96d5369480f59ec8294be40",
+      "actual_edges": [],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 137472,
+        "stochastic_flops": 141312,
+        "useful_deterministic_flops": 132608,
+        "useful_stochastic_flops": 135168,
+        "useful_parameters": 68776,
+        "total_parameters": 71868,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22528,
+            "useful_stochastic_flops": 23168,
+            "useful_parameters": 11786
+          },
+          "ff": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "mf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "rf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "lf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22784,
+            "useful_stochastic_flops": 23296,
+            "useful_parameters": 11848
+          },
+          "palm_wrist": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 20480,
+            "useful_stochastic_flops": 20736,
+            "useful_parameters": 10564
+          }
+        },
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "undirected_edges": 0,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 11978,
+        "max_node_deterministic_flops": 22912,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_monolithic_mlp_s43",
+      "checkpoint_sha256": "4de01f688d010d9b7929a14732365635c839504ea3563f0289dc52a3615ff79e",
+      "actual_edges": null,
+      "autodiff_states": 0,
+      "forbidden_blocks_exact_zero": null,
+      "counts": {
+        "nodes": {
+          "monolithic": {
+            "parameters": 184104,
+            "useful_parameters": 184104,
+            "deterministic_flops": 356352,
+            "stochastic_flops": 366592,
+            "useful_deterministic_flops": 356352,
+            "useful_stochastic_flops": 366592
+          }
+        },
+        "total_parameters": 184104,
+        "useful_parameters": 184104,
+        "undirected_edges": 0,
+        "message_rounds": 0,
+        "msg_dim": 0,
+        "deterministic_flops": 356352,
+        "stochastic_flops": 366592,
+        "useful_deterministic_flops": 356352,
+        "useful_stochastic_flops": 366592,
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "max_node_parameters": 184104,
+        "max_node_deterministic_flops": 356352,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_full_graph_s43",
+      "checkpoint_sha256": "c9eeab7dde94dab7fb73f5f79cbc32d69bfa562d6438bfef19fab778f7d9de9f",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 480,
+        "communication_bits": 15360,
+        "undirected_edges": 15,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 12000,
+        "communication_bits_per_s": 384000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_palm_star_s43",
+      "checkpoint_sha256": "2dc98351cd341ffd22922919db736a3bc589502b72fdebc3bda3718e43078037",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_thumb_star_s43",
+      "checkpoint_sha256": "c7c8f6167cd2f2c70e970790c30abd2a9aae4dfd1ded9c3b3f5f1a4f8a2625ae",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_adjacent_chain_s43",
+      "checkpoint_sha256": "e8dca4074967f5608273365b9d50ca7f384451f53bc9d4b290af82d0fc96fb0e",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_no_comm_s43",
+      "checkpoint_sha256": "d4be9663acb384471fd33e43d63eeb6fdd6b744d683a761a0ce2a745fc6c395d",
+      "actual_edges": [],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 137472,
+        "stochastic_flops": 141312,
+        "useful_deterministic_flops": 132608,
+        "useful_stochastic_flops": 135168,
+        "useful_parameters": 68776,
+        "total_parameters": 71868,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22528,
+            "useful_stochastic_flops": 23168,
+            "useful_parameters": 11786
+          },
+          "ff": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "mf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "rf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "lf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22784,
+            "useful_stochastic_flops": 23296,
+            "useful_parameters": 11848
+          },
+          "palm_wrist": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 20480,
+            "useful_stochastic_flops": 20736,
+            "useful_parameters": 10564
+          }
+        },
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "undirected_edges": 0,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 11978,
+        "max_node_deterministic_flops": 22912,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_monolithic_mlp_s44",
+      "checkpoint_sha256": "8123ae3b353237cbbbe2f286c2e105c4a6c1e360ebf1033985cc0898edfafa59",
+      "actual_edges": null,
+      "autodiff_states": 0,
+      "forbidden_blocks_exact_zero": null,
+      "counts": {
+        "nodes": {
+          "monolithic": {
+            "parameters": 184104,
+            "useful_parameters": 184104,
+            "deterministic_flops": 356352,
+            "stochastic_flops": 366592,
+            "useful_deterministic_flops": 356352,
+            "useful_stochastic_flops": 366592
+          }
+        },
+        "total_parameters": 184104,
+        "useful_parameters": 184104,
+        "undirected_edges": 0,
+        "message_rounds": 0,
+        "msg_dim": 0,
+        "deterministic_flops": 356352,
+        "stochastic_flops": 366592,
+        "useful_deterministic_flops": 356352,
+        "useful_stochastic_flops": 366592,
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "max_node_parameters": 184104,
+        "max_node_deterministic_flops": 356352,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_full_graph_s44",
+      "checkpoint_sha256": "c93bc86788590565a08be530bd2c0c9ff37eb7a3356b0106ea5f1fb44bd5a751",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 480,
+        "communication_bits": 15360,
+        "undirected_edges": 15,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 12000,
+        "communication_bits_per_s": 384000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_palm_star_s44",
+      "checkpoint_sha256": "162457ff02a9a4461e74e6fe075db4a0a302806faeb91949d76a3ee4d5ce87be",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_thumb_star_s44",
+      "checkpoint_sha256": "e7231671cc5370336d75ee753b2b0caaf485fcc025171df1af1bf1d8584413d1",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_adjacent_chain_s44",
+      "checkpoint_sha256": "1108dcbcd97bd8edd823019735bbc5e465f886cbacee22d5228eae35c3849987",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "phase1_egg_no_comm_s44",
+      "checkpoint_sha256": "68405fdb05e1bbb9e9ee1bf5da00750e8a0b731ce0c497d631d872adc37d8b9f",
+      "actual_edges": [],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 137472,
+        "stochastic_flops": 141312,
+        "useful_deterministic_flops": 132608,
+        "useful_stochastic_flops": 135168,
+        "useful_parameters": 68776,
+        "total_parameters": 71868,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22528,
+            "useful_stochastic_flops": 23168,
+            "useful_parameters": 11786
+          },
+          "ff": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "mf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "rf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22272,
+            "useful_stochastic_flops": 22656,
+            "useful_parameters": 11526
+          },
+          "lf": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 22784,
+            "useful_stochastic_flops": 23296,
+            "useful_parameters": 11848
+          },
+          "palm_wrist": {
+            "deterministic_flops": 22912,
+            "stochastic_flops": 23552,
+            "parameters": 11978,
+            "useful_deterministic_flops": 20480,
+            "useful_stochastic_flops": 20736,
+            "useful_parameters": 10564
+          }
+        },
+        "communication_scalars": 0,
+        "communication_bits": 0,
+        "undirected_edges": 0,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 11978,
+        "max_node_deterministic_flops": 22912,
+        "communication_scalars_per_s": 0,
+        "communication_bits_per_s": 0,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_block_palm_star_distill_s42",
+      "checkpoint_sha256": "8694919214081443a77a99cc88714a6819ccf2d70c4ec610a63d79ddaed96fce",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_block_palm_star_distill_s43",
+      "checkpoint_sha256": "0b72328e17379d9bbe5db00c275184a58f98075fc49e45f7c4d6f243680d1f45",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_block_palm_star_distill_s44",
+      "checkpoint_sha256": "c3f0d897827df6c8de81c512fb2abeed0db719acbb7bd3c13af4c8873eaa93cd",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_block_thumb_star_distill_s42",
+      "checkpoint_sha256": "2b787232b306cc3d123a1b84d14ec18f30a0672cb4d985dcb731f36830685eae",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_block_thumb_star_distill_s43",
+      "checkpoint_sha256": "e7d974639f74c94e10e05bb27d7a74c8e61df974c754f98904af633b66939c86",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_block_thumb_star_distill_s44",
+      "checkpoint_sha256": "49c70c3f306051eecfe2e23192d3c6ed5445735f29d5d864a22dcc617d92ecfb",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_block_full_graph_distill_s42",
+      "checkpoint_sha256": "03a9fcaf90da7a4545cebe9629264563cc4356cdc05f7e18d5f21b710ac1e2d6",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 480,
+        "communication_bits": 15360,
+        "undirected_edges": 15,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 12000,
+        "communication_bits_per_s": 384000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_block_full_graph_distill_s43",
+      "checkpoint_sha256": "8f0cf79113e3ff33b08013d9fea9dc4af85f2122410e0aea63b144aff6a7c811",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 480,
+        "communication_bits": 15360,
+        "undirected_edges": 15,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 12000,
+        "communication_bits_per_s": 384000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_block_full_graph_distill_s44",
+      "checkpoint_sha256": "b96bb0806b22894bd7da76a31dd6edabdb6693e18178331bef5e858a3ecee528",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 240,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 480,
+        "communication_bits": 15360,
+        "undirected_edges": 15,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 12000,
+        "communication_bits_per_s": 384000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_egg_palm_star_distill_s42",
+      "checkpoint_sha256": "43e702c382736ddfd7403f66e4059e9312ad6b226cf87fb8440cdc608c4cc3e3",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_egg_palm_star_distill_s43",
+      "checkpoint_sha256": "b45ec95294296fa7c00a04600a0492d1d98f1e0cf931600eb9ab52a7b965677d",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_egg_palm_star_distill_s44",
+      "checkpoint_sha256": "69280e52174f4bb575474f7e136f388149af5a1d908bfd53361fa37a4077f8c9",
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_egg_thumb_star_distill_s42",
+      "checkpoint_sha256": "8a06ba880b226c1263e158992175d7e1407ed696ff75efad36386bc6e879fd10",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_egg_thumb_star_distill_s43",
+      "checkpoint_sha256": "36e1a0fe97a791864e0267f0b81fea3d304e7cd22e71b27d60292dd2aba20781",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    },
+    {
+      "run_id": "t3_egg_thumb_star_distill_s44",
+      "checkpoint_sha256": "3651e0d85a4c10da731b3a1018da6d0e6fa538b9e4daa210d1ed1bfa24cc3fdc",
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "autodiff_states": 1,
+      "forbidden_blocks_exact_zero": true,
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000,
+        "communication_bits_per_s": 128000,
+        "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+      }
+    }
+  ],
+  "fixed_state_full_jacobians_recomputed": 21,
+  "three_seed_healthy_cohorts": 17,
+  "three_seed_fault_cohorts": 49,
+  "all_ordered_paired_contrasts_verified": 422,
+  "budget": {
+    "new_t3_student_steps": 13000000,
+    "reused_t2_student_steps": 2000000,
+    "new_t3_internal_eval_steps": 2795000,
+    "reused_t2_internal_eval_steps": 430000,
+    "unique_existing_teacher_steps": 6000000,
+    "new_frozen_evaluation_steps": 2630000,
+    "reused_frozen_evaluation_steps": 4180000,
+    "topology_design_teacher_steps_overlap_existing_teachers": 6000000,
+    "new_teacher_training_steps": 0
+  },
+  "figures": {
+    "artifacts": {
+      "results/figures/fig6_theory_cut_alignment.png": "fc19475e8b72e83b520a96a1242d6a05e92476ba226a35def66d088adb5fa8bb",
+      "results/figures/fig6_theory_cut_alignment.pdf": "3895b57d051f1c0264e5a14237ffb9a3f35ea4e5964fff439a5bb6120daf5137",
+      "results/figures/fig7_closed_loop_showdown.png": "7aac4a4c33cacbd6937479669ea76e9b8076fcb146a955ea961aa0b4669b4f30",
+      "results/figures/fig7_closed_loop_showdown.pdf": "2403ea0b4289ed35238ad57f411bd911d2c847e332b1e0606fdf5b67e845ac2a"
+    },
+    "visual_review_sha256": "cf2ea87aea9cc321355d04def87d5bbf4578f3a1eb2a73d256a63aa84eca4b61",
+    "report": {
+      "path": "results/summary_final.md",
+      "sha256": "63a70bb7bec1815aac7477e9af0b578536b525a6da701c8e0c7a50af6e190936"
+    }
+  },
+  "git_artifact_audit": {
+    "base_commit": "1c70c3c",
+    "newly_tracked_paths_checked": [
+      "results/figures/fig6_theory_cut_alignment.pdf",
+      "results/figures/fig6_theory_cut_alignment.png",
+      "results/figures/fig7_closed_loop_showdown.pdf",
+      "results/figures/fig7_closed_loop_showdown.png",
+      "results/logs/t3_block_full_graph_distill_s42.jsonl",
+      "results/logs/t3_block_full_graph_distill_s43.jsonl",
+      "results/logs/t3_block_full_graph_distill_s44.jsonl",
+      "results/logs/t3_block_palm_star_distill_s43.jsonl",
+      "results/logs/t3_block_palm_star_distill_s44.jsonl",
+      "results/logs/t3_block_thumb_star_distill_s43.jsonl",
+      "results/logs/t3_block_thumb_star_distill_s44.jsonl",
+      "results/logs/t3_egg_palm_star_distill_s42.jsonl",
+      "results/logs/t3_egg_palm_star_distill_s43.jsonl",
+      "results/logs/t3_egg_palm_star_distill_s44.jsonl",
+      "results/logs/t3_egg_thumb_star_distill_s42.jsonl",
+      "results/logs/t3_egg_thumb_star_distill_s43.jsonl",
+      "results/logs/t3_egg_thumb_star_distill_s44.jsonl",
+      "results/logs/t3_eval_block_adjacent_chain_s42.json",
+      "results/logs/t3_eval_block_adjacent_chain_s43.json",
+      "results/logs/t3_eval_block_adjacent_chain_s44.json",
+      "results/logs/t3_eval_block_full_graph_distill_s42.json",
+      "results/logs/t3_eval_block_full_graph_distill_s43.json",
+      "results/logs/t3_eval_block_full_graph_distill_s44.json",
+      "results/logs/t3_eval_block_full_graph_s42.json",
+      "results/logs/t3_eval_block_full_graph_s43.json",
+      "results/logs/t3_eval_block_full_graph_s44.json",
+      "results/logs/t3_eval_block_monolithic_mlp_s42.json",
+      "results/logs/t3_eval_block_monolithic_mlp_s43.json",
+      "results/logs/t3_eval_block_monolithic_mlp_s44.json",
+      "results/logs/t3_eval_block_no_comm_s42.json",
+      "results/logs/t3_eval_block_no_comm_s43.json",
+      "results/logs/t3_eval_block_no_comm_s44.json",
+      "results/logs/t3_eval_block_palm_star_distill_s42.json",
+      "results/logs/t3_eval_block_palm_star_distill_s43.json",
+      "results/logs/t3_eval_block_palm_star_distill_s44.json",
+      "results/logs/t3_eval_block_palm_star_s42.json",
+      "results/logs/t3_eval_block_palm_star_s43.json",
+      "results/logs/t3_eval_block_palm_star_s44.json",
+      "results/logs/t3_eval_block_thumb_star_distill_s42.json",
+      "results/logs/t3_eval_block_thumb_star_distill_s43.json",
+      "results/logs/t3_eval_block_thumb_star_distill_s44.json",
+      "results/logs/t3_eval_block_thumb_star_s42.json",
+      "results/logs/t3_eval_block_thumb_star_s43.json",
+      "results/logs/t3_eval_block_thumb_star_s44.json",
+      "results/logs/t3_eval_egg_adjacent_chain_s42.json",
+      "results/logs/t3_eval_egg_adjacent_chain_s43.json",
+      "results/logs/t3_eval_egg_adjacent_chain_s44.json",
+      "results/logs/t3_eval_egg_full_graph_s42.json",
+      "results/logs/t3_eval_egg_full_graph_s43.json",
+      "results/logs/t3_eval_egg_full_graph_s44.json",
+      "results/logs/t3_eval_egg_monolithic_mlp_s42.json",
+      "results/logs/t3_eval_egg_monolithic_mlp_s43.json",
+      "results/logs/t3_eval_egg_monolithic_mlp_s44.json",
+      "results/logs/t3_eval_egg_no_comm_s42.json",
+      "results/logs/t3_eval_egg_no_comm_s43.json",
+      "results/logs/t3_eval_egg_no_comm_s44.json",
+      "results/logs/t3_eval_egg_palm_star_distill_s42.json",
+      "results/logs/t3_eval_egg_palm_star_distill_s43.json",
+      "results/logs/t3_eval_egg_palm_star_distill_s44.json",
+      "results/logs/t3_eval_egg_palm_star_s42.json",
+      "results/logs/t3_eval_egg_palm_star_s43.json",
+      "results/logs/t3_eval_egg_palm_star_s44.json",
+      "results/logs/t3_eval_egg_thumb_star_distill_s42.json",
+      "results/logs/t3_eval_egg_thumb_star_distill_s43.json",
+      "results/logs/t3_eval_egg_thumb_star_distill_s44.json",
+      "results/logs/t3_eval_egg_thumb_star_s42.json",
+      "results/logs/t3_eval_egg_thumb_star_s43.json",
+      "results/logs/t3_eval_egg_thumb_star_s44.json",
+      "results/logs/t3_fault_tolerance.json",
+      "results/logs/t3_figure6.json",
+      "results/logs/t3_figures.json",
+      "results/logs/t3_matrix.json",
+      "results/logs/t3_preflight.json",
+      "results/logs/t3_protected_files.json",
+      "results/logs/t3_runtime_environment.json",
+      "results/logs/t3_training_manifest.json",
+      "results/logs/t3_visual_review.json",
+      "results/summary_final.md",
+      "scripts/t3_evaluate.py",
+      "scripts/t3_preflight.py",
+      "scripts/t3_protocol.py",
+      "scripts/t3_render_results.py",
+      "scripts/t3_run_training.py",
+      "scripts/t3_verify.py",
+      "tests/test_t3_evaluation.py",
+      "tests/test_t3_protocol.py",
+      "tests/test_t3_reporting.py",
+      "tests/test_t3_verify.py"
+    ],
+    "maximum_new_tracked_file_bytes": 26214400
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "complete": true,
+  "reviewed_at_utc": "2026-12-07T05:19:27.984900+00:00",
+  "sha256": {
+    "results/figures/fig6_theory_cut_alignment.png": "fc19475e8b72e83b520a96a1242d6a05e92476ba226a35def66d088adb5fa8bb",
+    "results/figures/fig6_theory_cut_alignment.pdf": "3895b57d051f1c0264e5a14237ffb9a3f35ea4e5964fff439a5bb6120daf5137",
+    "results/figures/fig7_closed_loop_showdown.png": "7aac4a4c33cacbd6937479669ea76e9b8076fcb146a955ea961aa0b4669b4f30",
+    "results/figures/fig7_closed_loop_showdown.pdf": "2403ea0b4289ed35238ad57f411bd911d2c847e332b1e0606fdf5b67e845ac2a"
+  },
+  "method": "Viewed both delivered original PNGs and both single-page PDF rasterizations with view_image after the final render.",
+  "notes": [
+    "Figure 6 labels, leader lines, error bars, rho annotations, axes and footnotes are legible with no text overlap or clipping in both task panels.",
+    "Figure 7 method legend, both panel titles, axes, seven B4 conditions, metric legend and budget footnotes are legible without clipping.",
+    "The coincident MST B5 and sigma=4 means remain simultaneously visible as a small filled circle inside a transparent larger diamond; bandwidth coordinates are unchanged.",
+    "Both PNGs encode 300 DPI and both PDFs contain exactly one page, as checked during rendering.",
+    "Ephemeral inspection previews viewed: tmp/pdfs/t3_fig6_theory_cut_alignment.png and tmp/pdfs/t3_fig7_closed_loop_showdown.png. These previews are not delivery dependencies and may be removed.",
+    "After the final prose-label correction, both PDF rasterizations were viewed again and remained clear. Both delivered PNGs are byte-identical to the already viewed final originals."
+  ]
+}

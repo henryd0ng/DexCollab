@@ -1,0 +1,17 @@
+AdroitHandRelocateDense-v1, AdroitHandHammerDense-v1, AdroitHandDoorDense-v1 environment's reward functions were updated in v1.2.1 without an environment version update. Therefore, use gymnasium-robotics==1.2.0 for v1 reproducibility or use v2 in gymnasium-robotics>=1.4.3. See https://github.com/Farama-Foundation/Gymnasium-Robotics/pull/220 for more details
+Traceback (most recent call last):
+  File "/home/rimlab/SI252-RL/project/DexCollab/scripts/t3_verify.py", line 546, in <module>
+    main()
+  File "/home/rimlab/SI252-RL/project/DexCollab/scripts/t3_verify.py", line 535, in main
+    result = verify()
+             ^^^^^^^^
+  File "/home/rimlab/SI252-RL/project/DexCollab/scripts/t3_verify.py", line 476, in verify
+    actors.append(verify_actor(definition, receipt, sources, banks, spec))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/rimlab/SI252-RL/project/DexCollab/scripts/t3_verify.py", line 178, in verify_actor
+    same(receipt["compute"][key], value, f"actor compute {name}/{key}")
+  File "/home/rimlab/SI252-RL/project/DexCollab/scripts/t3_verify.py", line 92, in same
+    require(actual == expected, f"Different value: {label}: {actual} != {expected}")
+  File "/home/rimlab/SI252-RL/project/DexCollab/scripts/t3_verify.py", line 72, in require
+    raise ValueError(message)
+ValueError: Different value: actor compute phase1_block_monolithic_mlp_s42/dense_flop_convention: Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled. != Two FLOPs per dense multiply-add; routing, activations, normalization and any spectral-norm computation are excluded from dense FLOPs and included in measured latency.

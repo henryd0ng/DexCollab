@@ -1,0 +1,1041 @@
+{
+  "sources": {
+    "results/logs/t1_jacobian_topology.json": "c6683cac1664f98bc3d500cc9a355cef04c3e68d77b6d2434441bfc8ba41ecd5",
+    "results/logs/b5_reevaluation.json": "a112f40c2e6151bd93a8ce33e4d9d8f72c7d19b99d257305b89203ddedecd2fe",
+    "results/logs/t3_matrix.json": "8309fdb72c79282c30c7df9fbd43524c3a5ba709c87b152ffd9a84120018341b",
+    "results/logs/t3_fault_tolerance.json": "d8b1d692a830468275e67830078e6b4c44da74ea26e438313fe0dd021397b28d",
+    "results/logs/t3_training_manifest.json": "1aec3cc8060551a86c876af785acfe4e8f8d6e4134f5fbaa4c553c29391ed23d",
+    "results/logs/t2_seed42_gate.json": "f2b2d75b37907ad658dbb8207f907445366604ac396b1b7a24a3361113284d55",
+    "results/logs/t3_runtime_environment.json": "4ca9170872a5eaa4a14c134534c9bad5909089a2aa708bfd1696ffc8fb023247",
+    "results/logs/t1_runtime_environment.json": "0e99d23adbc62f911e382371221560d3d6c548d255a43135347eae0737b0f1f6",
+    "results/logs/t3_preflight.json": "73ad7f06b738817c2466baa43d62cefdfac83227aa7afd712a67854ce754e313"
+  },
+  "figure6_data": [
+    {
+      "task": "BlockRotateZ",
+      "rho": -0.8999999999999998,
+      "points": [
+        {
+          "model": "full_graph",
+          "cut_energy": 0.0,
+          "cut_l1": 0.0,
+          "success": {
+            "values": [
+              0.76,
+              0.78,
+              0.79
+            ],
+            "mean": 0.7766666666666667,
+            "sd": 0.01527525231651948
+          }
+        },
+        {
+          "model": "palm_star",
+          "cut_energy": 7.047715734183672,
+          "cut_l1": 11.65960504391353,
+          "success": {
+            "values": [
+              0.72,
+              0.71,
+              0.64
+            ],
+            "mean": 0.69,
+            "sd": 0.04358898943540671
+          }
+        },
+        {
+          "model": "thumb_star",
+          "cut_energy": 8.14683652737724,
+          "cut_l1": 12.088416377355648,
+          "success": {
+            "values": [
+              0.71,
+              0.77,
+              0.67
+            ],
+            "mean": 0.7166666666666667,
+            "sd": 0.05033222956847166
+          }
+        },
+        {
+          "model": "adjacent_chain",
+          "cut_energy": 9.342413631793992,
+          "cut_l1": 13.086680368669777,
+          "success": {
+            "values": [
+              0.59,
+              0.6,
+              0.64
+            ],
+            "mean": 0.61,
+            "sd": 0.02645751311064593
+          }
+        },
+        {
+          "model": "no_comm",
+          "cut_energy": 13.610984583150689,
+          "cut_l1": 19.215884025882737,
+          "success": {
+            "values": [
+              0.57,
+              0.7,
+              0.55
+            ],
+            "mean": 0.6066666666666667,
+            "sd": 0.08144527815247074
+          }
+        }
+      ],
+      "mst": {
+        "edges": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "named_edges": [
+          [
+            "thumb",
+            "palm_wrist"
+          ],
+          [
+            "ff",
+            "palm_wrist"
+          ],
+          [
+            "mf",
+            "palm_wrist"
+          ],
+          [
+            "rf",
+            "palm_wrist"
+          ],
+          [
+            "lf",
+            "palm_wrist"
+          ]
+        ],
+        "l2": 7.047715734183672,
+        "l1": 11.65960504391353,
+        "undirected_edges": 5,
+        "scalars_per_step": 160
+      }
+    },
+    {
+      "task": "EggRotate",
+      "rho": -0.9999999999999999,
+      "points": [
+        {
+          "model": "full_graph",
+          "cut_energy": 0.0,
+          "cut_l1": 0.0,
+          "success": {
+            "values": [
+              0.91,
+              0.88,
+              0.93
+            ],
+            "mean": 0.9066666666666667,
+            "sd": 0.025166114784235857
+          }
+        },
+        {
+          "model": "palm_star",
+          "cut_energy": 7.518048913245685,
+          "cut_l1": 11.887180262900598,
+          "success": {
+            "values": [
+              0.83,
+              0.82,
+              0.81
+            ],
+            "mean": 0.82,
+            "sd": 0.009999999999999953
+          }
+        },
+        {
+          "model": "thumb_star",
+          "cut_energy": 9.111134921499866,
+          "cut_l1": 12.292266207323877,
+          "success": {
+            "values": [
+              0.78,
+              0.72,
+              0.84
+            ],
+            "mean": 0.7799999999999999,
+            "sd": 0.06
+          }
+        },
+        {
+          "model": "adjacent_chain",
+          "cut_energy": 10.972026889351499,
+          "cut_l1": 13.763431855451126,
+          "success": {
+            "values": [
+              0.67,
+              0.69,
+              0.69
+            ],
+            "mean": 0.6833333333333332,
+            "sd": 0.011547005383792462
+          }
+        },
+        {
+          "model": "no_comm",
+          "cut_energy": 15.859175222065259,
+          "cut_l1": 20.140049667369542,
+          "success": {
+            "values": [
+              0.37,
+              0.49,
+              0.48
+            ],
+            "mean": 0.4466666666666666,
+            "sd": 0.06658328118479392
+          }
+        }
+      ],
+      "mst": {
+        "edges": [
+          [
+            0,
+            5
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "named_edges": [
+          [
+            "thumb",
+            "palm_wrist"
+          ],
+          [
+            "ff",
+            "palm_wrist"
+          ],
+          [
+            "mf",
+            "palm_wrist"
+          ],
+          [
+            "rf",
+            "palm_wrist"
+          ],
+          [
+            "lf",
+            "palm_wrist"
+          ]
+        ],
+        "l2": 7.518048913245685,
+        "l1": 11.887180262900598,
+        "undirected_edges": 5,
+        "scalars_per_step": 160
+      }
+    }
+  ],
+  "figure7_data": {
+    "curves": [
+      {
+        "policy_id": "monolithic_mlp",
+        "scalars_per_step": 0,
+        "b5_healthy": {
+          "values": [
+            0.86,
+            0.86,
+            0.8
+          ],
+          "mean": 0.84,
+          "sd": 0.03464101615137751
+        },
+        "faults": {
+          "none": {
+            "values": [
+              0.91,
+              0.9,
+              0.9
+            ],
+            "mean": 0.9033333333333333,
+            "sd": 0.005773502691896262
+          },
+          "lock_finger": {
+            "values": [
+              0.7325,
+              0.72,
+              0.73
+            ],
+            "mean": 0.7275,
+            "sd": 0.006614378277661503
+          },
+          "touch_noise:0.5": {
+            "values": [
+              0.78,
+              0.782,
+              0.804
+            ],
+            "mean": 0.7886666666666667,
+            "sd": 0.013316656236958798
+          },
+          "touch_noise:1.0": {
+            "values": [
+              0.75,
+              0.768,
+              0.714
+            ],
+            "mean": 0.7440000000000001,
+            "sd": 0.027495454169735062
+          },
+          "touch_noise:2.0": {
+            "values": [
+              0.686,
+              0.672,
+              0.682
+            ],
+            "mean": 0.68,
+            "sd": 0.007211102550927985
+          },
+          "touch_noise:4.0": {
+            "values": [
+              0.598,
+              0.626,
+              0.592
+            ],
+            "mean": 0.6053333333333333,
+            "sd": 0.018147543451754948
+          },
+          "touch_dropout": {
+            "values": [
+              0.944,
+              0.908,
+              0.886
+            ],
+            "mean": 0.9126666666666666,
+            "sd": 0.029280255007996962
+          }
+        },
+        "compute": {
+          "nodes": {
+            "monolithic": {
+              "parameters": 184104,
+              "useful_parameters": 184104,
+              "deterministic_flops": 356352,
+              "stochastic_flops": 366592,
+              "useful_deterministic_flops": 356352,
+              "useful_stochastic_flops": 366592
+            }
+          },
+          "total_parameters": 184104,
+          "useful_parameters": 184104,
+          "undirected_edges": 0,
+          "message_rounds": 0,
+          "msg_dim": 0,
+          "deterministic_flops": 356352,
+          "stochastic_flops": 366592,
+          "useful_deterministic_flops": 356352,
+          "useful_stochastic_flops": 366592,
+          "communication_scalars": 0,
+          "communication_bits": 0,
+          "max_node_parameters": 184104,
+          "max_node_deterministic_flops": 356352,
+          "communication_scalars_per_s": 0,
+          "communication_bits_per_s": 0,
+          "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+        }
+      },
+      {
+        "policy_id": "full_graph",
+        "scalars_per_step": 480,
+        "b5_healthy": {
+          "values": [
+            0.76,
+            0.78,
+            0.79
+          ],
+          "mean": 0.7766666666666667,
+          "sd": 0.01527525231651948
+        },
+        "faults": {
+          "none": {
+            "values": [
+              0.84,
+              0.9,
+              0.92
+            ],
+            "mean": 0.8866666666666667,
+            "sd": 0.04163331998932269
+          },
+          "lock_finger": {
+            "values": [
+              0.595,
+              0.6799999999999999,
+              0.64
+            ],
+            "mean": 0.6383333333333333,
+            "sd": 0.0425245027405769
+          },
+          "touch_noise:0.5": {
+            "values": [
+              0.74,
+              0.8300000000000001,
+              0.8059999999999999
+            ],
+            "mean": 0.7919999999999999,
+            "sd": 0.046604720790924196
+          },
+          "touch_noise:1.0": {
+            "values": [
+              0.738,
+              0.808,
+              0.782
+            ],
+            "mean": 0.7760000000000001,
+            "sd": 0.0353836120259083
+          },
+          "touch_noise:2.0": {
+            "values": [
+              0.664,
+              0.756,
+              0.736
+            ],
+            "mean": 0.7186666666666666,
+            "sd": 0.04838732616433079
+          },
+          "touch_noise:4.0": {
+            "values": [
+              0.646,
+              0.748,
+              0.668
+            ],
+            "mean": 0.6873333333333335,
+            "sd": 0.05367805262240175
+          },
+          "touch_dropout": {
+            "values": [
+              0.772,
+              0.862,
+              0.832
+            ],
+            "mean": 0.822,
+            "sd": 0.04582575694955838
+          }
+        },
+        "compute": {
+          "deterministic_flops": 162048,
+          "stochastic_flops": 165888,
+          "useful_deterministic_flops": 157184,
+          "useful_stochastic_flops": 159744,
+          "useful_parameters": 81160,
+          "total_parameters": 84252,
+          "nodes": {
+            "thumb": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26624,
+              "useful_stochastic_flops": 27264,
+              "useful_parameters": 13850
+            },
+            "ff": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "mf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "rf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "lf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26880,
+              "useful_stochastic_flops": 27392,
+              "useful_parameters": 13912
+            },
+            "palm_wrist": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 24576,
+              "useful_stochastic_flops": 24832,
+              "useful_parameters": 12628
+            }
+          },
+          "communication_scalars": 480,
+          "communication_bits": 15360,
+          "undirected_edges": 15,
+          "message_rounds": 1,
+          "msg_dim": 16,
+          "max_node_parameters": 14042,
+          "max_node_deterministic_flops": 27008,
+          "communication_scalars_per_s": 12000,
+          "communication_bits_per_s": 384000,
+          "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+        }
+      },
+      {
+        "policy_id": "full_graph+kl",
+        "scalars_per_step": 480,
+        "b5_healthy": {
+          "values": [
+            0.78,
+            0.86,
+            0.82
+          ],
+          "mean": 0.82,
+          "sd": 0.03999999999999998
+        },
+        "faults": {
+          "none": {
+            "values": [
+              0.94,
+              0.94,
+              0.96
+            ],
+            "mean": 0.9466666666666667,
+            "sd": 0.011547005383792525
+          },
+          "lock_finger": {
+            "values": [
+              0.75,
+              0.7,
+              0.715
+            ],
+            "mean": 0.7216666666666667,
+            "sd": 0.025658007197234444
+          },
+          "touch_noise:0.5": {
+            "values": [
+              0.886,
+              0.87,
+              0.89
+            ],
+            "mean": 0.882,
+            "sd": 0.010583005244258372
+          },
+          "touch_noise:1.0": {
+            "values": [
+              0.856,
+              0.85,
+              0.878
+            ],
+            "mean": 0.8613333333333334,
+            "sd": 0.014742229591664
+          },
+          "touch_noise:2.0": {
+            "values": [
+              0.838,
+              0.844,
+              0.856
+            ],
+            "mean": 0.846,
+            "sd": 0.009165151389911688
+          },
+          "touch_noise:4.0": {
+            "values": [
+              0.808,
+              0.762,
+              0.8160000000000001
+            ],
+            "mean": 0.7953333333333333,
+            "sd": 0.029143323992525883
+          },
+          "touch_dropout": {
+            "values": [
+              0.89,
+              0.896,
+              0.9219999999999999
+            ],
+            "mean": 0.9026666666666667,
+            "sd": 0.017009801096230716
+          }
+        },
+        "compute": {
+          "deterministic_flops": 162048,
+          "stochastic_flops": 165888,
+          "useful_deterministic_flops": 157184,
+          "useful_stochastic_flops": 159744,
+          "useful_parameters": 81160,
+          "total_parameters": 84252,
+          "nodes": {
+            "thumb": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26624,
+              "useful_stochastic_flops": 27264,
+              "useful_parameters": 13850
+            },
+            "ff": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "mf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "rf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "lf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26880,
+              "useful_stochastic_flops": 27392,
+              "useful_parameters": 13912
+            },
+            "palm_wrist": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 24576,
+              "useful_stochastic_flops": 24832,
+              "useful_parameters": 12628
+            }
+          },
+          "communication_scalars": 480,
+          "communication_bits": 15360,
+          "undirected_edges": 15,
+          "message_rounds": 1,
+          "msg_dim": 16,
+          "max_node_parameters": 14042,
+          "max_node_deterministic_flops": 27008,
+          "communication_scalars_per_s": 12000,
+          "communication_bits_per_s": 384000,
+          "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+        }
+      },
+      {
+        "policy_id": "thumb_star+kl",
+        "scalars_per_step": 160,
+        "b5_healthy": {
+          "values": [
+            0.76,
+            0.82,
+            0.73
+          ],
+          "mean": 0.77,
+          "sd": 0.045825756949558386
+        },
+        "faults": {
+          "none": {
+            "values": [
+              0.87,
+              0.89,
+              0.88
+            ],
+            "mean": 0.88,
+            "sd": 0.010000000000000009
+          },
+          "lock_finger": {
+            "values": [
+              0.735,
+              0.6975,
+              0.6775
+            ],
+            "mean": 0.7033333333333335,
+            "sd": 0.029190466480228317
+          },
+          "touch_noise:0.5": {
+            "values": [
+              0.836,
+              0.872,
+              0.8220000000000001
+            ],
+            "mean": 0.8433333333333334,
+            "sd": 0.025794056162870782
+          },
+          "touch_noise:1.0": {
+            "values": [
+              0.816,
+              0.85,
+              0.842
+            ],
+            "mean": 0.836,
+            "sd": 0.01777638883463119
+          },
+          "touch_noise:2.0": {
+            "values": [
+              0.804,
+              0.836,
+              0.804
+            ],
+            "mean": 0.8146666666666667,
+            "sd": 0.018475208614067977
+          },
+          "touch_noise:4.0": {
+            "values": [
+              0.766,
+              0.806,
+              0.752
+            ],
+            "mean": 0.7746666666666666,
+            "sd": 0.02802379940931163
+          },
+          "touch_dropout": {
+            "values": [
+              0.828,
+              0.874,
+              0.852
+            ],
+            "mean": 0.8513333333333333,
+            "sd": 0.02300724523564988
+          }
+        },
+        "compute": {
+          "deterministic_flops": 162048,
+          "stochastic_flops": 165888,
+          "useful_deterministic_flops": 157184,
+          "useful_stochastic_flops": 159744,
+          "useful_parameters": 81160,
+          "total_parameters": 84252,
+          "nodes": {
+            "thumb": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26624,
+              "useful_stochastic_flops": 27264,
+              "useful_parameters": 13850
+            },
+            "ff": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "mf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "rf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "lf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26880,
+              "useful_stochastic_flops": 27392,
+              "useful_parameters": 13912
+            },
+            "palm_wrist": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 24576,
+              "useful_stochastic_flops": 24832,
+              "useful_parameters": 12628
+            }
+          },
+          "communication_scalars": 160,
+          "communication_bits": 5120,
+          "undirected_edges": 5,
+          "message_rounds": 1,
+          "msg_dim": 16,
+          "max_node_parameters": 14042,
+          "max_node_deterministic_flops": 27008,
+          "communication_scalars_per_s": 4000,
+          "communication_bits_per_s": 128000,
+          "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+        }
+      },
+      {
+        "policy_id": "palm_star+kl",
+        "scalars_per_step": 160,
+        "b5_healthy": {
+          "values": [
+            0.81,
+            0.85,
+            0.81
+          ],
+          "mean": 0.8233333333333334,
+          "sd": 0.023094010767584987
+        },
+        "faults": {
+          "none": {
+            "values": [
+              0.95,
+              0.9,
+              0.9
+            ],
+            "mean": 0.9166666666666666,
+            "sd": 0.028867513459481253
+          },
+          "lock_finger": {
+            "values": [
+              0.7424999999999999,
+              0.685,
+              0.7075
+            ],
+            "mean": 0.7116666666666666,
+            "sd": 0.028975564417856123
+          },
+          "touch_noise:0.5": {
+            "values": [
+              0.934,
+              0.912,
+              0.884
+            ],
+            "mean": 0.91,
+            "sd": 0.02505992817228336
+          },
+          "touch_noise:1.0": {
+            "values": [
+              0.886,
+              0.892,
+              0.874
+            ],
+            "mean": 0.884,
+            "sd": 0.009165151389911688
+          },
+          "touch_noise:2.0": {
+            "values": [
+              0.872,
+              0.854,
+              0.8360000000000001
+            ],
+            "mean": 0.8540000000000001,
+            "sd": 0.01799999999999996
+          },
+          "touch_noise:4.0": {
+            "values": [
+              0.828,
+              0.83,
+              0.812
+            ],
+            "mean": 0.8233333333333333,
+            "sd": 0.00986576572463244
+          },
+          "touch_dropout": {
+            "values": [
+              0.92,
+              0.904,
+              0.916
+            ],
+            "mean": 0.9133333333333334,
+            "sd": 0.008326663997864539
+          }
+        },
+        "compute": {
+          "deterministic_flops": 162048,
+          "stochastic_flops": 165888,
+          "useful_deterministic_flops": 157184,
+          "useful_stochastic_flops": 159744,
+          "useful_parameters": 81160,
+          "total_parameters": 84252,
+          "nodes": {
+            "thumb": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26624,
+              "useful_stochastic_flops": 27264,
+              "useful_parameters": 13850
+            },
+            "ff": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "mf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "rf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26368,
+              "useful_stochastic_flops": 26752,
+              "useful_parameters": 13590
+            },
+            "lf": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 26880,
+              "useful_stochastic_flops": 27392,
+              "useful_parameters": 13912
+            },
+            "palm_wrist": {
+              "deterministic_flops": 27008,
+              "stochastic_flops": 27648,
+              "parameters": 14042,
+              "useful_deterministic_flops": 24576,
+              "useful_stochastic_flops": 24832,
+              "useful_parameters": 12628
+            }
+          },
+          "communication_scalars": 160,
+          "communication_bits": 5120,
+          "undirected_edges": 5,
+          "message_rounds": 1,
+          "msg_dim": 16,
+          "max_node_parameters": 14042,
+          "max_node_deterministic_flops": 27008,
+          "communication_scalars_per_s": 4000,
+          "communication_bits_per_s": 128000,
+          "dense_flop_convention": "Two FLOPs per dense multiply-add; routing and activations excluded from dense FLOPs. Actor-only eager latency includes in-actor operations, excludes environment and observation preprocessing. All T3 actors have spectral constraint disabled."
+        }
+      }
+    ],
+    "mst_to_full_graph_bandwidth_ratio": 0.3333333333333333,
+    "mono_to_mst_max_node_parameter_ratio": 13.110952855718558,
+    "max_node_parameters": {
+      "mst": 14042,
+      "monolithic": 184104
+    },
+    "interpretation": "Two distinct references: message ratio versus Full-Graph+KL; maximum-node parameter ratio versus Monolithic. Not a total-network ratio."
+  },
+  "figures": {
+    "fig6": {
+      "outputs": {
+        "png": {
+          "path": "results/figures/fig6_theory_cut_alignment.png",
+          "sha256": "fc19475e8b72e83b520a96a1242d6a05e92476ba226a35def66d088adb5fa8bb"
+        },
+        "pdf": {
+          "path": "results/figures/fig6_theory_cut_alignment.pdf",
+          "sha256": "3895b57d051f1c0264e5a14237ffb9a3f35ea4e5964fff439a5bb6120daf5137"
+        }
+      },
+      "pdf_pages": 1,
+      "png_size_pixels": [
+        3540,
+        1740
+      ],
+      "png_dpi": [
+        299.9994,
+        299.9994
+      ],
+      "inspection_preview": "tmp/pdfs/t3_fig6_theory_cut_alignment.png"
+    },
+    "fig7": {
+      "outputs": {
+        "png": {
+          "path": "results/figures/fig7_closed_loop_showdown.png",
+          "sha256": "7aac4a4c33cacbd6937479669ea76e9b8076fcb146a955ea961aa0b4669b4f30"
+        },
+        "pdf": {
+          "path": "results/figures/fig7_closed_loop_showdown.pdf",
+          "sha256": "2403ea0b4289ed35238ad57f411bd911d2c847e332b1e0606fdf5b67e845ac2a"
+        }
+      },
+      "pdf_pages": 1,
+      "png_size_pixels": [
+        3780,
+        1950
+      ],
+      "png_dpi": [
+        299.9994,
+        299.9994
+      ],
+      "inspection_preview": "tmp/pdfs/t3_fig7_closed_loop_showdown.png"
+    }
+  },
+  "budget": {
+    "new_student_training_steps": 13000000,
+    "new_student_internal_eval_steps": 2795000,
+    "new_gradient_updates": 1609400,
+    "reused_t2_student_training_steps": 2000000,
+    "reused_t2_internal_eval_steps": 430000,
+    "new_frozen_evaluation_steps": 2630000,
+    "reused_frozen_evaluation_steps": 4180000,
+    "unique_reused_teacher_training_steps": 6000000,
+    "inherited_topology_design_teacher_steps": 6000000,
+    "logical_teacher_references_across_students": 15000000,
+    "total_student_training_steps_in_cohort": 15000000,
+    "new_training_elapsed_s_sum": 6177.719152969999,
+    "new_training_runs": 13,
+    "reused_training_runs": 2,
+    "historical_phase1_baseline_training_steps": 36000000,
+    "distinct_cohort_actor_training_steps": 51000000,
+    "cohort_actors": 51,
+    "cohort_baselines": 36,
+    "cohort_students": 15,
+    "teacher_history_is_subset_of_baseline_history": true
+  },
+  "report": {
+    "path": "results/summary_final.md",
+    "sha256": "63a70bb7bec1815aac7477e9af0b578536b525a6da701c8e0c7a50af6e190936"
+  },
+  "visual_inspection": "Required on the final rendered PDF pages and PNGs before delivery"
+}

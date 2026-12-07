@@ -1,0 +1,15 @@
+{
+  "base_commit": "1c70c3c",
+  "kernel": "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  580.196.07  Release Build  (dvs-builder@U22-I3-AF04-22-3)  Wed Oct  7 19:13:59 UTC 2026\nGCC version:  gcc version 12.3.0 (Ubuntu 12.3.0-1ubuntu1~22.04.3) \n",
+  "torch": "2.15.0+cu132",
+  "cuda": "13.2",
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "environment": {
+    "MUJOCO_GL": "egl",
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "gpu": "name, driver_version, memory.total [MiB]\nNVIDIA GeForce RTX 5060 Ti, 580.196.07, 16311 MiB\n",
+  "no_driver_override": true,
+  "note": "System kernel and user libraries now match after host change; old T1 temporary runtime is absent and is not used."
+}

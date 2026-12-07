@@ -2,9 +2,31 @@
 
 **Communication Topology, Implicit Contact Channels, and Fault Tolerance in Decentralized Multi-Finger Control**
 
-SI252 Reinforcement Learning, Fall 2026. Six policies control one official MuJoCo Shadow Dexterous Hand at 25 Hz. The experiments ask how much cross-finger communication helps when fingers can already sense the object through contact, and how a frozen controller responds to a failed finger. Start with the [final report and LaTeX tables](results/summary.md), the [five report figures](results/figures/) or the [milestone record](PLAN.md).
+SI252 Reinforcement Learning, Fall 2026. Six policies control one official MuJoCo Shadow Dexterous Hand at 25 Hz. The experiments ask how much cross-finger communication helps when fingers can already sense the object through contact, and how a frozen controller responds to a failed finger. Start with the [theory-guided final report and LaTeX tables](results/summary_final.md), the [archived Phase 1 report](results/summary.md), the [report figures](results/figures/) or the [milestone record](PLAN.md).
 
-## Main results
+## Three-seed theory-guided results
+
+The following uses the same B5 reset seeds (420000000–420000099) for all 51 frozen comparison actors. Values are success percentages, mean ± sample SD over training seeds 42, 43 and 44. Each KL student uses 1M healthy student interactions and a reused same-task/same-seed 1M-step teacher, with coefficient 0.1 annealed to zero at 500k. [All measured tables and LaTeX](results/summary_final.md) · [B5 records](results/logs/t3_matrix.json)
+
+| Policy | BlockRotateZ (%) | EggRotate (%) | FP32 message scalars/step |
+|---|---:|---:|---:|
+| Monolithic-MLP | 84.00 ± 3.46 | 94.33 ± 0.58 | 0 |
+| Full-Graph-GNN | 77.67 ± 1.53 | 90.67 ± 2.52 | 480 |
+| Palm-Hub-Star | 69.00 ± 4.36 | 82.00 ± 1.00 | 160 |
+| Thumb-Star | 71.67 ± 5.03 | 78.00 ± 6.00 | 160 |
+| Adjacent-Chain | 61.00 ± 2.65 | 68.33 ± 1.15 | 160 |
+| No-Comm | 60.67 ± 8.14 | 44.67 ± 6.66 | 0 |
+| Full-Graph + KL | 82.00 ± 4.00 | Not trained | 480 |
+| Thumb-Star + KL | 77.00 ± 4.58 | 95.00 ± 1.73 | 160 |
+| MST / Palm-Star + KL | 82.33 ± 2.31 | 93.67 ± 4.16 | 160 |
+
+On Block, MST+KL exceeds Thumb+KL on B5 in all three seeds, with paired difference +5.33 ± 2.52 pp. Under zero-shot tactile noise σ=4 it reaches **82.33 ± 0.99%**, compared with Monolithic's 60.53 ± 1.81% and the fair Full-Graph+KL control's 79.53 ± 2.91%. MST+KL uses one third of Full-Graph's explicit communication. Each graph node allocates 14,042 parameters, compared with the monolithic controller's 184,104; the six-node total is 84,252. [Complete paired faults and Jacobians](results/logs/t3_fault_tolerance.json) · [Figure 7](results/figures/fig7_closed_loop_showdown.pdf)
+
+The results establish a measured trade-off. Full-Graph+KL leads MST+KL on B4 healthy success (94.67% versus 91.67%) and Lock (72.17% versus 71.17%). Their B5 paired difference is only +0.33 ± 2.31 pp in favor of MST, with no prespecified equivalence claim. On Egg, both stars improve with KL, but MST minus Thumb+KL is **−1.33 ± 3.21 pp**; the expected stable cross-geometry MST advantage is not supported. The T1 cut remains a fixed-teacher local surrogate, and both selected trees equal the existing Palm-Star. [Figure 6](results/figures/fig6_theory_cut_alignment.pdf) · [Theory and limitations](docs/theory_notes.md)
+
+T3 adds 13M student training, 2.795M internal evaluation and 2.630M frozen evaluation interactions: **18.425M new interactions**. Two accepted T2 students are reused unchanged. Six historical teachers are reused across KL variants and graph design; their 6M training steps are already included in the 36M original reference training. The 51 comparison actors represent 51M distinct completed actor-training steps. All old checkpoints and archived B/T1/T2 results are preserved. [Training and sample ledger](results/logs/t3_training_manifest.json)
+
+## Archived Phase 1 results
 
 The table shows the **training-run holdouts** for shared object pose and goal (Regime S), with native touch. Each cell is an independent task-specific training run for each of three seeds (42, 43, 44), with one million transitions per seed. Entries give mean success ± sample SD across seeds, in percentage points. Each checkpoint was scored on 100 deterministic episodes using the official final-step success flag. [BlockRotateZ matrix](results/b3_matrix.md) · [EggRotate matrix](results/b4_egg_matrix.md)
 
@@ -113,4 +135,28 @@ uv run ruff check src scripts tests
 
 To rerun every policy on the next disjoint block of paired reset seeds, use `uv run python scripts/evaluate_all.py --fresh`. It resumes an interrupted fresh pass and archives the previous evaluation in `results/logs/b5_reevaluation_runs/` before publishing the completed replacement.
 
-The [final report](results/summary.md) collects the checkpoint reevaluations and budget disclosures. The [engineering rules](AGENTS.md), [milestone record](PLAN.md) and [course proposal](docs/proposal.md) describe the experimental scope.
+The [Phase 1 report](results/summary.md) collects its checkpoint reevaluations and budget disclosures. The [engineering rules](AGENTS.md), [milestone record](PLAN.md) and [course proposal](docs/proposal.md) describe the experimental scope.
+
+## Theory-guided closed-loop protocol
+
+T1 selected a five-edge maximum spanning tree using RMS private-input Jacobian blocks of three frozen healthy teachers per task. Both selected trees equal the existing Palm-Star. Its missing-edge energy has descriptive Spearman correlation −0.9 with the five Phase 1 graph means on BlockRotateZ and −1.0 on EggRotate; it is a local approximation under stated covariance assumptions, not a guarantee of learned success. [Theory and assumptions](docs/theory_notes.md) · [Frozen calibration](results/logs/t1_jacobian_topology.json)
+
+T3 compares Palm-Star/MST + KL and Thumb-Star + KL on both tasks and adds Full-Graph + KL on BlockRotateZ as the equal-distillation control. Every student receives one million healthy interactions, with KL coefficient 0.1 decreasing linearly to exactly zero at 500,000 interactions. The teacher is the completed Phase 1 Monolithic-MLP from the same task and training seed; the Block seed-42 teacher is the completed `retry1` checkpoint. KL uses the frozen teacher's own normalizer and is averaged over the batch and 20 pre-tanh Gaussian action coordinates. The remaining half of training is pure SAC+HER. No T3 student uses spectral projection. The four [T2 seed-42 mechanisms](results/summary_t2.md), including its spectral ablation, remain separate evidence.
+
+Healthy evaluation uses B5 reset seeds 420000000–420000099. The Block fault panel uses B4 seeds 240000000–240000099, with 100 episodes for healthy, each of four non-thumb locks, each of five fingers at four tactile noise strengths, and each of five tactile dropouts. Retention is computed against the same training seed's B4 healthy rate before aggregation; every reported SD is the sample SD over three training seeds. Reused evaluations require identical checkpoint SHA-256 and episode protocol.
+
+With the local archived checkpoints available, these commands verify completed cells, run only missing authorized work, and rebuild only T3 outputs. They never retrain the two reused T2 students or overwrite archived B/T1/T2 evidence:
+
+```bash
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MUJOCO_GL=egl
+uv run python scripts/t3_run_training.py --jobs 2 --device cuda
+uv run python scripts/t3_evaluate.py --all --profile-device both
+uv run python scripts/t3_render_results.py
+uv run python scripts/t3_verify.py
+uv run pytest -v
+uv run ruff check src scripts tests
+```
+
+The T3 scheduler pins source and configuration hashes and preserves incomplete runs for inspection. Its two concurrent trainers share the same fixed protocol; actor latency profiling runs after training ends. The current T3 NVIDIA kernel and userspace versions both equal 580.196.07, so the historical T1/T2 process-library workaround is not used. [Runtime record](results/logs/t3_runtime_environment.json) · [Training inventory](results/logs/t3_training_manifest.json)
+
+Final T3 quality checks pass all 223 tests and Ruff. The [independent audit](results/logs/t3_validation.json) verifies all 72 Phase 1 action fingerprints, 383 protected file hashes, the complete paired outcome inventory and 21 recomputed 240-state Jacobians. The two figures have 300 DPI PNGs and single-page PDFs, with final artifact hashes bound to the [visual inspection receipt](results/logs/t3_visual_review.json).
