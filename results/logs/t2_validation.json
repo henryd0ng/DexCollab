@@ -1,0 +1,560 @@
+{
+  "complete": true,
+  "source_sha256": {
+    "results/logs/t2_training_manifest.json": "8f8840d3d2201b44a28b85f0901b2a59d991d9666748fb822c87d5fceb959317",
+    "results/logs/t2_seed42_gate.json": "f2b2d75b37907ad658dbb8207f907445366604ac396b1b7a24a3361113284d55",
+    "results/logs/t1_jacobian_topology.json": "c6683cac1664f98bc3d500cc9a355cef04c3e68d77b6d2434441bfc8ba41ecd5",
+    "results/logs/t1_phase1_fingerprints.json": "a8e1635021b29071d3d9cbf27d113e9e5f9c856af7ce4a7aab078c988447d2ad",
+    "results/logs/t1_protected_files.json": "8726ea23ce1324096c1370a84d4bd50022a9bc2dfcce8fef8321c549b47ecc0d"
+  },
+  "phase1_checkpoint_fingerprints_verified": 72,
+  "protected_file_hashes_verified": 175,
+  "physics": {
+    "env_id": "HandManipulateBlockRotateZ_ContinuousTouchSensors-v1",
+    "hz": 25.0,
+    "physics_dt": 0.002,
+    "substeps": 20,
+    "horizon": 100,
+    "reset_only_no_transitions": true
+  },
+  "approved_teacher": {
+    "path": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s42_retry1.pt",
+    "sha256": "f2508aa25798d65afdf9916d883605077d615669e3c79e6da174a5a8dc41d354"
+  },
+  "training_runs_verified": 4,
+  "evaluation_runs_verified": 8,
+  "students": [
+    {
+      "run_name": "t2_block_mst_s42",
+      "checkpoint": "results/checkpoints/t2_block_mst_s42.pt",
+      "checkpoint_sha256": "73aba76a88cc0ac176baefdc553ba6471d40c6100bbc73467b9caa7c11c5205c",
+      "steps": 1000000,
+      "updates": 123800,
+      "internal_eval_steps": 215000,
+      "logged_pure_sac_validation_points": 0,
+      "first_logged_pure_sac_steps": null,
+      "message_spectral_norms_by_node": {
+        "thumb": 3.681691652593473,
+        "ff": 3.236906414393766,
+        "mf": 2.962051270532357,
+        "rf": 3.018807932740989,
+        "lf": 4.440166333437416,
+        "palm_wrist": 3.3664116643787536
+      },
+      "max_message_spectral_norm": 4.440166333437416,
+      "spectral_constraint_enabled": false,
+      "serialized_topology_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16
+      },
+      "sample_budget": {
+        "student_training_steps": 1000000,
+        "reused_teacher_training_steps": 0,
+        "total_teacher_plus_student_steps": 1000000,
+        "topology_design_inherited_teacher_steps": 3000000,
+        "topology_design_budget_note": "Inherited 3-seed task-specific teacher design cost; may overlap the reused seed-42 teacher, so do not add it twice. No new design environment steps.",
+        "fault_training_steps": 0
+      }
+    },
+    {
+      "run_name": "t2_block_thumb_distill_s42",
+      "checkpoint": "results/checkpoints/t2_block_thumb_distill_s42.pt",
+      "checkpoint_sha256": "2b787232b306cc3d123a1b84d14ec18f30a0672cb4d985dcb731f36830685eae",
+      "steps": 1000000,
+      "updates": 123800,
+      "internal_eval_steps": 215000,
+      "logged_pure_sac_validation_points": 21,
+      "first_logged_pure_sac_steps": 512000,
+      "message_spectral_norms_by_node": {
+        "thumb": 3.430462123432361,
+        "ff": 3.000377822655682,
+        "mf": 3.0361435579976526,
+        "rf": 3.2685940491858374,
+        "lf": 3.681534227729521,
+        "palm_wrist": 5.053494378842963
+      },
+      "max_message_spectral_norm": 5.053494378842963,
+      "spectral_constraint_enabled": false,
+      "serialized_topology_edges": null,
+      "actual_edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16
+      },
+      "sample_budget": {
+        "student_training_steps": 1000000,
+        "reused_teacher_training_steps": 1000000,
+        "total_teacher_plus_student_steps": 2000000,
+        "topology_design_inherited_teacher_steps": 0,
+        "topology_design_budget_note": "Inherited 3-seed task-specific teacher design cost; may overlap the reused seed-42 teacher, so do not add it twice. No new design environment steps.",
+        "fault_training_steps": 0
+      }
+    },
+    {
+      "run_name": "t2_block_mst_distill_s42",
+      "checkpoint": "results/checkpoints/t2_block_mst_distill_s42.pt",
+      "checkpoint_sha256": "8694919214081443a77a99cc88714a6819ccf2d70c4ec610a63d79ddaed96fce",
+      "steps": 1000000,
+      "updates": 123800,
+      "internal_eval_steps": 215000,
+      "logged_pure_sac_validation_points": 21,
+      "first_logged_pure_sac_steps": 512000,
+      "message_spectral_norms_by_node": {
+        "thumb": 3.0189789880604456,
+        "ff": 3.490625797299216,
+        "mf": 3.1613073150548665,
+        "rf": 3.2087822961973087,
+        "lf": 3.621688770975815,
+        "palm_wrist": 3.3843805383042773
+      },
+      "max_message_spectral_norm": 3.621688770975815,
+      "spectral_constraint_enabled": false,
+      "serialized_topology_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16
+      },
+      "sample_budget": {
+        "student_training_steps": 1000000,
+        "reused_teacher_training_steps": 1000000,
+        "total_teacher_plus_student_steps": 2000000,
+        "topology_design_inherited_teacher_steps": 3000000,
+        "topology_design_budget_note": "Inherited 3-seed task-specific teacher design cost; may overlap the reused seed-42 teacher, so do not add it twice. No new design environment steps.",
+        "fault_training_steps": 0
+      }
+    },
+    {
+      "run_name": "t2_block_mst_distill_specnorm_s42",
+      "checkpoint": "results/checkpoints/t2_block_mst_distill_specnorm_s42.pt",
+      "checkpoint_sha256": "b6b71b8439a27bb588f401d56f64d2ed0b1ef8833f88ab8b0cd1f016355a6c3e",
+      "steps": 1000000,
+      "updates": 123800,
+      "internal_eval_steps": 215000,
+      "logged_pure_sac_validation_points": 21,
+      "first_logged_pure_sac_steps": 512000,
+      "message_spectral_norms_by_node": {
+        "thumb": 0.9985574024177569,
+        "ff": 0.9999981784555919,
+        "mf": 0.9999794399191994,
+        "rf": 0.9947720686652218,
+        "lf": 0.9986673522186138,
+        "palm_wrist": 0.9980569031532341
+      },
+      "max_message_spectral_norm": 0.9999981784555919,
+      "spectral_constraint_enabled": true,
+      "serialized_topology_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "actual_edges": [
+        [
+          0,
+          5
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "counts": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16
+      },
+      "sample_budget": {
+        "student_training_steps": 1000000,
+        "reused_teacher_training_steps": 1000000,
+        "total_teacher_plus_student_steps": 2000000,
+        "topology_design_inherited_teacher_steps": 3000000,
+        "topology_design_budget_note": "Inherited 3-seed task-specific teacher design cost; may overlap the reused seed-42 teacher, so do not add it twice. No new design environment steps.",
+        "fault_training_steps": 0
+      }
+    }
+  ],
+  "budget": {
+    "new_student_training_steps": 4000000,
+    "new_training_internal_evaluation_steps": 860000,
+    "new_frozen_evaluation_steps": 1440000,
+    "new_environment_steps_total": 6300000,
+    "reused_archived_evaluation_steps": 1040000,
+    "unique_reused_distillation_teacher_training_steps": 1000000,
+    "inherited_topology_design_teacher_training_steps": 6000000,
+    "unique_training_lineage_steps_including_design": 10000000,
+    "note": "The same 1M teacher is reused by three students and is already one of the six T1 design teachers. Do not add either reuse count repeatedly. Historical reference actor training and historical teacher evaluation are not new T2 steps.",
+    "verification_environment_steps": 0
+  },
+  "gate_scope": "Integrity, compatibility, physical protocol and measured budgets; no post-hoc performance threshold and no T3 authorization."
+}

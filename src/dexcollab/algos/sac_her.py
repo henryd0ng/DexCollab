@@ -1,7 +1,9 @@
 """Soft actor-critic updates for batches sampled from the GoalEnv HER replay buffer."""
 
 import copy
+import hashlib
 import math
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -16,6 +18,29 @@ def soft_bellman_target(reward, terminated, gamma, next_q1, next_q2, alpha, next
     """TimeLimit truncation retains the final-state bootstrap in this continuing task."""
     soft_value = torch.minimum(next_q1, next_q2) - alpha * next_logp
     return reward + gamma * (1 - terminated) * soft_value
+
+
+def gaussian_kl_teacher_student(teacher_mean, teacher_log_std, student_mean, student_log_std):
+    """Exact KL(teacher || student), averaged over the batch and action coordinates.
+
+    The joint independent-action KL is the action sum; this returns that value
+    divided by action width (20 for Shadow Hand). Both scales use the same native
+    actor clipping range. Teacher quantities are constants even if supplied with
+    requires_grad=True by a caller.
+    """
+    teacher_mean = teacher_mean.detach()
+    teacher_log_std = teacher_log_std.detach().clamp(-5.0, 2.0)
+    student_log_std = student_log_std.clamp(-5.0, 2.0)
+    variance_ratio = (2 * (teacher_log_std - student_log_std)).exp()
+    mean_term = (teacher_mean - student_mean).square() * (-2 * student_log_std).exp()
+    return (student_log_std - teacher_log_std + 0.5 * (variance_ratio + mean_term - 1)).mean()
+
+
+def distillation_weight(steps, coefficient, end_steps):
+    """Linear schedule in collected student environment interactions, not updates."""
+    if steps < 0 or not math.isfinite(coefficient) or coefficient < 0 or end_steps <= 0:
+        raise ValueError("Distillation needs nonnegative steps/coefficient and a positive end")
+    return coefficient * max(0.0, 1.0 - steps / end_steps)
 
 
 def build_actor(spec, model, architecture, obs_regime="shared", mask_touch=False):
@@ -110,6 +135,45 @@ def load_actor_checkpoint(path, device="cpu", *, expected_progress=None):
     return policy, meta
 
 
+def load_distillation_teacher(path, *, seed, task, device="cpu", reward="sparse"):
+    """Load only a completed, healthy, same-task/same-seed Phase 1 centralized teacher."""
+    path = Path(path)
+    checksum = hashlib.sha256(path.read_bytes()).hexdigest()
+    saved = torch.load(path, map_location="cpu", weights_only=True)
+    meta = saved["config"]
+    args = meta["args"]
+    if args["seed"] != seed:
+        raise ValueError("Distillation teacher seed differs from student seed")
+    if args["task"] != task or args.get("reward", "sparse") != reward:
+        raise ValueError("Distillation teacher task/reward differs from student")
+    if (
+        args["model"] not in ("monolithic", "monolithic_mlp")
+        or args.get("obs_regime", "shared") != "shared"
+        or args.get("mask_touch", False)
+        or args.get("fault_mode", "none") != "none"
+        or saved["steps"] != 1_000_000
+        or meta["hz"] != 25.0
+    ):
+        raise ValueError("Teacher must be a healthy shared/native 1M-step monolithic at 25 Hz")
+    # Constructing a frozen teacher must not change the student's initialization RNG stream.
+    with torch.random.fork_rng(devices=[]):
+        teacher, _ = load_actor_checkpoint(path, device=device)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != checksum:
+        raise ValueError("Teacher checkpoint changed while loading")
+    teacher.checkpoint_info = {
+        "checkpoint": str(path),
+        "checkpoint_sha256": checksum,
+        "steps": saved["steps"],
+        "updates": saved["updates"],
+        "seed": seed,
+        "task": task,
+        "reward": reward,
+        "hz": meta["hz"],
+        "source": "Reused frozen Phase 1 healthy training checkpoint; no evaluation labels",
+    }
+    return teacher
+
+
 class SACLearner(ActorPolicy):
     _metrics = ("critic_loss", "actor_loss", "alpha_loss", "alpha", "q_mean", "entropy")
     _fields = (
@@ -141,6 +205,9 @@ class SACLearner(ActorPolicy):
         actor=None,
         mono_mask=None,
         capture_actions=False,
+        teacher=None,
+        distill_coef=0.0,
+        distill_end_steps=500_000,
     ):
         if init_alpha <= 0 or not 0 <= gamma <= 1 or not 0 < tau <= 1:
             raise ValueError("Check the initial temperature, discount and target smoothing")
@@ -168,6 +235,56 @@ class SACLearner(ActorPolicy):
         self.num_updates = 0
         self._graph = None
         self._warmup_updates = 0
+        if teacher is None and distill_coef != 0:
+            raise ValueError("A positive distillation coefficient requires a frozen teacher")
+        distillation_weight(0, distill_coef, distill_end_steps)
+        self.teacher = teacher
+        if teacher is not None:
+            if teacher.device != self.device:
+                raise ValueError("Teacher and student must use the same training device")
+            teacher.actor.eval().requires_grad_(False)
+            teacher.normalizer.eval().requires_grad_(False)
+            self._metrics = self._metrics + (
+                "distill_kl", "distill_weight", "distill_weighted_kl", "sac_actor_loss"
+            )
+        self.distill_coef, self.distill_end_steps = distill_coef, distill_end_steps
+        self.env_steps = 0
+        self.distill_weight = torch.tensor(distill_coef, device=self.device)
+        self._distill_active = teacher is not None and distill_coef > 0
+
+    @torch.no_grad()
+    def set_env_steps(self, steps):
+        """Update the capture-safe weight and switch permanently to pure SAC after cutoff."""
+        if not isinstance(steps, int) or steps < 0:
+            raise ValueError("Environment steps must be a nonnegative integer")
+        weight = distillation_weight(steps, self.distill_coef, self.distill_end_steps)
+        active = self.teacher is not None and weight > 0
+        if active != self._distill_active:
+            # Rebuild the captured update without any teacher computation after annealing.
+            self._graph = None
+            self._warmup_updates = 0
+        self.env_steps = steps
+        self.distill_weight.fill_(weight)
+        self._distill_active = active
+
+    def distillation_loss(self, raw_features, student_state=None):
+        """Teacher uses its own frozen normalizer on the exact same student/HER sample."""
+        if self.teacher is None:
+            raise ValueError("Distillation loss requires a teacher")
+        with torch.no_grad():
+            teacher_state = self.teacher.actor_state(self.teacher.normalizer(raw_features))
+            teacher_mean, teacher_log_std = self.teacher.actor.distribution(teacher_state)
+        if student_state is None:
+            student_state = self.normalizer(raw_features)
+        student_mean, student_log_std = self.actor.distribution(self.actor_state(student_state))
+        return gaussian_kl_teacher_student(
+            teacher_mean, teacher_log_std, student_mean, student_log_std
+        )
+
+    @torch.no_grad()
+    def _project_messages(self):
+        if getattr(self.actor, "msg_spectral_norm", False):
+            self.actor.project_messages_()
 
     @torch.no_grad()
     def update_normalizer(self, obs, achieved, goal):
@@ -197,6 +314,14 @@ class SACLearner(ActorPolicy):
         action, logp = self.actor.sample(self.actor_state(state))
         policy_q1, policy_q2 = self.critic(state, action)
         actor_loss = (alpha * logp - torch.minimum(policy_q1, policy_q2)).mean()
+        sac_actor_loss = actor_loss
+        if self.teacher is not None:
+            kl = torch.zeros((), device=self.device)
+            if self._distill_active:
+                kl = self.distillation_loss(
+                    goal_features(b["obs"], b["achieved"], b["goal"]), student_state=state
+                )
+                actor_loss = actor_loss + self.distill_weight * kl
         self.actor_optimizer.zero_grad(set_to_none=True)
         actor_loss.backward()
         self.actor_optimizer.step()
@@ -210,9 +335,10 @@ class SACLearner(ActorPolicy):
             torch._foreach_lerp_(
                 list(self.target_critic.parameters()), list(self.critic.parameters()), self.tau
             )
-            return torch.stack(
-                (critic_loss, actor_loss, alpha_loss, alpha, q1.mean(), -logp.mean())
-            )
+            stats = (critic_loss, actor_loss, alpha_loss, alpha, q1.mean(), -logp.mean())
+            if self.teacher is not None:
+                stats += (kl, self.distill_weight, self.distill_weight * kl, sac_actor_loss)
+            return torch.stack(stats)
 
     def update(self, batch):
         """One gradient step. Returned scalar tensors can be logged together asynchronously."""
@@ -234,17 +360,19 @@ class SACLearner(ActorPolicy):
                 self._graph = torch.cuda.CUDAGraph()
                 with torch.cuda.device(self.device), torch.cuda.graph(self._graph):
                     self._static_stats = self._update(self._static)
+                self._project_messages()
                 self._graph.replay()
                 stats = self._static_stats.clone()
             else:
                 stats = self._update(packed)
                 self._warmup_updates += 1
+        self._project_messages()
         self.num_updates += 1
         return dict(zip(self._metrics, stats.unbind()))
 
     def state_dict(self):
         """Inference, optimizer, target, normalization and RNG state for checkpointing."""
-        return {
+        state = {
             "actor": self.actor.state_dict(),
             "critic": self.critic.state_dict(),
             "target_critic": self.target_critic.state_dict(),
@@ -262,6 +390,14 @@ class SACLearner(ActorPolicy):
             if self.device.type == "cuda"
             else None,
         }
+        if self.teacher is not None:
+            state["distillation"] = {
+                "coefficient": self.distill_coef,
+                "end_steps": self.distill_end_steps,
+                "env_steps": self.env_steps,
+                "teacher": getattr(self.teacher, "checkpoint_info", None),
+            }
+        return state
 
     def load_state_dict(self, state):
         self._graph = None
@@ -278,6 +414,16 @@ class SACLearner(ActorPolicy):
                 group["capturable"] = self.use_cuda_graph
         self.num_updates, self.gamma, self.tau = state["num_updates"], state["gamma"], state["tau"]
         self.target_entropy = state["target_entropy"]
+        if "distillation" in state:
+            saved = state["distillation"]
+            if (
+                self.teacher is None
+                or saved["coefficient"] != self.distill_coef
+                or saved["end_steps"] != self.distill_end_steps
+                or saved["teacher"] != getattr(self.teacher, "checkpoint_info", None)
+            ):
+                raise ValueError("Distillation teacher/schedule differs from saved training state")
+            self.set_env_steps(saved["env_steps"])
         torch.set_rng_state(state["torch_rng"].cpu())
         if self.device.type == "cuda" and state["cuda_rng"] is not None:
             torch.cuda.set_rng_state(state["cuda_rng"].cpu(), self.device)

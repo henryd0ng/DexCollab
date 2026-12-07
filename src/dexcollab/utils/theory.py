@@ -236,7 +236,15 @@ def compute_jacobian_coupling(
     topology = getattr(policy.actor, "topology", "monolithic_mlp") if topology is None else topology
     reach = np.ones((n, n), dtype=bool)
     if not isinstance(topology, str) or topology not in ("monolithic", "monolithic_mlp"):
-        adjacency = np.eye(n, dtype=int) + _theory_adjacency(topology)
+        persisted_edges = getattr(policy.actor, "topology_edges", None)
+        effective_topology = (
+            persisted_edges
+            if persisted_edges is not None
+            and isinstance(topology, str)
+            and topology == getattr(policy.actor, "topology", None)
+            else topology
+        )
+        adjacency = np.eye(n, dtype=int) + _theory_adjacency(effective_topology)
         reach = np.linalg.matrix_power(adjacency, policy.actor.message_rounds) > 0
     samples = {kind: [] for kind in ("private", "touch")}
     norm = policy.normalizer

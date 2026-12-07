@@ -82,6 +82,11 @@ class MonolithicActor(nn.Module):
         nn.init.uniform_(self.log_std.weight, -0.003, 0.003)
         nn.init.constant_(self.log_std.bias, -1.0)
 
+    def distribution(self, x):
+        """Return pre-tanh independent Gaussian parameters without sampling."""
+        hidden = self.trunk(x)
+        return self.mu(hidden), self.log_std(hidden).clamp(-5.0, 2.0)
+
     def forward(self, x):
         return self.mu(self.trunk(x)).tanh()
 

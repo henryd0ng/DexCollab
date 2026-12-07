@@ -1,0 +1,741 @@
+{
+  "new_environment_steps": 0,
+  "weight_reuse_for_training": false,
+  "healthy_archive": "results/checkpoints/b3_block_shared_touch_monolithic_mlp_s42_retry1.trajectories.npz",
+  "archive_sha256": "9f5e6ebf36ed8552933fba416bd0034b65741bfc2bd84d94f7d402ed946b87e5",
+  "her_batch_sha256": "e002a482fd23cb3379c4bec61569e52ecd45e1d3eb8f0e09d767ab3ae43d7419",
+  "seed": 42,
+  "batch_size": 256,
+  "warmup_updates": 8,
+  "timed_updates": 64,
+  "coef": 0.1,
+  "end_steps": 500000,
+  "cpu_threads": 1,
+  "gradient_scope": "Initial and after 72 updates on fixed real healthy HER batch; diagnostic learner discarded, no fault or evaluation labels",
+  "measurements": [
+    {
+      "device": "cpu",
+      "distill": false,
+      "msg_spectral_norm": false,
+      "updates_per_second": 75.31479997891765,
+      "timed_seconds": 0.8497665799804963,
+      "cuda_graph_captured": false,
+      "final_metrics": {
+        "critic_loss": 0.0069652460515499115,
+        "actor_loss": -0.17917600274085999,
+        "alpha_loss": -126.68977355957031,
+        "alpha": 0.019564377143979073,
+        "q_mean": -0.07461541146039963,
+        "entropy": 12.203437805175781
+      },
+      "deployment_profile": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000.0,
+        "communication_bits_per_s": 128000.0,
+        "control_hz": 25.0,
+        "device": "cpu",
+        "device_name": "Intel(R) Core(TM) i5-14600K",
+        "torch_cpu_intraop_threads": 1,
+        "torch_cpu_interop_threads": 14,
+        "forward_warmup": 50,
+        "forward_repeats": 1000,
+        "forward_batch_size": 1,
+        "total_forward_s": 0.04225411301013082,
+        "mean_forward_ms": 0.04225411301013082,
+        "single_forward_per_s": 23666.335150858344,
+        "matmul_precision": "high"
+      }
+    },
+    {
+      "device": "cpu",
+      "distill": true,
+      "msg_spectral_norm": false,
+      "initial_gradient_audit": {
+        "sac_actor_loss": -0.13889053463935852,
+        "negative_q_term": -0.025462068617343903,
+        "kl_mean_per_action": 10.73713493347168,
+        "weighted_kl": 1.052239179611206,
+        "sac_gradient_l2": 0.07625477827923637,
+        "negative_q_gradient_l2": 0.003825056652516709,
+        "weighted_kl_gradient_l2": 0.5855552760108224
+      },
+      "updates_per_second": 59.934596185477396,
+      "timed_seconds": 1.0678306699846871,
+      "cuda_graph_captured": false,
+      "final_metrics": {
+        "critic_loss": 0.01277446374297142,
+        "actor_loss": 0.0759359747171402,
+        "alpha_loss": -112.93218994140625,
+        "alpha": 0.01956726610660553,
+        "q_mean": -0.13592956960201263,
+        "entropy": 8.7074556350708,
+        "distill_kl": 1.3021074533462524,
+        "distill_weight": 0.09799999743700027,
+        "distill_weighted_kl": 0.12760652601718903,
+        "sac_actor_loss": -0.05167055130004883
+      },
+      "after_72_updates_gradient_audit": {
+        "sac_actor_loss": -0.05005672574043274,
+        "negative_q_term": 0.12919802963733673,
+        "kl_mean_per_action": 1.30442476272583,
+        "weighted_kl": 0.12783361971378326,
+        "sac_gradient_l2": 0.44578563344038225,
+        "negative_q_gradient_l2": 0.20078900310261089,
+        "weighted_kl_gradient_l2": 0.1765087872667534
+      },
+      "at_cutoff_metrics": {
+        "critic_loss": 0.009728459641337395,
+        "actor_loss": -0.05187399685382843,
+        "alpha_loss": -114.61359405517578,
+        "alpha": 0.019561130553483963,
+        "q_mean": -0.1367960423231125,
+        "entropy": 9.132551193237305,
+        "distill_kl": 0.0,
+        "distill_weight": 0.0,
+        "distill_weighted_kl": 0.0,
+        "sac_actor_loss": -0.05187399685382843
+      },
+      "deployment_profile": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000.0,
+        "communication_bits_per_s": 128000.0,
+        "control_hz": 25.0,
+        "device": "cpu",
+        "device_name": "Intel(R) Core(TM) i5-14600K",
+        "torch_cpu_intraop_threads": 1,
+        "torch_cpu_interop_threads": 14,
+        "forward_warmup": 50,
+        "forward_repeats": 1000,
+        "forward_batch_size": 1,
+        "total_forward_s": 0.04391530901193619,
+        "mean_forward_ms": 0.04391530901193619,
+        "single_forward_per_s": 22771.1024355584,
+        "matmul_precision": "high"
+      }
+    },
+    {
+      "device": "cpu",
+      "distill": true,
+      "msg_spectral_norm": true,
+      "initial_gradient_audit": {
+        "sac_actor_loss": -0.13889053463935852,
+        "negative_q_term": -0.025462068617343903,
+        "kl_mean_per_action": 10.73713493347168,
+        "weighted_kl": 1.052239179611206,
+        "sac_gradient_l2": 0.07625477827923637,
+        "negative_q_gradient_l2": 0.003825056652516709,
+        "weighted_kl_gradient_l2": 0.5855552760108224
+      },
+      "updates_per_second": 62.297862477878816,
+      "timed_seconds": 1.0273225670098327,
+      "cuda_graph_captured": false,
+      "final_metrics": {
+        "critic_loss": 0.012624312192201614,
+        "actor_loss": 0.0746353268623352,
+        "alpha_loss": -113.24803924560547,
+        "alpha": 0.019567152485251427,
+        "q_mean": -0.13500982522964478,
+        "entropy": 8.78770637512207,
+        "distill_kl": 1.3075731992721558,
+        "distill_weight": 0.09799999743700027,
+        "distill_weighted_kl": 0.12814216315746307,
+        "sac_actor_loss": -0.05350683629512787
+      },
+      "after_72_updates_gradient_audit": {
+        "sac_actor_loss": -0.05132988095283508,
+        "negative_q_term": 0.1288568079471588,
+        "kl_mean_per_action": 1.3082067966461182,
+        "weighted_kl": 0.12820425629615784,
+        "sac_gradient_l2": 0.43761141125875597,
+        "negative_q_gradient_l2": 0.19900348711652416,
+        "weighted_kl_gradient_l2": 0.17769708485312644
+      },
+      "at_cutoff_metrics": {
+        "critic_loss": 0.009661352261900902,
+        "actor_loss": -0.052878763526678085,
+        "alpha_loss": -114.80915832519531,
+        "alpha": 0.019561005756258965,
+        "q_mean": -0.13632823526859283,
+        "entropy": 9.182211875915527,
+        "distill_kl": 0.0,
+        "distill_weight": 0.0,
+        "distill_weighted_kl": 0.0,
+        "sac_actor_loss": -0.052878763526678085
+      },
+      "deployment_profile": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000.0,
+        "communication_bits_per_s": 128000.0,
+        "control_hz": 25.0,
+        "device": "cpu",
+        "device_name": "Intel(R) Core(TM) i5-14600K",
+        "torch_cpu_intraop_threads": 1,
+        "torch_cpu_interop_threads": 14,
+        "forward_warmup": 50,
+        "forward_repeats": 1000,
+        "forward_batch_size": 1,
+        "total_forward_s": 0.043067020014859736,
+        "mean_forward_ms": 0.043067020014859736,
+        "single_forward_per_s": 23219.62373191743,
+        "matmul_precision": "high"
+      },
+      "message_singular_values_max": [
+        0.9999980926513672,
+        0.9816105961799622,
+        0.9999980926513672,
+        0.9999979734420776,
+        0.999998152256012,
+        0.994391679763794
+      ]
+    },
+    {
+      "device": "cuda",
+      "distill": false,
+      "msg_spectral_norm": false,
+      "updates_per_second": 1484.5668369617172,
+      "timed_seconds": 0.04311021801549941,
+      "cuda_graph_captured": true,
+      "final_metrics": {
+        "critic_loss": 0.006872586905956268,
+        "actor_loss": -0.1817629188299179,
+        "alpha_loss": -127.13836669921875,
+        "alpha": 0.019564755260944366,
+        "q_mean": -0.07116451859474182,
+        "entropy": 12.317625045776367
+      },
+      "deployment_profile": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000.0,
+        "communication_bits_per_s": 128000.0,
+        "control_hz": 25.0,
+        "device": "cuda:0",
+        "device_name": "NVIDIA GeForce RTX 5060 Ti",
+        "torch_cpu_intraop_threads": 1,
+        "torch_cpu_interop_threads": 14,
+        "forward_warmup": 50,
+        "forward_repeats": 1000,
+        "forward_batch_size": 1,
+        "total_forward_s": 0.13178072997834533,
+        "mean_forward_ms": 0.13178072997834533,
+        "single_forward_per_s": 7588.362882527084,
+        "matmul_precision": "high"
+      }
+    },
+    {
+      "device": "cuda",
+      "distill": true,
+      "msg_spectral_norm": false,
+      "initial_gradient_audit": {
+        "sac_actor_loss": -0.1379682570695877,
+        "negative_q_term": -0.025960560888051987,
+        "kl_mean_per_action": 10.736706733703613,
+        "weighted_kl": 1.0521972179412842,
+        "sac_gradient_l2": 0.07665948003301462,
+        "negative_q_gradient_l2": 0.0038759708349168664,
+        "weighted_kl_gradient_l2": 0.5855254965597574
+      },
+      "updates_per_second": 1080.1752666641348,
+      "timed_seconds": 0.05924964399309829,
+      "cuda_graph_captured": true,
+      "final_metrics": {
+        "critic_loss": 0.01147264800965786,
+        "actor_loss": 0.08918236196041107,
+        "alpha_loss": -113.45845031738281,
+        "alpha": 0.019567077979445457,
+        "q_mean": -0.14601141214370728,
+        "entropy": 8.841163635253906,
+        "distill_kl": 1.3008098602294922,
+        "distill_weight": 0.09799999743700027,
+        "distill_weighted_kl": 0.12747935950756073,
+        "sac_actor_loss": -0.03829699382185936
+      },
+      "after_72_updates_gradient_audit": {
+        "sac_actor_loss": -0.06045694649219513,
+        "negative_q_term": 0.12598194181919098,
+        "kl_mean_per_action": 1.3035095930099487,
+        "weighted_kl": 0.1277439296245575,
+        "sac_gradient_l2": 0.4040922127593504,
+        "negative_q_gradient_l2": 0.20601720822815325,
+        "weighted_kl_gradient_l2": 0.17590941811727265
+      },
+      "at_cutoff_metrics": {
+        "critic_loss": 0.011221866123378277,
+        "actor_loss": -0.059908024966716766,
+        "alpha_loss": -115.5603256225586,
+        "alpha": 0.019560934975743294,
+        "q_mean": -0.14046332240104675,
+        "entropy": 9.373117446899414,
+        "distill_kl": 0.0,
+        "distill_weight": 0.0,
+        "distill_weighted_kl": 0.0,
+        "sac_actor_loss": -0.059908024966716766
+      },
+      "deployment_profile": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000.0,
+        "communication_bits_per_s": 128000.0,
+        "control_hz": 25.0,
+        "device": "cuda:0",
+        "device_name": "NVIDIA GeForce RTX 5060 Ti",
+        "torch_cpu_intraop_threads": 1,
+        "torch_cpu_interop_threads": 14,
+        "forward_warmup": 50,
+        "forward_repeats": 1000,
+        "forward_batch_size": 1,
+        "total_forward_s": 0.12871966901002452,
+        "mean_forward_ms": 0.12871966901002452,
+        "single_forward_per_s": 7768.820473910023,
+        "matmul_precision": "high"
+      }
+    },
+    {
+      "device": "cuda",
+      "distill": true,
+      "msg_spectral_norm": true,
+      "initial_gradient_audit": {
+        "sac_actor_loss": -0.1379682570695877,
+        "negative_q_term": -0.025960560888051987,
+        "kl_mean_per_action": 10.736706733703613,
+        "weighted_kl": 1.0521972179412842,
+        "sac_gradient_l2": 0.07665948003301568,
+        "negative_q_gradient_l2": 0.003875970834916283,
+        "weighted_kl_gradient_l2": 0.5855254965597431
+      },
+      "updates_per_second": 715.5983340021248,
+      "timed_seconds": 0.08943564700894058,
+      "cuda_graph_captured": true,
+      "final_metrics": {
+        "critic_loss": 0.011305887252092361,
+        "actor_loss": 0.08755691349506378,
+        "alpha_loss": -113.78235626220703,
+        "alpha": 0.01956697553396225,
+        "q_mean": -0.1448027789592743,
+        "entropy": 8.9234619140625,
+        "distill_kl": 1.306372046470642,
+        "distill_weight": 0.09799999743700027,
+        "distill_weighted_kl": 0.12802445888519287,
+        "sac_actor_loss": -0.04046754539012909
+      },
+      "after_72_updates_gradient_audit": {
+        "sac_actor_loss": -0.062045082449913025,
+        "negative_q_term": 0.12535859644412994,
+        "kl_mean_per_action": 1.3073883056640625,
+        "weighted_kl": 0.12812404334545135,
+        "sac_gradient_l2": 0.39632901743216475,
+        "negative_q_gradient_l2": 0.20445380870189242,
+        "weighted_kl_gradient_l2": 0.1771452354832464
+      },
+      "at_cutoff_metrics": {
+        "critic_loss": 0.011134231463074684,
+        "actor_loss": -0.060956429690122604,
+        "alpha_loss": -115.75638580322266,
+        "alpha": 0.01956081949174404,
+        "q_mean": -0.13990619778633118,
+        "entropy": 9.422906875610352,
+        "distill_kl": 0.0,
+        "distill_weight": 0.0,
+        "distill_weighted_kl": 0.0,
+        "sac_actor_loss": -0.060956429690122604
+      },
+      "deployment_profile": {
+        "deterministic_flops": 162048,
+        "stochastic_flops": 165888,
+        "useful_deterministic_flops": 157184,
+        "useful_stochastic_flops": 159744,
+        "useful_parameters": 81160,
+        "total_parameters": 84252,
+        "nodes": {
+          "thumb": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26624,
+            "useful_stochastic_flops": 27264,
+            "useful_parameters": 13850
+          },
+          "ff": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "mf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "rf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26368,
+            "useful_stochastic_flops": 26752,
+            "useful_parameters": 13590
+          },
+          "lf": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 26880,
+            "useful_stochastic_flops": 27392,
+            "useful_parameters": 13912
+          },
+          "palm_wrist": {
+            "deterministic_flops": 27008,
+            "stochastic_flops": 27648,
+            "parameters": 14042,
+            "useful_deterministic_flops": 24576,
+            "useful_stochastic_flops": 24832,
+            "useful_parameters": 12628
+          }
+        },
+        "communication_scalars": 160,
+        "communication_bits": 5120,
+        "undirected_edges": 5,
+        "message_rounds": 1,
+        "msg_dim": 16,
+        "max_node_parameters": 14042,
+        "max_node_deterministic_flops": 27008,
+        "communication_scalars_per_s": 4000.0,
+        "communication_bits_per_s": 128000.0,
+        "control_hz": 25.0,
+        "device": "cuda:0",
+        "device_name": "NVIDIA GeForce RTX 5060 Ti",
+        "torch_cpu_intraop_threads": 1,
+        "torch_cpu_interop_threads": 14,
+        "forward_warmup": 50,
+        "forward_repeats": 1000,
+        "forward_batch_size": 1,
+        "total_forward_s": 0.11420432798331603,
+        "mean_forward_ms": 0.11420432798331603,
+        "single_forward_per_s": 8756.23557932138,
+        "matmul_precision": "high"
+      },
+      "message_singular_values_max": [
+        0.9999987483024597,
+        0.9796659350395203,
+        0.999999463558197,
+        0.9999985098838806,
+        0.9999982714653015,
+        0.9946613907814026
+      ]
+    }
+  ],
+  "timing_qualified": false,
+  "timing_caveat": "Overlapped CPU baseline fault evaluation; retained as diagnostic only; clean rerun is authoritative."
+}

@@ -58,6 +58,8 @@ class GraphActor(nn.Module):
         head_hidden_dims=(64,),
         message_rounds=1,
         aggregation="mean",
+        topology_edges=None,
+        msg_spectral_norm=False,
     ):
         super().__init__()
         if obs_regime not in ("shared", "hub_only") or aggregation != "mean":
@@ -69,6 +71,7 @@ class GraphActor(nn.Module):
         ):
             raise ValueError("Invalid graph actor widths or message rounds")
         self.topology, self.obs_regime, self.mask_touch = topology, obs_regime, mask_touch
+        self.msg_spectral_norm = bool(msg_spectral_norm)
         self.msg_dim, self.message_rounds = msg_dim, message_rounds
         self.local_enc_dims, self.head_hidden_dims = tuple(local_enc_dims), tuple(head_hidden_dims)
         self.feature_dim = spec.observation_dim + spec.goal_dim + 4
@@ -106,7 +109,13 @@ class GraphActor(nn.Module):
         output_columns = [i * self.output_width + j for _, i, j in sorted(xml_indices)]
         self.register_buffer("output_columns", torch.tensor(output_columns, dtype=torch.long))
 
-        links = adjacency_matrix(topology)
+        links = adjacency_matrix(topology, edges=topology_edges)
+        # JSON-compatible explicit edges make custom checkpoints independent of external logs.
+        self.topology_edges = (
+            [[int(i), int(j)] for i, j in zip(*np.nonzero(np.triu(links, 1)), strict=True)]
+            if topology_edges is not None or topology.startswith("jacobian_mst_")
+            else None
+        )
         receivers, senders = np.nonzero(links)
         self.register_buffer("receivers", torch.from_numpy(receivers))
         self.register_buffer("senders", torch.from_numpy(senders))
@@ -128,6 +137,27 @@ class GraphActor(nn.Module):
         nn.init.zeros_(self.mu.bias)
         nn.init.uniform_(self.log_std.weight, -0.003, 0.003)
         nn.init.constant_(self.log_std.bias, -1.0)
+        self.project_messages_()
+
+    @torch.no_grad()
+    def project_messages_(self):
+        """Project each independent message matrix to spectral norm at most one.
+
+        The learner calls this after every optimizer update, outside CUDA capture:
+        exact SVD uses a synchronization unsupported during capture. Forward and
+        deployment retain the original batched GEMM, with no approximation or
+        extra inference work. This is a projected parameter constraint, not an
+        SVD-differentiated reparameterization. Default-off is an exact no-op.
+        """
+        if self.msg_spectral_norm and self.messages is not None:
+            weight = self.messages.weight
+            # QR-based CUDA SVD is exact and faster here than the default Jacobi driver.
+            driver = "gesvd" if weight.is_cuda else None
+            singular = torch.linalg.svdvals(weight, driver=driver)[..., 0]
+            # Small roundoff margin keeps float32 reconstruction inside the unit ball.
+            scale = (singular * (1 + 16 * torch.finfo(weight.dtype).eps)).clamp_min(1)
+            weight.div_(scale[:, None, None])
+        return self
 
     def _project(self, state):
         if state.shape[-1] != self.feature_dim:
@@ -203,6 +233,13 @@ class GraphActor(nn.Module):
     def sample(self, state):
         return self._action(self._project(state), state.shape[:-1], True)
 
+    def distribution(self, state):
+        """Pre-tanh independent Gaussian parameters in the official XML action order."""
+        hidden = self._hidden(self._project(state))
+        mean = self._xml_order(self.mu(hidden), state.shape[:-1])
+        log_std = self._xml_order(self.log_std(hidden), state.shape[:-1]).clamp(-5.0, 2.0)
+        return mean, log_std
+
     def forward_local(self, local):
         """Run from six normalized local tensors, returning actions in MuJoCo order."""
         return self._action(*self._pack_local(local), False)
@@ -244,13 +281,15 @@ class GraphActor(nn.Module):
             nodes[name] = costs
         counts = {key: sum(row[key] for row in nodes.values()) for key in nodes[AGENTS[0]]}
         counts["total_parameters"] = counts.pop("parameters")
-        scalars = communication_scalars(self.topology, self.msg_dim, self.message_rounds)
+        scalars = communication_scalars(
+            self.topology, self.msg_dim, self.message_rounds, edges=self.topology_edges
+        )
         return {
             **counts,
             "nodes": nodes,
             "communication_scalars": scalars,
             "communication_bits": 32 * scalars,
-            "undirected_edges": edge_count(self.topology),
+            "undirected_edges": edge_count(self.topology, edges=self.topology_edges),
             "message_rounds": self.message_rounds,
             "msg_dim": self.msg_dim,
         }

@@ -243,3 +243,39 @@ def test_stochastic_scale_respects_graph_and_tactile_mask(hand, topology):
             assert torch.all(goal != 0)
         else:
             assert torch.count_nonzero(goal) == 0
+
+
+@pytest.mark.parametrize("topology", ("jacobian_mst_block", "jacobian_mst_egg", "custom"))
+@pytest.mark.parametrize("obs_regime", ("shared", "hub_only"))
+@pytest.mark.parametrize("spectral", (False, True))
+def test_theory_graph_every_mean_scale_and_action_derivative(hand, topology, obs_regime, spectral):
+    edges = [(0, 1), (1, 2), (1, 3), (3, 4), (4, 5)] if topology == "custom" else None
+    actor = GraphActor(
+        hand, topology, obs_regime, topology_edges=edges, msg_spectral_norm=spectral,
+        local_enc_dims=(8, 8), head_hidden_dims=(8,), msg_dim=4,
+    ).double()
+    with torch.no_grad():
+        for value in actor.parameters():
+            value.fill_(0.02)
+    actor.project_messages_()
+    reachable = adjacency_matrix(topology, edges=edges) | np.eye(6, dtype=bool)
+    x = torch.full((actor.feature_dim,), 0.1, dtype=torch.double)
+    for output in (actor, lambda v: actor.distribution(v)[0], lambda v: actor.distribution(v)[1]):
+        jac = torch.autograd.functional.jacobian(output, x, vectorize=True)
+        for i, recipient in enumerate(AGENTS):
+            rows = jac[list(hand.nodes[recipient].action_indices)]
+            for j, sender in enumerate(AGENTS):
+                node = hand.nodes[sender]
+                block = rows[:, list(node.qpos_indices + node.qvel_indices + node.touch_indices)]
+                if reachable[i, j]:
+                    assert (block > 0).all()
+                else:
+                    assert torch.count_nonzero(block) == 0
+            global_grad = torch.cat(
+                (rows[:, hand.pose_slice], rows[:, hand.observation_dim:]), dim=-1
+            )
+            if obs_regime == "shared" or reachable[i, AGENTS.index("palm_wrist")]:
+                assert (global_grad > 0).all()
+            else:
+                assert torch.count_nonzero(global_grad) == 0
+            assert torch.count_nonzero(rows[:, hand.velocity_slice]) == 0

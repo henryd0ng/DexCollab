@@ -17,7 +17,12 @@ import yaml
 
 from dexcollab.algos.evaluation import check_end, evaluate
 from dexcollab.algos.replay_buffer import HERReplayBuffer
-from dexcollab.algos.sac_her import SACLearner, build_actor, mono_mask_indices
+from dexcollab.algos.sac_her import (
+    SACLearner,
+    build_actor,
+    load_distillation_teacher,
+    mono_mask_indices,
+)
 from dexcollab.envs.shadow_hand_spec import ShadowHandSpec
 from dexcollab.envs.vector import vector_env
 
@@ -28,10 +33,18 @@ def settings():
     train, algo = config["training"], config["algo"]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--model", choices=["monolithic", *config["matrix"]["models"]], default="monolithic"
+        "--model",
+        choices=["monolithic", *config["matrix"]["models"], "jacobian_mst",
+                 "jacobian_mst_block", "jacobian_mst_egg"],
+        default="monolithic",
     )
     parser.add_argument("--obs-regime", choices=["shared", "hub_only"], default="shared")
     parser.add_argument("--mask-touch", action="store_true")
+    parser.add_argument("--msg-spectral-norm", action="store_true")
+    parser.add_argument("--teacher-ckpt", help="Frozen same-seed 1M Phase 1 monolithic teacher")
+    parser.add_argument("--distill-coef", type=float, default=None,
+                        help="KL per-action mean coefficient; defaults to 0.1 with teacher, else 0")
+    parser.add_argument("--distill-end-steps", type=int, default=500_000)
     parser.add_argument(
         "--fixed-budget",
         action="store_true",
@@ -66,6 +79,23 @@ def settings():
         help="extend a finished run with its matching replay and optimizer state",
     )
     args = parser.parse_args()
+    if args.model == "jacobian_mst":
+        if args.task not in ("BlockRotateZ", "EggRotate"):
+            parser.error("The calibrated MST supports BlockRotateZ and EggRotate only")
+        args.model = "jacobian_mst_block" if args.task == "BlockRotateZ" else "jacobian_mst_egg"
+    calibrated_task = {"jacobian_mst_block": "BlockRotateZ", "jacobian_mst_egg": "EggRotate"}
+    if args.model in calibrated_task and args.task != calibrated_task[args.model]:
+        parser.error("Calibrated topology task differs from requested environment")
+    if args.distill_coef is None:
+        args.distill_coef = 0.1 if args.teacher_ckpt else 0.0
+    if not np.isfinite(args.distill_coef) or args.distill_coef < 0 or args.distill_end_steps <= 0:
+        parser.error("Distillation coefficient must be nonnegative and end steps positive")
+    if args.distill_coef and not args.teacher_ckpt:
+        parser.error("--distill-coef requires --teacher-ckpt")
+    if args.teacher_ckpt and (args.obs_regime != "shared" or args.mask_touch):
+        parser.error("T2 distillation uses healthy shared goals and native touch")
+    if args.msg_spectral_norm and args.model in ("monolithic", "monolithic_mlp"):
+        parser.error("Message spectral normalization requires a graph actor")
     if args.model in ("monolithic", "monolithic_mlp") and args.obs_regime != "shared":
         parser.error("The centralized monolithic policy uses the shared regime")
     if args.fixed_budget and args.resume:
@@ -139,7 +169,15 @@ def main():
     spec = ShadowHandSpec.load()
     env_id = spec.env_ids[args.task][args.reward]
     monolithic = args.model in ("monolithic", "monolithic_mlp")
-    arch = config["models"]["monolithic_mlp" if monolithic else "graph_policy"]
+    arch = dict(config["models"]["monolithic_mlp" if monolithic else "graph_policy"])
+    if args.msg_spectral_norm:
+        arch["msg_spectral_norm"] = True
+    teacher = None
+    if args.teacher_ckpt:
+        teacher = load_distillation_teacher(
+            args.teacher_ckpt, seed=args.seed, task=args.task,
+            device=args.device, reward=args.reward,
+        )
     with ExitStack() as stack:
         native = stack.enter_context(gym.make(env_id))
         native.reset(seed=args.seed)
@@ -151,10 +189,13 @@ def main():
         env = stack.enter_context(closing(vector_env(env_id, args.num_envs)))
         n_eval = gcd(gcd(args.eval_episodes, args.final_episodes), 10)
         valid = stack.enter_context(closing(vector_env(env_id, n_eval)))
+        actor = build_actor(spec, args.model, arch, args.obs_regime, args.mask_touch)
+        if not monolithic and actor.topology_edges is not None:
+            arch["topology_edges"] = actor.topology_edges
         learner = SACLearner(
             obs_dim=spec.observation_dim + spec.goal_dim + 4,
             action_dim=spec.action_dim,
-            actor=build_actor(spec, args.model, arch, args.obs_regime, args.mask_touch),
+            actor=actor,
             mono_mask=mono_mask_indices(spec, args.model, args.mask_touch),
             capture_actions=not monolithic,
             critic_hidden=arch["critic_hidden_dims"],
@@ -165,6 +206,9 @@ def main():
             alpha_lr=algo["alpha_lr"],
             init_alpha=args.init_alpha,
             device=args.device,
+            teacher=teacher,
+            distill_coef=args.distill_coef,
+            distill_end_steps=args.distill_end_steps,
         )
         replay = HERReplayBuffer(
             algo["buffer_size"],
@@ -217,6 +261,30 @@ def main():
             "communication_scalars_per_step": counts["communication_scalars"],
             "evaluation": "deterministic final-step is_success",
         }
+        if teacher is not None or args.msg_spectral_norm or args.model.startswith("jacobian_mst"):
+            reused_steps = teacher.checkpoint_info["steps"] if teacher is not None else 0
+            topology_design_steps = 3_000_000 if args.model.startswith("jacobian_mst") else 0
+            metadata["distillation"] = {
+                "enabled": teacher is not None and args.distill_coef > 0,
+                "teacher": teacher.checkpoint_info if teacher is not None else None,
+                "coefficient": args.distill_coef,
+                "end_steps": args.distill_end_steps,
+                "reduction": "mean over batch and 20 action coordinates (joint KL divided by 20)",
+                "schedule": "coef * max(0, 1 - collected_student_env_steps / end_steps)",
+                "log_std_clip": [-5.0, 2.0],
+                "training_distribution": "student healthy HER replay; frozen teacher normalizer",
+            }
+            metadata["sample_budget"] = {
+                "student_training_steps": args.steps,
+                "reused_teacher_training_steps": reused_steps,
+                "total_teacher_plus_student_steps": args.steps + reused_steps,
+                "topology_design_inherited_teacher_steps": topology_design_steps,
+                "topology_design_budget_note": (
+                    "Inherited 3-seed task-specific teacher design cost; may overlap the reused "
+                    "seed-42 teacher, so do not add it twice. No new design environment steps."
+                ),
+                "fault_training_steps": 0,
+            }
         steps = updates = eval_steps = streak = holdout_round = 0
         eval_seed = 1_000_000 + args.seed * 1000
         if args.resume:
@@ -232,6 +300,10 @@ def main():
                 "obs_regime": "shared",
                 "mask_touch": False,
                 "fixed_budget": False,
+                "teacher_ckpt": None,
+                "distill_coef": 0.0,
+                "distill_end_steps": 500_000,
+                "msg_spectral_norm": False,
             }
             for key in vars(args).keys() - {"steps", "resume"}:
                 if vars(args)[key] != original["args"].get(key, previous_defaults.get(key)):
@@ -279,6 +351,7 @@ def main():
                 raise FloatingPointError(f"Nonfinite rollout at {steps} interactions")
             replay.add_episodes(*trajectory)
             steps += cycle
+            learner.set_env_steps(steps)
             # Include future-relabeled quaternion components when fitting the feature scale.
             norm = replay.sample(cycle)
             learner.update_normalizer(norm["obs"], norm["achieved"], norm["goal"])
