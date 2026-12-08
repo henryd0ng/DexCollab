@@ -1,0 +1,251 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.72in, top=0.78in, bottom=0.78in, headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs,array,ragged2e,multirow}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+
+\definecolor{accent}{RGB}{24,58,92}
+\definecolor{subaccent}{RGB}{44,98,84}
+\definecolor{muted}{RGB}{95,105,115}
+\definecolor{tint}{RGB}{244,247,250}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    urlcolor=accent,
+    citecolor=accent,
+    pdftitle={DexCollab: SI252 Course Project Proposal},
+    pdfauthor={Haoyu Dong, Hongyu Wang}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{muted}{SI252 Reinforcement Learning: Networked Model Collaboration}}
+\rhead{\small\textcolor{muted}{Project Proposal --- DexCollab}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection.}{0.5em}{}[\vspace{-3pt}\textcolor{accent!30}{\rule{\linewidth}{0.5pt}}]
+\titleformat{\subsection}{\normalsize\bfseries\color{accent!90!black}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{5pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+
+\newtheoremstyle{compactprop}{4pt}{4pt}{\itshape}{}{\bfseries\color{accent}}{.}{0.5em}{}
+\theoremstyle{compactprop}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}[proposition]
+
+\setlength{\parskip}{3.5pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ==================== TITLE BLOCK ====================
+\begin{center}
+    {\Large\bfseries\color{accent} DexCollab: Theory-Guided Communication Topology,\\[2pt]
+    Implicit Contact Channels, and Fault Tolerance in Multi-Finger Control}\\[6pt]
+    {\normalsize SI252 Reinforcement Learning: Networked Model Collaboration --- Course Project Proposal}\\[3pt]
+    {\small\textcolor{muted}{Submission Deadline: December 13, 2026, 22:59 \quad$\cdot$\quad Final Report \& Slides Due: January 10, 2027, 22:59}}
+\end{center}
+
+\vspace{2pt}
+
+% ==================== SECTION 1: TEAM ROSTER ====================
+\section{Team Information and Division of Labor}
+
+\begin{table}[ht!]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{} l l >{\RaggedRight\arraybackslash}p{10.8cm} @{}}
+\toprule
+\textbf{Member Name} & \textbf{Student ID} & \textbf{Planned Roles and Responsibilities} \\
+\midrule
+\textbf{Haoyu Dong} & 2026231006 & Problem formulation and Networked Dec-POMDP modeling; formal derivations (Propositions~1--2, Corollary~1.1); teacher-Jacobian MST calibration and annealed KL distillation pipeline; quantitative trade-off analysis and final LaTeX technical report. \\
+\textbf{Hongyu Wang} & 2026234327 & MuJoCo 24-DoF Shadow Hand anatomical partitioning and zero-leakage verification; multi-agent CTDE SAC+HER implementation (\texttt{GraphActor}); zero-shot fault-tolerance benchmark, latency/FLOPs profiling, 3D rollout visualization, and presentation slides. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================== SECTION 2: RESEARCH QUESTIONS ====================
+\section{Motivation and Research Questions}
+
+The central question of SI252 asks: \emph{given a network of heterogeneous small models with limited per-model computational budgets and communication cost constraints, under what conditions can this network match or outperform a single large model across several performance measures?}
+
+We investigate this question from \textbf{first principles} in high-dimensional robotic manipulation using the official \textbf{24-DoF Shadow Dexterous Hand} in MuJoCo (\texttt{gymnasium-robotics}; 20 actuators, 92 continuous native touch sensors, official 25\,Hz control at $\Delta t = 40$\,ms, 100-step episodes). Unlike artificial task-label splits or reduced-order toy environments, a multi-fingered hand is \emph{physically} a networked dynamical system whose heterogeneous digits are coupled through kinematics, local tactile arrays, and shared object contact.
+
+We begin from an \textbf{honest information-theoretic premise}: by the Data-Processing Inequality, a centralized monolithic controller with full observations forms an expressivity upper bound in healthy operation. We therefore enforce a \textbf{zero-shortcut experimental protocol}---identical 25\,Hz physics for all models, no artificial frequency throttling of the monolithic baseline, no injected synthetic delays, and zero fault labels during training---and address \textbf{four concrete research questions}:
+
+\begin{enumerate}[leftmargin=*, itemsep=2.5pt, topsep=2pt]
+    \item \textbf{RQ1 (Topology and Bandwidth Efficiency):} Under strict per-node capacity limits (6 heterogeneous small controllers vs.\ 1 centralized MLP), how does manipulation success scale with graph topology and explicit per-step bandwidth (0, 5, vs.\ 15 undirected edges)? Can a principled 5-edge sparse tree match the 15-edge complete graph at \textbf{one-third of the message bandwidth}?
+    \item \textbf{RQ2 (Implicit Physical Contact Channels):} Because fingers mechanically interact through the manipulated object and sense resulting forces via 92 native touch sensors, how much cross-finger coordination flows \emph{implicitly through contact and object motion (stigmergy)} rather than explicit messages? How does the value of explicit messaging shift when object/goal visibility is restricted to the Palm-Wrist Hub or when tactile inputs are masked?
+    \item \textbf{RQ3 (Zero-Shot Fault Tolerance):} Under unseen single-finger deployment faults---local tactile Gaussian noise ($\sigma \in \{0.5, 1, 2, 4\}$), tactile sensor dropout, and actuator lock---when and why does a sparse small-model network \textbf{outperform a single large model in both retention and absolute task success}?
+    \item \textbf{RQ4 (Theory-Guided Closed-Loop Design):} Rather than treating theory as post-hoc commentary, can our information-theoretic and sensitivity bounds \emph{directly} guide both (a) zero-shot communication graph selection before student training and (b) policy optimization so that sparse small networks close the healthy performance gap while preserving structural fault isolation?
+\end{enumerate}
+
+% ==================== SECTION 3: PROBLEM FORMULATION ====================
+\section{Problem Formulation and Theory-Guided Methodology}
+
+\subsection{First-Principles 6-Node Anatomical Partition and Networked Dec-POMDP}
+
+We programmatically partition the live MuJoCo Shadow Hand XML with 100\% coverage and zero overlap across all 24 joints, 20 actuators, and 92 continuous touch sensors into \textbf{six physically heterogeneous agents}: Thumb (\texttt{TH}: 5 actuators / 15 touch), Index (\texttt{FF}: 3 / 17), Middle (\texttt{MF}: 3 / 17), Ring (\texttt{RF}: 3 / 17), Little (\texttt{LF}: 4 / 18), and Palm-Wrist Hub (\texttt{PW}: 2 wrist actuators / 8 palm touch). Figure~\ref{fig:topology} illustrates the anatomical partition, the derived 5-edge communication graph, and a 4-second MuJoCo rollout.
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.96\linewidth]{../results/figures/fig1_hand_topology_and_rollout.pdf}
+    \caption{\textbf{Anatomical 6-node decomposition of the 24-DoF Shadow Dexterous Hand.} (a)~Six physically heterogeneous small controllers partition all 20 actuators and 92 continuous touch sensors; the 5-edge \texttt{Palm-Hub-Star} routes messages through the Palm-Wrist Hub at 160 FP32 scalars/step (1/3 of full-graph bandwidth). (b)~Deterministic 25\,Hz MuJoCo rollout on \texttt{BlockRotateZ} reaching the floating target orientation without dropping the object.}
+    \label{fig:topology}
+\end{figure}
+
+We model decentralized multi-finger control as a discounted goal-conditioned \textbf{Networked Dec-POMDP} over an undirected communication graph $G = (\mathcal{V}, E)$ with $|\mathcal{V}| = 6$:
+\begin{equation}
+    \mathcal{M}(G) \;=\; \big(\mathcal{V},\, E,\, \mathcal{S},\, \{\mathcal{A}_i\}_{i \in \mathcal{V}},\, \{\mathcal{O}_i\}_{i \in \mathcal{V}},\, P,\, R,\, \mathcal{G}_{\text{goal}},\, \gamma\big),
+    \label{eq:decpomdp}
+\end{equation}
+with official sparse terminal/stepwise goal-conditioned rewards ($R \in \{-1, 0\}$) and $\gamma = 0.98$. At each 40\,ms control step, node $i$ encodes its private observation $o_i$ via an independent private encoder (\texttt{64}$\times$\texttt{64}), transmits a compact message $m_{j\to i} \in \mathbb{R}^{16}$ along active edges $(i,j)\in E$ for $h=1$ synchronous round, aggregates incoming messages by mean pooling, and outputs its local Gaussian actuator distribution through an independent head (\texttt{64}). Explicit communication cost is measured objectively as $B_{\text{bw}}(G) = 2|E|\cdot d_{\text{msg}}$ FP32 scalars/step:
+\begin{itemize}[leftmargin=*, itemsep=1.5pt, topsep=1.5pt]
+    \item \textbf{Per-Node vs.\ Monolithic Budgets:} Every communicating \texttt{GraphActor} node uses \textbf{14,042 parameters} and \textbf{27,008 FLOPs} (\textbf{13$\times$ smaller} than the 184,104-parameter, 356,352-FLOP \texttt{Monolithic-MLP}), with total network capacity (84,252 params / 162,048 FLOPs) remaining under half of the monolithic model.
+    \item \textbf{Controlled Topology Suite \& Visibility Regimes:} We compare \texttt{Monolithic-MLP} (centralized upper bound), \texttt{Full-Graph-GNN} ($K_6$, 15 edges, 480 scalars/step, separating graph inductive bias from bandwidth cuts), three equal-bandwidth 5-edge graphs (\texttt{Palm-Hub-Star}, \texttt{Thumb-Star}, \texttt{Adjacent-Chain}, 160 scalars/step = 5,120 bits/step), and \texttt{No-Comm} (0 edges, 0 explicit bandwidth). To isolate implicit contact channels (RQ2), we evaluate \textbf{Regime~S} (shared object pose and goal), \textbf{Regime~H} (Hub-Only pose/goal visibility at \texttt{PW}), and \textbf{S-masked} (zeroed touch inputs).
+    \item \textbf{CTDE SAC + Future HER ($k=4$) \& Exact Zero Leakage:} All models share an identical off-policy SAC+HER training pipeline (1M healthy interactions/seed, 3 training seeds: 42, 43, 44). A centralized Twin-Q Critic assists multi-finger credit assignment during training and is discarded at deployment. Automated PyTorch autograd Jacobian unit tests verify exact structural isolation: $\|\partial a_i / \partial o_j\|_F = 0$ identically whenever $\mathrm{dist}_G(j,i) > h$.
+\end{itemize}
+
+\subsection{Theoretical Framework and Theory-Guided Closed-Loop Design}
+
+Let $X$ denote the full decision state/history, $Z_i$ the local information available to node $i$ after $h$ message rounds, $\mu$ a centralized stochastic teacher policy with occupancy $d^\mu$, and $\nu = \prod_i \nu_i(\cdot \mid Z_i)$ a factorized graph policy.
+
+\begin{proposition}[Information-Theoretic Return Loss under Restricted Graphs]
+For $|r| \le R$ and $0 \le \gamma < 1$, let $C = \mathbb{E}_X D_{\mathrm{KL}}\!\left(\mu(\cdot\mid X)\,\|\,\prod_i \mu_i(\cdot\mid X)\right)$ measure teacher action coupling and $\eta(\nu) = \sum_i \mathbb{E}_{Z_i} D_{\mathrm{KL}}(p_i(\cdot\mid Z_i)\,\|\,\nu_i(\cdot\mid Z_i))$ denote local approximation/optimization error relative to the exact conditional marginal projection $p_i$. Then
+\begin{equation}
+    |J(\mu) - J(\nu)| \;\le\; \frac{2R}{(1-\gamma)^2}\sqrt{\frac{C + \sum_{i=1}^{6} I(A_i;\, X \mid Z_i) + \eta(\nu)}{2}}.
+    \label{eq:prop1}
+\end{equation}
+Moreover, supplying an additional physical contact statistic $T = f(X)$ reduces missing information by $I(A_i; X \mid Z_i) - I(A_i; X \mid Z_i, T) = I(A_i; T \mid Z_i) \ge 0$.
+\end{proposition}
+
+\begin{corollary}[First-Order Missing-Edge Cut-Energy Surrogate \& MST Selection]
+Let $f(u) = \tanh(m(u))$ be a frozen centralized teacher's deterministic action in standardized private-feature coordinates $u$, and define the pairwise coupling norm $M_{ij} = \sqrt{\mathbb{E}\| \partial f_i / \partial u_j \|_F^2}$ for $i \neq j$. Under locally isotropic, zero-covariance missing private residuals of variance $\varepsilon^2$, the first-order squared action mismatch scales as $\varepsilon^2 L_{\mathrm{cut}}(G) + o(\varepsilon^2)$, where
+\begin{equation}
+    L_{\mathrm{cut}}(G) \;=\; \sum_{i \neq j:\, (i,j)\notin E} M_{ij}^2.
+    \label{eq:cut}
+\end{equation}
+Over all connected 6-node, 5-edge graphs (spanning trees), minimizing $L_{\mathrm{cut}}(G)$ is exact and equivalent to finding the \textbf{Maximum Spanning Tree (MST)} under undirected edge weights $W_{ij} = M_{ij}^2 + M_{ji}^2$ via deterministic Kruskal's algorithm.
+\end{corollary}
+
+\begin{proposition}[$h$-Hop Fault Isolation and Closed-Loop Perturbation Bound]
+For a deterministic graph policy under $h$ message rounds, perturbing node $k$'s private observation $o_k$ by any finite $\delta$ produces \textbf{identically zero} immediate action change on all nodes with $\mathrm{dist}_G(k,i) > h$, and bounds off-source command error by
+\begin{equation}
+    \|\Delta a_{-k}\|_2 \;\le\; \left(\sum_{i \neq k:\; \mathrm{dist}_G(k,i) \le h} L_{ik}^2\right)^{1/2} \|\delta\|_2,
+    \label{eq:prop2}
+\end{equation}
+where $L_{ik}$ are partial Lipschitz constants on the perturbation segment. Coupling clean and faulty trajectories under locally $(L_s, L_a)$-Lipschitz dynamics and $L_\pi$-Lipschitz clean control (with $\lambda = L_s + L_a L_\pi$ and $\gamma\lambda < 1$) gives $|J_{\mathrm{fault}} - J_{\mathrm{healthy}}| \le \frac{b}{1-\gamma}\!\left[r_a + \frac{\gamma L_a(r_s + r_a L_\pi)}{1-\gamma\lambda}\right]$, where $b$ combines sensor-induced command error and any direct executed-action error $b_{\mathrm{act}}$ from an actuator lock.
+\end{proposition}
+
+\textbf{Closing the Theory-to-Training Loop.} Our theoretical decomposition directly drives two core training mechanisms and a targeted Lipschitz ablation (with zero fault labels and zero architecture bloat):
+\begin{enumerate}[leftmargin=*, itemsep=1.5pt, topsep=1.5pt]
+    \item \textbf{Zero-Shot Teacher-Jacobian MST Selection (from Corollary~1.1):} Before student training, we evaluate the three frozen Phase~1 \texttt{Monolithic-MLP} teachers on 240 paired healthy states per task, pool $M_{ij}^2$, and run Kruskal's algorithm to select the 5-edge communication graph automatically without touching any evaluation outcomes.
+    \item \textbf{Annealed Frozen-Teacher KL Distillation (from Proposition~1):} Pure decentralized SAC often suffers large optimization error $\eta(\nu)$ even when a 5-edge graph carries sufficient information. We therefore add the exact 20-D pre-tanh Gaussian KL $\frac{1}{20} D_{\mathrm{KL}}(\mu\,\|\,\nu)$ (bijective $\tanh$ preserves exact distribution KL) to the student SAC actor loss on student HER replay batches, with linear annealing $\beta(t) = 0.1\max(0, 1 - t/500\text{k})$. After 500k steps, $\beta(t) \equiv 0$, leaving the final 500k steps as pure SAC so each topology adapts freely to its own communication structure.
+    \item \textbf{Structural Isolation vs.\ Explicit Spectral Norm (from Proposition~2):} We also implemented and ablated exact per-node SVD spectral projection ($\|W_k^{\mathrm{msg}}\|_2 \le 1$) on the message matrices to test whether extra Lipschitz throttling improves fault tolerance beyond structural 5-edge sparsity.
+\end{enumerate}
+
+% ==================== SECTION 4: PRELIMINARY RESULTS ====================
+\section{Preliminary Results}
+
+All preliminary experiments are completed under identical official 25\,Hz MuJoCo physics across three independent training seeds (42, 43, 44; reported as mean $\pm$ sample SD with $\mathrm{ddof}=1$). Healthy evaluation uses 100 fixed unseen episodes per seed (\textbf{B5}: seeds \texttt{420000000}--\texttt{420000099}); zero-shot fault evaluation uses 100 paired unseen episodes per fault mode (\textbf{B4}: seeds \texttt{240000000}--\texttt{240000099}), averaging \texttt{Lock} over 4 non-thumb fingers and \texttt{Noise}/\texttt{Dropout} over all 5 fingers.
+
+\subsection{Baseline Topology Scaling, Implicit Contact Channels, and Theory Calibration}
+
+\begin{itemize}[leftmargin=*, itemsep=2pt, topsep=1.5pt]
+    \item \textbf{Implicit Contact \& Visibility Shift (RQ2):} In Regime~S (\texttt{BlockRotateZ}), even \texttt{No-Comm} reaches \textbf{60.7 $\pm$ 8.1\%} via shared pose/goal and physical contact coupling, leaving a 17.0\,pp gap below \texttt{Full-Graph-GNN} (77.7 $\pm$ 1.5\%). Restricting object/goal visibility solely to the Palm-Wrist Hub (\textbf{Regime~H}) collapses \texttt{No-Comm} to \textbf{21.0 $\pm$ 5.3\%}, while 5-edge \texttt{Palm-Hub-Star} preserves \textbf{72.0 $\pm$ 6.2\%} (matching 15-edge \texttt{Full-Graph-GNN} at 73.7 $\pm$ 3.1\%), expanding the explicit-communication advantage by \textbf{+35.7\,pp}. Masking native touch in Regime~S degrades both \texttt{Monolithic-MLP} (84.0\% $\to$ 74.7\%) and \texttt{No-Comm} (60.7\% $\to$ 50.3\%).
+    \item \textbf{Cut-Energy Calibration (Corollary~1.1):} As shown in Figure~\ref{fig:cut}, frozen teacher-only RMS cut energy $L_{\mathrm{cut}}(G)$ correlates strongly with undistilled B5 success across all five graph topologies: Spearman $\rho = -0.90$ on \texttt{BlockRotateZ} and $\rho = -1.00$ on \texttt{EggRotate}. On both tasks, Kruskal's MST automatically selects \textbf{\texttt{Palm-Star}} ($L_{\mathrm{cut}} = 7.05$ on Block, $7.52$ on Egg), while \texttt{Adjacent-Chain} performs poorly ($L_{\mathrm{cut}} = 9.34 / 10.97$) because it spends two of its five links on the hand's weakest pairwise couplings (\texttt{FF}--\texttt{MF} and \texttt{MF}--\texttt{RF}).
+\end{itemize}
+
+\begin{figure}[ht!]
+    \centering
+    \includegraphics[width=0.96\linewidth]{../results/figures/fig6_theory_cut_alignment.pdf}
+    \caption{\textbf{Frozen-teacher theory calibration across two contact geometries.} Missing-edge RMS cut energy $L_{\mathrm{cut}}(G)$ computed solely from frozen Phase~1 centralized teachers (zero student B5 fitting) versus 3-seed B5 healthy success on (a)~\texttt{BlockRotateZ} ($\rho=-0.90$) and (b)~\texttt{EggRotate} ($\rho=-1.00$). Kruskal's MST derives \texttt{Palm-Star} on both tasks.}
+    \label{fig:cut}
+\end{figure}
+
+\newpage
+\subsection{Theory-Guided Closed-Loop Performance and Zero-Shot Fault Tolerance}
+
+Table~\ref{tab:main_results} and Figure~\ref{fig:showdown} summarize our 3-seed \texttt{BlockRotateZ} showdown, including the crucial equal-teacher, equal-budget \textbf{\texttt{Full-Graph + KL}} control that isolates sparse topology benefits from KL distillation benefits.
+
+\begin{table}[ht!]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{\textbf{BlockRotateZ 3-seed comparison (mean $\pm$ sample SD, \%, 25\,Hz).} All graph nodes have 14,042 params (1/13 of \texttt{Monolithic-MLP}'s 184,104). Off-source private Jacobian norm is measured on the same 240 healthy states. Bold marks the best result per column.}
+\label{tab:main_results}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{} l c c c c c c c c c c @{}}
+\toprule
+\textbf{Policy} & \textbf{BW} & \textbf{B5 Healthy} & \textbf{B4 Healthy} & \textbf{Lock} & \textbf{Noise 0.5} & \textbf{Noise 1} & \textbf{Noise 2} & \textbf{Noise 4} & \textbf{Dropout} & \textbf{Jacobian} \\
+ & (sc./step) & (\%) & (\%) & (\%) & (\%) & (\%) & (\%) & (\%) & (\%) & ($\|J_{\text{off}}\|_F$) \\
+\midrule
+\texttt{Monolithic-MLP} (184k) & 0 (cent.) & \textbf{84.0 $\pm$ 3.5} & 90.3 $\pm$ 0.6 & \textbf{72.8 $\pm$ 0.7} & 78.9 $\pm$ 1.3 & 74.4 $\pm$ 2.8 & 68.0 $\pm$ 0.7 & 60.5 $\pm$ 1.8 & 91.3 $\pm$ 2.9 & 1.318 \\
+\texttt{Full-Graph-GNN} (pure SAC) & 480 & 77.7 $\pm$ 1.5 & 88.7 $\pm$ 4.2 & 63.8 $\pm$ 4.3 & 79.2 $\pm$ 4.7 & 77.6 $\pm$ 3.5 & 71.9 $\pm$ 4.8 & 68.7 $\pm$ 5.4 & 82.2 $\pm$ 4.6 & 0.909 \\
+\texttt{Palm-Star} (pure SAC) & 160 & 69.0 $\pm$ 4.4 & 76.3 $\pm$ 12.4 & 60.1 $\pm$ 5.1 & 72.1 $\pm$ 5.0 & 70.1 $\pm$ 6.1 & 68.7 $\pm$ 5.7 & 64.8 $\pm$ 4.7 & 73.9 $\pm$ 9.5 & \textbf{0.507} \\
+\midrule
+\texttt{Full-Graph + KL} (control) & 480 & 82.0 $\pm$ 4.0 & \textbf{94.7 $\pm$ 1.2} & 72.2 $\pm$ 2.6 & 88.2 $\pm$ 1.1 & 86.1 $\pm$ 1.5 & 84.6 $\pm$ 0.9 & 79.5 $\pm$ 2.9 & 90.3 $\pm$ 1.7 & 0.894 \\
+\texttt{Thumb-Star + KL} & 160 & 77.0 $\pm$ 4.6 & 88.0 $\pm$ 1.0 & 70.3 $\pm$ 2.9 & 84.3 $\pm$ 2.6 & 83.6 $\pm$ 1.8 & 81.5 $\pm$ 1.9 & 77.5 $\pm$ 2.8 & 85.1 $\pm$ 2.3 & 0.718 \\
+\textbf{\texttt{MST / Palm-Star + KL}} & \textbf{160} & 82.3 $\pm$ 2.3 & 91.7 $\pm$ 2.9 & 71.2 $\pm$ 2.9 & \textbf{91.0 $\pm$ 2.5} & \textbf{88.4 $\pm$ 0.9} & \textbf{85.4 $\pm$ 1.8} & \textbf{82.3 $\pm$ 1.0} & \textbf{91.3 $\pm$ 0.8} & 0.548 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[ht!]
+    \centering
+    \vspace{-4pt}
+    \includegraphics[width=0.80\linewidth]{../results/figures/fig7_closed_loop_showdown.pdf}
+    \caption{\textbf{Closed-loop 3-seed validation on \texttt{BlockRotateZ}.} (a)~Absolute success across B4 healthy and all six zero-shot fault conditions. (b)~B5 healthy success (dots) vs.\ severe B4 tactile noise $\sigma=4$ (diamonds) as a function of explicit message bandwidth. \texttt{MST / Palm-Star + KL} achieves nearly flat degradation from healthy to $\sigma=4$ at 1/3 the bandwidth of \texttt{Full-Graph + KL} and outperforms \texttt{Monolithic-MLP} by +21.8\,pp at $\sigma=4$.}
+    \label{fig:showdown}
+\end{figure}
+
+\textbf{Key Empirical Takeaways:}
+\begin{enumerate}[leftmargin=*, itemsep=1.8pt, topsep=1.5pt]
+    \item \textbf{Closing the Healthy Gap at 1/3 Bandwidth (RQ1 \& RQ4):} Adding annealed KL lifts 5-edge \texttt{Palm-Star} by \textbf{+13.3 $\pm$ 4.0\,pp} on B5 healthy (69.0\% $\to$ 82.3\%), beating equal-bandwidth \texttt{Thumb-Star + KL} in \textbf{3/3 seeds} (+5.3 $\pm$ 2.5\,pp), matching \texttt{Full-Graph + KL} (82.0\%) at 1/3 bandwidth (160 vs.\ 480 scalars/step), and approaching \texttt{Monolithic-MLP} (84.0\%) with 13$\times$ fewer parameters per node.
+    \item \textbf{Decisive Sensor-Noise Advantage Explained by Proposition~2 (RQ3):} Under zero-shot tactile Gaussian noise, \texttt{MST / Palm-Star + KL} surpasses \texttt{Monolithic-MLP} across all four intensities---culminating in \textbf{82.3 $\pm$ 1.0\% vs.\ 60.5 $\pm$ 1.8\% (+21.8 $\pm$ 1.3\,pp)} at $\sigma=4$ (89.9\% vs.\ 67.0\% healthy retention)---and also edges out \texttt{Full-Graph + KL} (+2.8\,pp at $\sigma=4$). Off-source private Jacobian norms align monotonically with this isolation: \texttt{Monolithic} (1.318) $>$ \texttt{Full-Graph+KL} (0.894) $>$ \texttt{Thumb+KL} (0.718) $>$ \texttt{MST+KL} (0.548). Conversely, as Proposition~2 predicts, actuator \texttt{Lock} injects direct executed-action error $b_{\mathrm{act}}$ that bypasses message isolation (\texttt{Monolithic} 72.8\% vs.\ \texttt{MST+KL} 71.2\%), while bounded \texttt{Dropout} yields near-parity (91.3\% vs.\ 91.3\%).
+    \item \textbf{Cross-Geometry Transfer \& Negative Spectral-Norm Ablation:} On \texttt{EggRotate} (3 seeds), KL lifts \texttt{MST / Palm-Star} from 82.0\% to \textbf{93.7 $\pm$ 4.2\%} and \texttt{Thumb-Star} from 78.0\% to \textbf{95.0 $\pm$ 1.7\%}, both matching \texttt{Monolithic-MLP} (94.3 $\pm$ 0.6\%). In our seed-42 mechanism ablation, adding exact SVD message spectral projection ($\|W_k^{\mathrm{msg}}\|_2 \le 1$) further lowered Jacobian norm by 8.1\% (0.523 $\to$ 0.481) yet \emph{degraded} B4 healthy (95\% $\to$ 90\%) and $\sigma=4$ success (82.8\% $\to$ 75.2\%, $-7.6$\,pp), showing that structural 5-edge sparsity suffices without over-throttling bottleneck edges.
+\end{enumerate}
+
+% ==================== SECTION 5: LIMITATIONS ====================
+\section{Limitations and Honest Boundaries}
+
+To ensure strict scientific rigor, we explicitly acknowledge four boundaries between our theoretical guarantees and empirical findings:
+\begin{enumerate}[leftmargin=*, itemsep=2pt, topsep=1.5pt]
+    \item \textbf{Empirical Surrogate vs.\ Exact Occupancy Bound:} Proposition~1 evaluates expected KL under the centralized teacher occupancy $d^\mu$, whereas our training loss computes KL on the student's off-policy HER replay buffer (including relabeled goals). Similarly, Corollary~1.1 linearizes post-tanh teacher actions under locally isotropic residual assumptions; it is a principled zero-shot surrogate rather than a certified return theorem for nonlinear SAC policies.
+    \item \textbf{Cross-Geometry Ranking Near the Performance Ceiling:} Although frozen cut energy favors \texttt{Palm-Star} over \texttt{Thumb-Star} on \texttt{EggRotate} (7.52 vs.\ 9.11), post-distillation \texttt{Thumb-Star + KL} slightly outperformed \texttt{MST / Palm-Star + KL} (95.0\% vs.\ 93.7\%, paired $\Delta = -1.33 \pm 3.21$\,pp; 1/3 seeds favoring MST). Once KL removes optimization bottlenecks near 95\% success, frozen-teacher cuts do not strictly dictate final RL rankings.
+    \item \textbf{Fault-Type Specificity and Negative Spectral-Norm Result:} Sparse networks do not provide universal fault dominance---they strongly outperform centralized controllers under high-magnitude local sensor noise, offer minimal gain under structured tactile dropout, and cannot recover lost actuation authority under actuator locks. Moreover, constraining message singular values below 1 lowered local sensitivity at the expense of closed-loop control authority.
+    \item \textbf{Inherited Teacher Budget, Static Graphs, and Seed Count:} Distilled students train for 1M fresh student steps while reusing an existing same-seed 1M-step centralized teacher (explicitly accounted for and controlled via \texttt{Full-Graph + KL}). Current graphs are fixed 1-round synchronous topologies without dynamic routing, and 3 training seeds per cell establish strong descriptive comparisons rather than asymptotic statistical significance.
+\end{enumerate}
+
+% ==================== SECTION 6: FUTURE WORK & ROADMAP ====================
+\section{Future Work and Plan to Final Submission}
+
+\subsection{Immediate Roadmap for Final Submission (December 14, 2026 -- January 10, 2027)}
+
+\begin{itemize}[leftmargin=*, itemsep=1.8pt, topsep=1.5pt]
+    \item \textbf{Deep Failure-Mode and Cross-Geometry Fault Analysis (Dec 14 -- Dec 22):} Extend zero-shot fault stress testing and per-finger Jacobian attribution to \texttt{EggRotate}, dissect which specific digits (\texttt{TH} vs.\ \texttt{FF/MF/RF/LF}) dominate lock vs.\ noise failures, and synthesize unified multi-metric Pareto tables (success, bandwidth, per-node/total FLOPs, CPU/GPU latency: 0.043/0.119\,ms vs.\ 0.023/0.046\,ms, well inside the 40\,ms 25\,Hz control budget).
+    \item \textbf{Qualitative 3D MuJoCo Rollout Comparison (Dec 22 -- Dec 27):} Render paired side-by-side 3D Shadow Hand rollout trajectories comparing \texttt{Monolithic-MLP}, \texttt{Full-Graph + KL}, and \texttt{MST / Palm-Star + KL} under identical healthy and severe $\sigma=4$ tactile-noise episodes for the presentation.
+    \item \textbf{Final Report, Presentation Slides, and Reproducibility Audit (Dec 28 -- Jan 10):} Deliver the comprehensive LaTeX final report, 10--20 slides highlighting key theoretical/empirical findings and explicit per-member contributions, and a fully verified one-command reproduction codebase (currently passing 223 automated \texttt{pytest} checks and hash-verified logs).
+\end{itemize}
+
+\subsection{Longer-Term Research Directions}
+
+\begin{enumerate}[leftmargin=*, itemsep=1.8pt, topsep=1.5pt]
+    \item \textbf{Event-Triggered / Constrained-MDP Dynamic Communication:} Replace static 5-edge graphs with state-dependent communication gating trained via Constrained MDPs (CMDPs) so fingers transmit messages only during high-uncertainty contact transitions or finger-gaiting phases, further cutting average bit-rate.
+    \item \textbf{Heterogeneous Bandwidth Allocation and Multi-Hop ($h \ge 2$) Trade-offs:} Allocate variable message widths $d_{ij}$ proportional to pairwise coupling energy $W_{ij}$ (wider channels on high-coupling hub links such as \texttt{TH}--\texttt{PW} and \texttt{LF}--\texttt{PW}, narrower channels on weak links) and quantify the exact multi-hop health-vs.-fault-radius trade-off.
+    \item \textbf{Online Fault Detection and Actuator-Lock Compensation:} Pair structural sensor-noise isolation with lightweight local anomaly detectors and decentralized gait re-allocation so healthy fingers actively compensate for locked actuators ($b_{\mathrm{act}}$) across broader in-hand manipulation geometries (e.g., \texttt{PenRotate}).
+\end{enumerate}
+
+\end{document}
